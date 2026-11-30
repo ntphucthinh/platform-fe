@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build --mode development",
     "build:prod": "tsc -b && vite build --mode production",
     "lint": "eslint .",
-    "impeccable:detect": "impeccable detect src/components src/pages",
+    "impeccable:detect": "echo Y | impeccable detect src/components src/pages",
     "preview": "vite preview"
   },
   "dependencies": {
