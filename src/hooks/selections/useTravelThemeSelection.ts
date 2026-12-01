@@ -10,7 +10,7 @@ type Props = {
   enabled?: boolean;
 };
 
-const useTravelThemeSelection = (props?: Props) => {
+export const useTravelThemeSelection = (props?: Props) => {
   const { options: travelThemesSelections, query } =
     useSelect<ITravelThemeSelectionItem>({
       resource: AppResource.SelectionsTravelThemes,
@@ -30,6 +30,3 @@ const useTravelThemeSelection = (props?: Props) => {
     isLoading: query.isLoading,
   };
 };
-
-export default useTravelThemeSelection;
-export { useTravelThemeSelection };

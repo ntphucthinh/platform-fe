@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import dayjs, { type Dayjs } from "dayjs";
 import { useCountries, type IGlobalCountry } from "@/hooks/common/useGlobalGeo";
-import useTravelLocationSelection from "@/hooks/selections/useTravelLocationSelection";
+import { useTravelLocationSelection } from "@/hooks/selections/useTravelLocationSelection";
 
 export interface UseTravelMemoryFiltersOptions {
   perPage?: number;

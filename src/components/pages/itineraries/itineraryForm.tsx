@@ -16,8 +16,8 @@ import type {
   ITravelItinerary,
   ICreateItineraryInput,
 } from "@/types/pages/itineraries/itinerary";
-import useTravelLocationSelection from "@/hooks/selections/useTravelLocationSelection";
-import useTravelThemeSelection from "@/hooks/selections/useTravelThemeSelection";
+import { useTravelLocationSelection } from "@/hooks/selections/useTravelLocationSelection";
+import { useTravelThemeSelection } from "@/hooks/selections/useTravelThemeSelection";
 import { useItineraryForm } from "@/hooks/itineraries/useItineraryForm";
 import { ItineraryGeneralInfo } from "@/components/pages/itineraries/form/itineraryGeneralInfo";
 import { ItineraryDaysSection } from "@/components/pages/itineraries/form/itineraryDaysSection";

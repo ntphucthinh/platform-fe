@@ -1,5 +1,6 @@
 import { AppResource } from "@/constants/resources";
 import { useSelect } from "@refinedev/core";
+import type { BaseOption } from "@refinedev/core";
 
 export interface ITravelLocationSelectionItem {
   id: number;
@@ -12,7 +13,16 @@ type Props = {
   enabled?: boolean;
 };
 
-const useTravelLocationSelection = (props?: Props) => {
+export interface IUseTravelLocationSelectionReturn {
+  travelLocationsSelections: BaseOption[];
+  data: ITravelLocationSelectionItem[];
+  isLoading: boolean;
+  refetch: () => Promise<unknown>;
+}
+
+export const useTravelLocationSelection = (
+  props?: Props,
+): IUseTravelLocationSelectionReturn => {
   const country = props?.countryCode?.trim();
 
   const { options: travelLocationsSelections, query } =
@@ -42,7 +52,4 @@ const useTravelLocationSelection = (props?: Props) => {
     refetch: query.refetch,
   };
 };
-
-export default useTravelLocationSelection;
-export { useTravelLocationSelection };
 

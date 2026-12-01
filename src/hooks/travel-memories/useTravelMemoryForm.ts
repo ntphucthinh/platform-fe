@@ -26,7 +26,7 @@ import {
   findRemovedDatesWithPhotos,
 } from "@/utils/travelMemoryUtils";
 import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
-import useTravelLocationSelection from "@/hooks/selections/useTravelLocationSelection";
+import { useTravelLocationSelection } from "@/hooks/selections/useTravelLocationSelection";
 
 export interface UseTravelMemoryFormOptions {
   initialData?: ITravelMemory | null;

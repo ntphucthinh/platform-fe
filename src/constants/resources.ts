@@ -24,6 +24,7 @@ export enum AppResource {
   // Selections
   SelectionsTravelLocations = "selections/travel-locations",
   SelectionsTravelThemes = "selections/travel-themes",
+  SelectionsFinanceMembers = "selections/finance-members",
 
   // Upload
   Upload = "uploads",
