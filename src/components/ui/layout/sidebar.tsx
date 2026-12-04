@@ -18,6 +18,7 @@ import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownR
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import CollectionsBookmarkOutlinedIcon from "@mui/icons-material/CollectionsBookmarkOutlined";
 import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import { useLocation, Link } from "react-router-dom";
 import { APP_NAME } from "@/constants/common";
 
@@ -67,6 +68,11 @@ const menuItems: MenuItem[] = [
     title: "Bản đồ hành trình",
     path: "/admin/travel-map",
     icon: <ExploreOutlinedIcon />,
+  },
+  {
+    title: "Tài chính cá nhân",
+    path: "/admin/finance",
+    icon: <AccountBalanceWalletOutlinedIcon />,
   },
   {
     title: "Users",

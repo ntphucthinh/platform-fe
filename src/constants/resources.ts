@@ -21,6 +21,13 @@ export enum AppResource {
   Itinerary = "itineraries",
   ItineraryID = "itineraries/:id",
 
+  // Finance
+  FinanceOverview = "finance/overview",
+  FinanceTransactions = "finance/transactions",
+  FinanceTransactionID = "finance/transactions/:id",
+  FinanceBudgets = "finance/budgets",
+  FinanceBudgetID = "finance/budgets/:id",
+
   // Selections
   SelectionsTravelLocations = "selections/travel-locations",
   SelectionsTravelThemes = "selections/travel-themes",

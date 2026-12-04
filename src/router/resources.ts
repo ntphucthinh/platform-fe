@@ -50,4 +50,11 @@ export const resources: ResourceProps[] = [
       label: 'Bản đồ hành trình',
     },
   },
+  {
+    name: 'finance',
+    list: '/admin/finance',
+    meta: {
+      label: 'Tài chính cá nhân',
+    },
+  },
 ];

@@ -31,6 +31,7 @@ import { TravelMemoryDetailPage } from "@/pages/admin/travel-memories/detail";
 import { TravelMemoryEditPage } from "@/pages/admin/travel-memories/edit";
 import { TravelMapPage } from "@/pages/admin/travel-map/index";
 import { TravelMapDetailPage } from "@/pages/admin/travel-map/detail";
+import { FinancePage } from "@/pages/admin/finance/index";
 import { resources } from "@/router/resources";
 import { authProvider } from "@/providers/authProvider";
 import {
@@ -155,6 +156,9 @@ export function AppProvider() {
                       <Route index element={<TravelMapPage />} />
                       <Route path=":id" element={<TravelMapDetailPage />} />
                     </Route>
+
+                    {/* Personal Finance (Independent Module) */}
+                    <Route path="finance" element={<FinancePage />} />
                   </Route>
 
                   {/* Users */}

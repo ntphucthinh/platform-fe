@@ -188,8 +188,24 @@ export const dataProvider: DataProvider = {
   >({
     resource,
     id,
+    meta,
   }: DeleteOneParams<TVariables>) => {
-    const response = await fetcher(resolveResourceUrl(resource, id), {
+    const params = new URLSearchParams();
+    const queryParams = meta?.queryParams ?? {};
+    for (const key of Object.keys(
+      queryParams as Record<string, QueryParamValue>,
+    )) {
+      const val = queryParams[key];
+      if (val !== undefined && val !== null && val !== "") {
+        params.append(key, String(val));
+      }
+    }
+
+    const baseUrl = resolveResourceUrl(resource, id);
+    const queryString = params.toString();
+    const endpoint = queryString ? `${baseUrl}?${queryString}` : baseUrl;
+
+    const response = await fetcher(endpoint, {
       method: "DELETE",
     });
 
