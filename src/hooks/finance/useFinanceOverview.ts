@@ -2,7 +2,12 @@ import { useCallback, useMemo } from "react";
 import { useCustom } from "@refinedev/core";
 import dayjs from "dayjs";
 import { AppResource } from "@/constants/resources";
-import { BudgetHealthStatus } from "@/constants/finance";
+import {
+  BudgetHealthStatus,
+  TRANSACTION_CATEGORY_OPTIONS,
+  TransactionCategory,
+  TransactionType,
+} from "@/constants/finance";
 import { getTransactionCategory } from "@/utils/financeUtils";
 import type {
   ICategoryBreakdownItem,
@@ -121,23 +126,61 @@ export function useFinanceOverview(
   const categoryBreakdowns = useMemo<ICategoryBreakdownItem[]>(() => {
     const rawList = apiData?.categoryBreakdown ?? [];
     const totalExpense = monthlySummary.totalExpense;
+    const rawMap = new Map<
+      TransactionCategory,
+      { totalAmount: number; transactionCount: number }
+    >();
 
-    return rawList
-      .map((item) => {
-        const meta = getTransactionCategory(item.category);
-        const percentageOfTotal =
-          totalExpense > 0
-            ? Math.round((item.totalAmount / totalExpense) * 1000) / 10
-            : 0;
+    rawList.forEach((item) => {
+      rawMap.set(item.category, {
+        totalAmount: item.totalAmount,
+        transactionCount: item.transactionCount,
+      });
+    });
 
-        return {
-          category: meta,
-          totalAmount: item.totalAmount,
-          transactionCount: item.transactionCount,
-          percentageOfTotal,
-        };
-      })
-      .sort((a, b) => b.totalAmount - a.totalAmount);
+    const expenseCategories = TRANSACTION_CATEGORY_OPTIONS.filter(
+      (cat) => cat.type === TransactionType.Expense,
+    );
+
+    const items: ICategoryBreakdownItem[] = expenseCategories.map((cat) => {
+      const matched = rawMap.get(cat.value);
+      const totalAmount = matched?.totalAmount ?? 0;
+      const transactionCount = matched?.transactionCount ?? 0;
+      const percentageOfTotal =
+        totalExpense > 0
+          ? Math.round((totalAmount / totalExpense) * 1000) / 10
+          : 0;
+
+      rawMap.delete(cat.value);
+
+      return {
+        category: cat,
+        totalAmount,
+        transactionCount,
+        percentageOfTotal,
+      };
+    });
+
+    rawMap.forEach((val, categoryKey) => {
+      const meta = getTransactionCategory(categoryKey);
+      const percentageOfTotal =
+        totalExpense > 0
+          ? Math.round((val.totalAmount / totalExpense) * 1000) / 10
+          : 0;
+      items.push({
+        category: meta,
+        totalAmount: val.totalAmount,
+        transactionCount: val.transactionCount,
+        percentageOfTotal,
+      });
+    });
+
+    return items.sort((a, b) => {
+      if (b.totalAmount !== a.totalAmount) {
+        return b.totalAmount - a.totalAmount;
+      }
+      return b.transactionCount - a.transactionCount;
+    });
   }, [apiData, monthlySummary.totalExpense]);
 
   const recentTransactions = useMemo<IFinanceTransaction[]>(() => {
