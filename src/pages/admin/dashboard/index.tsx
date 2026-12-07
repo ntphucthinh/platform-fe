@@ -1076,6 +1076,3 @@ export function DashboardPage() {
     </Box>
   );
 }
-
-export { DashboardPage as AdminDashboardPage };
-export default DashboardPage;

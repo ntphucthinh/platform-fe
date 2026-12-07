@@ -451,6 +451,3 @@ export function TravelMapPage() {
     </Box>
   );
 }
-
-export { TravelMapPage as AdminTravelMapPage };
-export default TravelMapPage;

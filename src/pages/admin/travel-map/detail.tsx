@@ -145,6 +145,3 @@ export const TravelMapDetailPage: React.FC = () => {
     </Box>
   );
 };
-
-export { TravelMapDetailPage as AdminTravelMapDetailPage };
-export default TravelMapDetailPage;
