@@ -19,8 +19,10 @@ interface ItineraryImageGalleryProps {
 export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
   images,
 }) => {
-  const { resolveSrc, markFailed } = useThemeImageFallback()
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback()
   const [selectedImage, setSelectedImage] = useState<IItineraryGalleryImage | null>(null)
+
+  const validImages = images.filter((img) => !isFallback(img.url))
 
   return (
     <>
@@ -55,10 +57,10 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
             Hình ảnh nổi bật
           </Typography>
 
-          {images.length > 0 && (
+          {validImages.length > 0 && (
             <Button
               size="small"
-              onClick={() => setSelectedImage(images[0])}
+              onClick={() => setSelectedImage(validImages[0])}
               sx={{
                 p: 0,
                 fontSize: '0.8rem',
@@ -68,13 +70,13 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
                 '&:hover': { color: 'primary.main', bgcolor: 'transparent' },
               }}
             >
-              Xem tất cả ({images.length})
+              Xem tất cả ({validImages.length})
             </Button>
           )}
         </Box>
 
         {/* 2x2 Image Grid or Empty State */}
-        {images.length === 0 ? (
+        {validImages.length === 0 ? (
           <Box
             sx={{
               py: 3.5,
@@ -98,7 +100,7 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
               gap: 1.5,
             }}
           >
-            {images.map((img) => (
+            {validImages.map((img) => (
               <Box
                 key={img.id}
                 role="button"
@@ -219,7 +221,10 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
               component="img"
               src={resolveSrc(selectedImage.url)}
               alt={selectedImage.title}
-              onError={() => markFailed(selectedImage.url)}
+              onError={() => {
+                markFailed(selectedImage.url)
+                setSelectedImage(null)
+              }}
               sx={{
                 width: '100%',
                 maxHeight: '65vh',

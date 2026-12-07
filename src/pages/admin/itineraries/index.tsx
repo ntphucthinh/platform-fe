@@ -10,14 +10,12 @@ import {
   Tooltip,
   Avatar,
   Chip,
-  MenuItem,
-  Select,
-  FormControl,
-  InputLabel,
+  Autocomplete,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import AddIcon from "@mui/icons-material/Add";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
@@ -63,12 +61,10 @@ export const ItineraryListPage: React.FC = () => {
   const navigate = useNavigate();
   const { resolveSrc, markFailed } = useThemeImageFallback();
   const [searchTerm, setSearchTerm] = useState("");
-  const [destinationFilter, setDestinationFilter] = useState("ALL");
+  const [destinationFilter, setDestinationFilter] = useState<number | "">("");
 
   const locationIdParam =
-    destinationFilter !== "ALL" && !isNaN(Number(destinationFilter))
-      ? Number(destinationFilter)
-      : undefined;
+    destinationFilter !== "" ? destinationFilter : undefined;
 
   const {
     data: itineraries,
@@ -97,13 +93,20 @@ export const ItineraryListPage: React.FC = () => {
   const filteredItineraries = itineraries;
   const visibleMobileItineraries = filteredItineraries;
 
+  const selectedLocation =
+    destinationFilter !== ""
+      ? travelLocationsSelections.find(
+          (loc) => Number(loc.value) === Number(destinationFilter),
+        ) ?? null
+      : null;
+
   const isFiltered =
     searchTerm !== "" ||
-    destinationFilter !== "ALL";
+    destinationFilter !== "";
 
   const handleResetFilters = () => {
     setSearchTerm("");
-    setDestinationFilter("ALL");
+    setDestinationFilter("");
   };
 
   const handleCreate = () => {
@@ -377,10 +380,25 @@ export const ItineraryListPage: React.FC = () => {
           />
 
           {/* Destination Filter */}
-          <FormControl
+          <Autocomplete<
+            { label: string; value: string | number },
+            false,
+            false,
+            false
+          >
             size="small"
+            options={travelLocationsSelections}
+            getOptionLabel={(option) => option.label}
+            value={selectedLocation}
+            isOptionEqualToValue={(option, value) =>
+              Number(option.value) === Number(value.value)
+            }
+            onChange={(_, newValue) => {
+              setDestinationFilter(newValue ? Number(newValue.value) : "");
+            }}
             sx={{
-              minWidth: { xs: "100%", sm: 180 },
+              width: { xs: "100%", sm: 220, md: 230 },
+              flexShrink: 0,
               "& .MuiOutlinedInput-root": {
                 height: "40px !important",
                 minHeight: "40px !important",
@@ -389,27 +407,44 @@ export const ItineraryListPage: React.FC = () => {
                 borderRadius: "8px",
                 bgcolor: "background.default",
                 fontSize: "0.875rem",
-              },
-              "& .MuiInputLabel-root:not(.MuiInputLabel-shrink)": {
-                transform: "translate(14px, 10px) scale(1)",
+                "& .MuiOutlinedInput-input": {
+                  py: "0 !important",
+                  fontSize: "0.875rem",
+                },
+                "& .MuiAutocomplete-input": {
+                  py: "0 !important",
+                  fontSize: "0.875rem",
+                },
               },
             }}
-          >
-            <InputLabel id="destination-filter-label">Địa điểm</InputLabel>
-            <Select
-              labelId="destination-filter-label"
-              value={destinationFilter}
-              label="Địa điểm"
-              onChange={(e) => setDestinationFilter(e.target.value)}
-            >
-              <MenuItem value="ALL">Tất cả địa điểm</MenuItem>
-              {travelLocationsSelections.map((loc) => (
-                <MenuItem key={loc.value} value={String(loc.value)}>
-                  {loc.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                placeholder="Địa điểm..."
+                size="small"
+                slotProps={{
+                  ...params.slotProps,
+                  input: {
+                    ...params.slotProps?.input,
+                    startAdornment: (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          pl: 0.25,
+                          pr: 0.5,
+                          color: "text.disabled",
+                        }}
+                      >
+                        <LocationOnOutlinedIcon sx={{ fontSize: 18, mr: 0.5 }} />
+                        {params.slotProps?.input?.startAdornment}
+                      </Box>
+                    ),
+                  },
+                }}
+              />
+            )}
+          />
 
           {/* Reset button */}
           {isFiltered && (

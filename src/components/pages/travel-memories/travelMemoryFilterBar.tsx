@@ -169,9 +169,6 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
               borderRadius: "8px",
               bgcolor: "background.default",
               fontSize: "0.875rem",
-              "& fieldset": { borderColor: "divider" },
-              "&:hover fieldset": { borderColor: "primary.main" },
-              "&.Mui-focused fieldset": { borderColor: "primary.main" },
               "& .MuiOutlinedInput-input": {
                 py: "0 !important",
                 fontSize: "0.875rem",
@@ -327,9 +324,6 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
               borderRadius: "8px",
               bgcolor: "background.default",
               fontSize: "0.875rem",
-              "& fieldset": { borderColor: "divider" },
-              "&:hover fieldset": { borderColor: "primary.main" },
-              "&.Mui-focused fieldset": { borderColor: "primary.main" },
               "& .MuiOutlinedInput-input": {
                 py: "0 !important",
                 fontSize: "0.875rem",
