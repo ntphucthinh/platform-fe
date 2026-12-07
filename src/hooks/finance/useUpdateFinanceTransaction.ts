@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useUpdate } from "@refinedev/core";
 import { AppResource } from "@/constants/resources";
 import type { ICreateFinanceTransactionPayload } from "@/types/pages/finance/finance";
-import { getErrorMessage } from "@/utils/apiResponseUtil";
+import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 
 const DEFAULT_ERROR_MESSAGE = "Không thể cập nhật giao dịch.";
 

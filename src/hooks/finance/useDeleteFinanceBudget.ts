@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useDelete } from "@refinedev/core";
 import { AppResource } from "@/constants/resources";
-import { getErrorMessage } from "@/utils/apiResponseUtil";
+import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 
 const DEFAULT_ERROR_MESSAGE = "Không thể xóa ngân sách.";
 

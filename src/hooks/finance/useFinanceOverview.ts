@@ -10,7 +10,7 @@ import type {
   IFinanceOverviewApiData,
   IFinanceTransaction,
 } from "@/types/pages/finance/finance";
-import { getErrorMessage } from "@/utils/apiResponseUtil";
+import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 
 const DEFAULT_ERROR_MESSAGE = "Không thể tải dữ liệu tổng quan tài chính.";
 
