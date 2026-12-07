@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { alpha } from "@mui/material/styles";
 import {
   Box,
   Container,
@@ -92,7 +93,7 @@ export const HomestayListingPage: React.FC = () => {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh", bgcolor: "#F8FAFC" }}>
+    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh", bgcolor: "background.default" }}>
       <PublicHeader />
 
       {/* Hero Header Section */}
@@ -267,33 +268,34 @@ export const HomestayListingPage: React.FC = () => {
               p: 6,
               textAlign: "center",
               borderRadius: "16px",
-              bgcolor: "#FFFFFF",
-              border: "1px dashed #CBD5E1",
+              bgcolor: "background.paper",
+              border: "1px dashed",
+              borderColor: "divider",
               maxWidth: 540,
               mx: "auto",
               my: 4,
             }}
           >
             <Box
-              sx={{
+              sx={(theme) => ({
                 width: 64,
                 height: 64,
                 borderRadius: "50%",
-                bgcolor: "#EFF6FF",
-                color: "#2563EB",
+                bgcolor: alpha(theme.palette.primary.main, 0.12),
+                color: "primary.main",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 mx: "auto",
                 mb: 2,
-              }}
+              })}
             >
               <FilterListIcon sx={{ fontSize: 32 }} />
             </Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: "#172033", mb: 1 }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: "text.primary", mb: 1 }}>
               Không Tìm Thấy Homestay Phù Hợp
             </Typography>
-            <Typography variant="body2" sx={{ color: "#64748B", mb: 3 }}>
+            <Typography variant="body2" sx={{ color: "text.secondary", mb: 3 }}>
               Thử tìm kiếm với từ khóa khác hoặc xóa bộ lọc địa điểm để xem tất cả homestay.
             </Typography>
             <Button

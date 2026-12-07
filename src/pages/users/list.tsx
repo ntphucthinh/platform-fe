@@ -10,6 +10,7 @@ import {
   Button,
   Tooltip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
@@ -36,10 +37,10 @@ function CustomNoRowsOverlay() {
         textAlign: "center",
       }}
     >
-      <Typography variant="body1" sx={{ fontWeight: 600, color: "#334155" }}>
+      <Typography variant="body1" sx={{ fontWeight: 600, color: "text.primary" }}>
         No users found
       </Typography>
-      <Typography variant="body2" sx={{ color: "#94A3B8", mt: 0.5 }}>
+      <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>
         Try searching with a different keyword.
       </Typography>
     </Box>
@@ -82,16 +83,19 @@ export function UsersList() {
           <Chip
             label="Active"
             size="small"
-            sx={{
-              bgcolor: "#DCFCE7",
-              color: "#15803D",
+            sx={(theme) => ({
+              bgcolor: alpha(theme.palette.success.main, 0.14),
+              color:
+                theme.palette.mode === "dark"
+                  ? theme.palette.success.light
+                  : "#15803D",
               fontWeight: 600,
               fontSize: "12px",
               height: "24px",
               borderRadius: "12px",
               border: "none",
               px: 0.5,
-            }}
+            })}
           />
         );
       case "Inactive":
@@ -100,8 +104,8 @@ export function UsersList() {
             label="Inactive"
             size="small"
             sx={{
-              bgcolor: "#F1F5F9",
-              color: "#64748B",
+              bgcolor: "action.hover",
+              color: "text.secondary",
               fontWeight: 600,
               fontSize: "12px",
               height: "24px",
@@ -116,16 +120,19 @@ export function UsersList() {
           <Chip
             label="Pending"
             size="small"
-            sx={{
-              bgcolor: "#FEF3C7",
-              color: "#B45309",
+            sx={(theme) => ({
+              bgcolor: alpha(theme.palette.warning.main, 0.16),
+              color:
+                theme.palette.mode === "dark"
+                  ? theme.palette.warning.light
+                  : "#B45309",
               fontWeight: 600,
               fontSize: "12px",
               height: "24px",
               borderRadius: "12px",
               border: "none",
               px: 0.5,
-            }}
+            })}
           />
         );
     }
@@ -139,16 +146,19 @@ export function UsersList() {
             label="Administrator"
             size="small"
             variant="outlined"
-            sx={{
-              bgcolor: "#EFF6FF",
-              color: "#1D4ED8",
-              borderColor: "#BFDBFE",
+            sx={(theme) => ({
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
+              color:
+                theme.palette.mode === "dark"
+                  ? theme.palette.primary.light
+                  : "#1D4ED8",
+              borderColor: alpha(theme.palette.primary.main, 0.3),
               fontWeight: 600,
               fontSize: "12px",
               height: "26px",
               borderRadius: "13px",
               px: 0.5,
-            }}
+            })}
           />
         );
       case "Manager":
@@ -157,16 +167,19 @@ export function UsersList() {
             label="Manager"
             size="small"
             variant="outlined"
-            sx={{
-              bgcolor: "#F5F3FF",
-              color: "#6D28D9",
-              borderColor: "#DDD6FE",
+            sx={(theme) => ({
+              bgcolor: alpha(theme.palette.secondary.main, 0.1),
+              color:
+                theme.palette.mode === "dark"
+                  ? theme.palette.secondary.light
+                  : "#6D28D9",
+              borderColor: alpha(theme.palette.secondary.main, 0.3),
               fontWeight: 600,
               fontSize: "12px",
               height: "26px",
               borderRadius: "13px",
               px: 0.5,
-            }}
+            })}
           />
         );
       case "User":
@@ -176,9 +189,9 @@ export function UsersList() {
             size="small"
             variant="outlined"
             sx={{
-              bgcolor: "#F8FAFC",
-              color: "#475569",
-              borderColor: "#E2E8F0",
+              bgcolor: "background.default",
+              color: "text.secondary",
+              borderColor: "divider",
               fontWeight: 500,
               fontSize: "12px",
               height: "26px",
@@ -234,7 +247,7 @@ export function UsersList() {
               noWrap
               sx={{
                 fontWeight: 600,
-                color: "#172033",
+                color: "text.primary",
                 fontSize: "13.5px",
                 lineHeight: 1.4,
                 display: "block",
@@ -245,7 +258,7 @@ export function UsersList() {
             <Typography
               noWrap
               sx={{
-                color: "#64748B",
+                color: "text.secondary",
                 fontSize: "12px",
                 lineHeight: 1.35,
                 display: "block",
@@ -281,7 +294,7 @@ export function UsersList() {
         <Typography
           sx={{
             fontSize: "13px",
-            color: "#475569",
+            color: "text.secondary",
             fontWeight: 400,
           }}
         >
@@ -354,8 +367,9 @@ export function UsersList() {
           flexWrap: "wrap",
           gap: 1.5,
           borderRadius: "12px",
-          border: "1px solid #E2E8F0",
-          bgcolor: "#FFFFFF",
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
         }}
       >
         <TextField
@@ -380,7 +394,7 @@ export function UsersList() {
             "& .MuiOutlinedInput-root": {
               height: 40,
               borderRadius: "8px",
-              bgcolor: "#F8FAFC",
+              bgcolor: "background.default",
               fontSize: "0.875rem",
             },
           }}
@@ -407,9 +421,10 @@ export function UsersList() {
         elevation={0}
         sx={{
           width: "100%",
-          bgcolor: "#FFFFFF",
+          bgcolor: "background.paper",
           borderRadius: "12px",
-          border: "1px solid #E2E8F0",
+          border: "1px solid",
+          borderColor: "divider",
           boxShadow: "none",
           overflow: "hidden",
         }}

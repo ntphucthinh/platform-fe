@@ -1,7 +1,9 @@
 import React, { useState } from 'react'
 import { Box, Typography, Chip } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
-import { DEFAULT_NO_IMAGE } from '@/constants/homestay'
+import { isDefaultNoImage } from '@/constants/homestay'
+import { useDefaultNoImage } from '@/hooks/common/useDefaultNoImage'
 
 interface ItineraryHeroProps {
   coverImage: string
@@ -18,12 +20,14 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
   duration,
   description,
 }) => {
+  const defaultNoImage = useDefaultNoImage()
+  const resolvedCover = isDefaultNoImage(coverImage) ? defaultNoImage : coverImage
   const [prevCover, setPrevCover] = useState(coverImage)
-  const [imgSrc, setImgSrc] = useState(coverImage || DEFAULT_NO_IMAGE)
+  const [imgSrc, setImgSrc] = useState(resolvedCover)
 
   if (coverImage !== prevCover) {
     setPrevCover(coverImage)
-    setImgSrc(coverImage || DEFAULT_NO_IMAGE)
+    setImgSrc(resolvedCover)
   }
 
   return (
@@ -46,9 +50,9 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
       {/* Background Image */}
       <Box
         component="img"
-        src={imgSrc}
+        src={isDefaultNoImage(imgSrc) ? defaultNoImage : imgSrc}
         alt={title}
-        onError={() => setImgSrc(DEFAULT_NO_IMAGE)}
+        onError={() => setImgSrc(defaultNoImage)}
         sx={{
           position: 'absolute',
           top: 0,
@@ -81,17 +85,17 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
           <Chip
             icon={<LocationOnIcon sx={{ fontSize: 18, color: '#EF4444 !important' }} />}
             label={destination}
-            sx={{
-              bgcolor: 'rgba(255, 255, 255, 0.92)',
+            sx={(theme) => ({
+              bgcolor: alpha(theme.palette.background.paper, 0.92),
               backdropFilter: 'blur(8px)',
-              color: '#0F172A',
+              color: 'text.primary',
               fontWeight: 700,
               fontSize: '0.82rem',
               px: 0.5,
               py: 0.25,
               borderRadius: '20px',
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-            }}
+            })}
           />
         </Box>
       )}

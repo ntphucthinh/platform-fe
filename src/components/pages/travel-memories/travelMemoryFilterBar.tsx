@@ -59,8 +59,9 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
         flexWrap: "wrap",
         gap: 1.25,
         borderRadius: "12px",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
       }}
     >
       {/* 1. Left Filters */}
@@ -92,9 +93,9 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                   height: 40,
                   boxSizing: "border-box",
                   borderRadius: "8px",
-                  bgcolor: "#F8FAFC",
+                  bgcolor: "background.default",
                   fontSize: "0.875rem",
-                  "& fieldset": { borderColor: "#CBD5E1" },
+                  "& fieldset": { borderColor: "divider" },
                   "&:hover fieldset": { borderColor: "primary.main" },
                   "&.Mui-focused fieldset": { borderColor: "primary.main" },
                   "& .MuiOutlinedInput-input": {
@@ -128,9 +129,9 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
               height: 40,
               boxSizing: "border-box",
               borderRadius: "8px",
-              bgcolor: "#F8FAFC",
+              bgcolor: "background.default",
               fontSize: "0.875rem",
-              "& fieldset": { borderColor: "#CBD5E1" },
+              "& fieldset": { borderColor: "divider" },
               "&:hover fieldset": { borderColor: "primary.main" },
               "&.Mui-focused fieldset": { borderColor: "primary.main" },
               "& .MuiOutlinedInput-input": {
@@ -173,7 +174,8 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                         sx={{
                           borderRadius: "2px",
                           objectFit: "cover",
-                          border: "1px solid #CBD5E1",
+                          border: "1px solid",
+                          borderColor: "divider",
                           flexShrink: 0,
                         }}
                       />
@@ -186,7 +188,7 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                         alignItems: "center",
                         pl: 0.25,
                         pr: 0.5,
-                        color: "#94A3B8",
+                        color: "text.disabled",
                       }}
                     >
                       <PublicOutlinedIcon sx={{ fontSize: 18, mr: 0.5 }} />
@@ -224,7 +226,8 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                   sx={{
                     borderRadius: "2px",
                     objectFit: "cover",
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid",
+                    borderColor: "divider",
                     flexShrink: 0,
                   }}
                 />
@@ -233,13 +236,13 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                     sx={{
                       fontWeight: 600,
                       fontSize: "13.5px",
-                      color: "#0F172A",
+                      color: "text.primary",
                     }}
                   >
                     {option.vietnameseName}
                   </Typography>
                   {option.vietnameseName !== option.name && (
-                    <Typography sx={{ fontSize: "11.5px", color: "#64748B" }}>
+                    <Typography sx={{ fontSize: "11.5px", color: "text.secondary" }}>
                       {option.name}
                     </Typography>
                   )}
@@ -248,9 +251,9 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                   sx={{
                     fontSize: "11px",
                     fontWeight: 600,
-                    color: "#64748B",
+                    color: "text.secondary",
                     fontFamily: "monospace",
-                    bgcolor: "#F1F5F9",
+                    bgcolor: "action.hover",
                     px: 0.75,
                     py: 0.25,
                     borderRadius: "4px",
@@ -282,9 +285,9 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
               height: 40,
               boxSizing: "border-box",
               borderRadius: "8px",
-              bgcolor: "#F8FAFC",
+              bgcolor: "background.default",
               fontSize: "0.875rem",
-              "& fieldset": { borderColor: "#CBD5E1" },
+              "& fieldset": { borderColor: "divider" },
               "&:hover fieldset": { borderColor: "primary.main" },
               "&.Mui-focused fieldset": { borderColor: "primary.main" },
               "& .MuiOutlinedInput-input": {
@@ -313,7 +316,7 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                         alignItems: "center",
                         pl: 0.25,
                         pr: 0.5,
-                        color: "#94A3B8",
+                        color: "text.disabled",
                       }}
                     >
                       <LocationOnOutlinedIcon sx={{ fontSize: 18, mr: 0.5 }} />
@@ -337,11 +340,11 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
               height: 40,
               borderRadius: "8px",
               textTransform: "none",
-              color: "#64748B",
+              color: "text.secondary",
               fontWeight: 600,
               fontSize: "0.875rem",
               px: 1.25,
-              "&:hover": { color: "#0F172A", bgcolor: "#F1F5F9" },
+              "&:hover": { color: "text.primary", bgcolor: "action.hover" },
             }}
           >
             Xóa lọc
@@ -368,18 +371,19 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
             px: 1.5,
             height: 40,
             borderRadius: "8px",
-            bgcolor: "#F8FAFC",
-            border: "1px solid #E2E8F0",
-            color: "#475569",
+            bgcolor: "background.default",
+            border: "1px solid",
+            borderColor: "divider",
+            color: "text.secondary",
             fontSize: "0.8125rem",
             fontWeight: 600,
             whiteSpace: "nowrap",
           }}
         >
           <span>{totalTrips} chuyến đi</span>
-          <span style={{ color: "#94A3B8" }}>•</span>
+          <Box component="span" sx={{ color: "text.disabled" }}>•</Box>
           <span>{uniqueDestinationsCount} địa điểm</span>
-          <span style={{ color: "#94A3B8" }}>•</span>
+          <Box component="span" sx={{ color: "text.disabled" }}>•</Box>
           <span>{totalPhotosCount} ảnh</span>
         </Box>
 

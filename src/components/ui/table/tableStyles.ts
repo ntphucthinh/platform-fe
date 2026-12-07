@@ -12,24 +12,24 @@ export const tableSx: SxProps<Theme> = {
 
   // ── Column headers ──────────────────────────────────────────────────────────
   '& .MuiDataGrid-columnHeaders': {
-    bgcolor: '#F8FAFC',
-    borderBottom: '1px solid #E5E7EB',
+    bgcolor: (theme) => theme.palette.background.default,
+    borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
   },
   '& .MuiDataGrid-columnHeader': {
-    bgcolor: '#F8FAFC',
+    bgcolor: (theme) => theme.palette.background.default,
     px: '16px',
     '@media (max-width: 600px)': {
       px: '10px',
     },
     '&:focus': { outline: 'none' },
     '&:focus-visible': {
-      outline: '2px solid #1976D2',
+      outline: (theme) => `2px solid ${theme.palette.primary.main}`,
       outlineOffset: '-2px',
     },
   },
   '& .MuiDataGrid-columnHeaderTitle': {
     fontWeight: 600,
-    color: '#6B7280',
+    color: (theme) => theme.palette.text.secondary,
     fontSize: '12px',
     letterSpacing: '0.04em',
     textTransform: 'uppercase',
@@ -61,7 +61,7 @@ export const tableSx: SxProps<Theme> = {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#64748B',
+    color: (theme) => theme.palette.text.secondary,
     '&:hover': {
       bgcolor: 'transparent',
     },
@@ -96,7 +96,7 @@ export const tableSx: SxProps<Theme> = {
   '& .MuiDataGrid-columnHeader--sorted .MuiDataGrid-sortIcon': {
     display: 'block !important',
     fontSize: '16px',
-    color: '#475569',
+    color: (theme) => theme.palette.text.secondary,
   },
   '& .MuiDataGrid-columnHeader--sorted .MuiDataGrid-sortButton::before, & .MuiDataGrid-columnHeader--sorted .MuiDataGrid-sortButton::after': {
     content: 'none',
@@ -104,13 +104,13 @@ export const tableSx: SxProps<Theme> = {
 
   // ── Rows & cells ────────────────────────────────────────────────────────────
   '& .MuiDataGrid-row': {
-    bgcolor: '#FFFFFF',
+    bgcolor: (theme) => theme.palette.background.paper,
     transition: 'background-color 0.12s ease',
-    '&:hover': { bgcolor: '#F8FAFC' },
+    '&:hover': { bgcolor: (theme) => theme.palette.action.hover },
     '&:last-of-type .MuiDataGrid-cell': { borderBottom: 'none' },
   },
   '& .MuiDataGrid-cell': {
-    borderBottom: '1px solid #F1F5F9',
+    borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
     px: '16px',
     py: 0,
     display: 'flex',
@@ -120,7 +120,7 @@ export const tableSx: SxProps<Theme> = {
     },
     '&:focus': { outline: 'none' },
     '&:focus-visible': {
-      outline: '2px solid #1976D2',
+      outline: (theme) => `2px solid ${theme.palette.primary.main}`,
       outlineOffset: '-2px',
     },
   },
@@ -133,8 +133,8 @@ export const tableSx: SxProps<Theme> = {
 
   // ── Footer / pagination ─────────────────────────────────────────────────────
   '& .MuiDataGrid-footerContainer': {
-    borderTop: '1px solid #E5E7EB',
-    bgcolor: '#FFFFFF',
+    borderTop: (theme) => `1px solid ${theme.palette.divider}`,
+    bgcolor: (theme) => theme.palette.background.paper,
     minHeight: '48px',
     height: '48px',
     px: '8px',
@@ -143,7 +143,7 @@ export const tableSx: SxProps<Theme> = {
     },
   },
   '& .MuiTablePagination-root': {
-    color: '#64748B',
+    color: (theme) => theme.palette.text.secondary,
   },
   '& .MuiTablePagination-toolbar': {
     minHeight: '48px',
@@ -156,7 +156,7 @@ export const tableSx: SxProps<Theme> = {
   },
   '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
     fontSize: '13px',
-    color: '#64748B',
+    color: (theme) => theme.palette.text.secondary,
     fontWeight: 500,
     margin: 0,
   },
@@ -170,7 +170,7 @@ export const tableSx: SxProps<Theme> = {
   },
   '& .MuiTablePagination-select': {
     fontSize: '13px',
-    color: '#172033',
+    color: (theme) => theme.palette.text.primary,
     fontWeight: 500,
     paddingTop: 0,
     paddingBottom: 0,
@@ -182,7 +182,7 @@ export const tableSx: SxProps<Theme> = {
     },
   },
   '& .MuiTablePagination-actions .MuiIconButton-root': {
-    color: '#64748B',
+    color: (theme) => theme.palette.text.secondary,
     borderRadius: '6px',
     padding: '4px',
     '@media (max-width: 600px)': {
@@ -190,8 +190,8 @@ export const tableSx: SxProps<Theme> = {
       height: '36px',
       padding: '6px',
     },
-    '&:hover': { bgcolor: '#F1F5F9' },
-    '&.Mui-disabled': { color: '#CBD5E1' },
+    '&:hover': { bgcolor: (theme) => theme.palette.action.hover },
+    '&.Mui-disabled': { color: (theme) => theme.palette.text.disabled },
   },
 
   // ── Overlay (No rows / Loading) ─────────────────────────────────────────────
@@ -199,6 +199,6 @@ export const tableSx: SxProps<Theme> = {
     minHeight: '180px',
   },
   '& .MuiDataGrid-overlay': {
-    bgcolor: '#FFFFFF',
+    bgcolor: (theme) => theme.palette.background.paper,
   },
 };

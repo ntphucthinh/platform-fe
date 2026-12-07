@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Box, Typography, Button, Paper, Tooltip } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import WifiOffOutlinedIcon from "@mui/icons-material/WifiOffOutlined";
@@ -392,10 +393,11 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
         height: "100%",
         flex: 1,
         minHeight: { xs: "100%", sm: 550, md: 620 },
-        bgcolor: "#F1F5F9",
+        bgcolor: "action.hover",
         borderRadius: "16px",
         overflow: "hidden",
-        border: "1px solid #E2E8F0",
+        border: "1px solid",
+        borderColor: "divider",
         display: "flex",
         flexDirection: "column",
       }}
@@ -440,11 +442,12 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
           elevation={2}
           sx={{
             borderRadius: "10px",
-            bgcolor: "#FFFFFF",
+            bgcolor: "background.paper",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
-            border: "1px solid #E2E8F0",
+            border: "1px solid",
+            borderColor: "divider",
           }}
         >
           <Tooltip title="Phóng to" placement="left">
@@ -454,10 +457,11 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
                 minWidth: 38,
                 width: 38,
                 height: 38,
-                color: "#334155",
+                color: "text.primary",
                 borderRadius: 0,
-                borderBottom: "1px solid #E2E8F0",
-                "&:hover": { bgcolor: "#F8FAFC" },
+                borderBottom: "1px solid",
+                borderColor: "divider",
+                "&:hover": { bgcolor: "action.hover" },
               }}
             >
               <ZoomInIcon fontSize="small" />
@@ -470,9 +474,9 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
                 minWidth: 38,
                 width: 38,
                 height: 38,
-                color: "#334155",
+                color: "text.primary",
                 borderRadius: 0,
-                "&:hover": { bgcolor: "#F8FAFC" },
+                "&:hover": { bgcolor: "action.hover" },
               }}
             >
               <ZoomOutIcon fontSize="small" />
@@ -485,9 +489,10 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
             elevation={2}
             sx={{
               borderRadius: "10px",
-              bgcolor: "#FFFFFF",
+              bgcolor: "background.paper",
               overflow: "hidden",
-              border: "1px solid #E2E8F0",
+              border: "1px solid",
+              borderColor: "divider",
             }}
           >
             <Button
@@ -496,8 +501,8 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
                 minWidth: 38,
                 width: 38,
                 height: 38,
-                color: "#1976D2",
-                "&:hover": { bgcolor: "#F0F7FF" },
+                color: "primary.main",
+                "&:hover": { bgcolor: "action.selected" },
               }}
             >
               <MyLocationIcon fontSize="small" />
@@ -514,11 +519,12 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
           bottom: 16,
           left: 16,
           zIndex: 400,
-          bgcolor: "rgba(255, 255, 255, 0.92)",
+          bgcolor: (theme) => alpha(theme.palette.background.paper, 0.92),
           backdropFilter: "blur(6px)",
           borderRadius: "10px",
           p: 1.5,
-          border: "1px solid #E2E8F0",
+          border: "1px solid",
+          borderColor: "divider",
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
           alignItems: { xs: "flex-start", sm: "center" },
@@ -534,7 +540,7 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
               bgcolor: "#059669",
             }}
           />
-          <Typography variant="caption" sx={{ fontWeight: 600, color: "#334155" }}>
+          <Typography variant="caption" sx={{ fontWeight: 600, color: "text.primary" }}>
             Đã ghé thăm (Visited)
           </Typography>
         </Box>
@@ -547,7 +553,7 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
               bgcolor: "#D97706",
             }}
           />
-          <Typography variant="caption" sx={{ fontWeight: 600, color: "#334155" }}>
+          <Typography variant="caption" sx={{ fontWeight: 600, color: "text.primary" }}>
             Muốn đến (Wishlist)
           </Typography>
         </Box>
@@ -557,28 +563,61 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
       {tileError && (
         <Paper
           elevation={3}
-          sx={{
+          sx={(theme) => ({
             position: "absolute",
             top: 16,
             left: 16,
             zIndex: 400,
             maxWidth: 380,
             p: 2,
-            bgcolor: "#FFFBEB",
-            border: "1px solid #FDE68A",
+            bgcolor:
+              theme.palette.mode === "dark"
+                ? alpha(theme.palette.warning.main, 0.14)
+                : "#FFFBEB",
+            border: "1px solid",
+            borderColor:
+              theme.palette.mode === "dark"
+                ? alpha(theme.palette.warning.main, 0.35)
+                : "#FDE68A",
             borderRadius: "12px",
             display: "flex",
             flexDirection: "column",
             gap: 1.25,
-          }}
+          })}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <WifiOffOutlinedIcon sx={{ color: "#D97706", fontSize: 20 }} />
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#92400E" }}>
+            <WifiOffOutlinedIcon
+              sx={(theme) => ({
+                color:
+                  theme.palette.mode === "dark"
+                    ? theme.palette.warning.light
+                    : "#D97706",
+                fontSize: 20,
+              })}
+            />
+            <Typography
+              variant="subtitle2"
+              sx={(theme) => ({
+                fontWeight: 700,
+                color:
+                  theme.palette.mode === "dark"
+                    ? theme.palette.warning.light
+                    : "#92400E",
+              })}
+            >
               Bản đồ trực tuyến bị giới hạn
             </Typography>
           </Box>
-          <Typography variant="caption" sx={{ color: "#B45309", lineHeight: 1.4 }}>
+          <Typography
+            variant="caption"
+            sx={(theme) => ({
+              color:
+                theme.palette.mode === "dark"
+                  ? theme.palette.text.primary
+                  : "#B45309",
+              lineHeight: 1.4,
+            })}
+          >
             Không thể tải dữ liệu ảnh nền bản đồ OpenStreetMap. Marker và tọa độ vẫn
             hoạt động, hoặc bạn có thể chuyển sang chế độ Danh sách để duyệt tiện lợi hơn.
           </Typography>
@@ -587,15 +626,21 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
             variant="outlined"
             startIcon={<FormatListBulletedOutlinedIcon />}
             onClick={onSwitchToList}
-            sx={{
+            sx={(theme) => ({
               alignSelf: "flex-start",
               textTransform: "none",
-              color: "#92400E",
-              borderColor: "#FCD34D",
+              color:
+                theme.palette.mode === "dark"
+                  ? theme.palette.warning.light
+                  : "#92400E",
+              borderColor:
+                theme.palette.mode === "dark"
+                  ? alpha(theme.palette.warning.main, 0.45)
+                  : "#FCD34D",
               fontWeight: 600,
               fontSize: "0.8rem",
               borderRadius: "6px",
-            }}
+            })}
           >
             Chuyển sang chế độ Danh sách
           </Button>

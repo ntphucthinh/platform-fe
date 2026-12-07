@@ -10,6 +10,7 @@ import {
   useTheme,
   useMediaQuery,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CollectionsBookmarkOutlinedIcon from "@mui/icons-material/CollectionsBookmarkOutlined";
@@ -19,7 +20,7 @@ import type {
   ILocationWithDetails,
   ILocationFilterState,
 } from "@/types/pages/travel-map/travelMap";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import { LocationStatus } from "@/constants/travelMap";
 import {
   CardPagination,
@@ -42,6 +43,7 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
   filters,
 }) => {
   const theme = useTheme();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTablet = useMediaQuery(theme.breakpoints.between("sm", "lg"));
   const itemsPerGroup = isMobile ? 4 : isTablet ? 6 : 10;
@@ -104,37 +106,38 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
         elevation={0}
         sx={{
           borderRadius: "14px",
-          border: "1px dashed #CBD5E1",
-          bgcolor: "#F8FAFC",
+          border: "1px dashed",
+          borderColor: "divider",
+          bgcolor: "action.hover",
           p: { xs: 4, sm: 6 },
           textAlign: "center",
         }}
       >
         <Box
-          sx={{
+          sx={(t) => ({
             width: 52,
             height: 52,
             borderRadius: "50%",
-            bgcolor: "#EFF6FF",
-            color: "#1976D2",
+            bgcolor: alpha(t.palette.primary.main, 0.1),
+            color: "primary.main",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             mx: "auto",
             mb: 2,
-          }}
+          })}
         >
           <SearchOffOutlinedIcon sx={{ fontSize: 28 }} />
         </Box>
         <Typography
           variant="h6"
-          sx={{ fontWeight: 700, color: "#0F172A", mb: 0.5, fontSize: "1.1rem" }}
+          sx={{ fontWeight: 700, color: "text.primary", mb: 0.5, fontSize: "1.1rem" }}
         >
           Không tìm thấy địa điểm nào
         </Typography>
         <Typography
           variant="body2"
-          sx={{ color: "#64748B", maxWidth: 440, mx: "auto", mb: 2.5 }}
+          sx={{ color: "text.secondary", maxWidth: 440, mx: "auto", mb: 2.5 }}
         >
           Không có địa điểm nào phù hợp với bộ lọc hiện tại. Hãy thử chọn quốc gia
           khác hoặc làm mới bộ lọc.
@@ -224,6 +227,7 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
         {visibleLocations.map((loc) => {
           const isSelected = loc.id === selectedLocationId;
           const isVisited = loc.status === LocationStatus.Visited;
+          const fallback = isFallback(loc.coverImage);
 
           return (
             <Card
@@ -240,9 +244,8 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
               }}
               sx={{
                 borderRadius: "14px",
-                border: isSelected
-                  ? "2px solid #1976D2"
-                  : "1px solid #E2E8F0",
+                border: isSelected ? "2px solid" : "1px solid",
+                borderColor: isSelected ? "primary.main" : "divider",
                 bgcolor: "background.paper",
                 cursor: "pointer",
                 display: "flex",
@@ -255,7 +258,7 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                 "&:hover": {
                   transform: "translateY(-2px)",
                   boxShadow: "0 6px 16px rgba(0,0,0,0.06)",
-                  borderColor: isSelected ? "primary.main" : "#CBD5E1",
+                  borderColor: isSelected ? "primary.main" : "text.disabled",
                 },
                 "&:focus-visible": {
                   outline: "2px solid",
@@ -268,10 +271,7 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
               <Box
                 sx={{
                   position: "relative",
-                  bgcolor:
-                    !loc.coverImage || loc.coverImage === DEFAULT_NO_IMAGE
-                      ? "background.default"
-                      : "transparent",
+                  bgcolor: fallback ? "background.default" : "transparent",
                 }}
               >
                 <CardMedia
@@ -279,23 +279,12 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                   loading="lazy"
                   decoding="async"
                   height="140"
-                  image={loc.coverImage || DEFAULT_NO_IMAGE}
+                  image={resolveSrc(loc.coverImage)}
                   alt={loc.locationName || loc.name}
-                  onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                    e.currentTarget.src = DEFAULT_NO_IMAGE;
-                    e.currentTarget.style.objectFit = "contain";
-                    e.currentTarget.style.padding = "20px";
-                    e.currentTarget.style.backgroundColor = "#F8FAFC";
-                  }}
+                  onError={() => markFailed(loc.coverImage)}
                   sx={{
-                    objectFit:
-                      !loc.coverImage || loc.coverImage === DEFAULT_NO_IMAGE
-                        ? "contain"
-                        : "cover",
-                    p:
-                      !loc.coverImage || loc.coverImage === DEFAULT_NO_IMAGE
-                        ? 2
-                        : 0,
+                    objectFit: fallback ? "contain" : "cover",
+                    p: fallback ? 2 : 0,
                     boxSizing: "border-box",
                   }}
                 />
@@ -350,7 +339,8 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                         sx={{
                           borderRadius: "2px",
                           objectFit: "cover",
-                          border: "1px solid #CBD5E1",
+                          border: "1px solid",
+                          borderColor: "divider",
                           flexShrink: 0,
                         }}
                       />
@@ -360,7 +350,7 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                       noWrap
                       sx={{
                         fontWeight: 700,
-                        color: "#0F172A",
+                        color: "text.primary",
                         fontSize: "0.95rem",
                         lineHeight: 1.35,
                         minWidth: 0,
@@ -375,19 +365,19 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                       display: "flex",
                       alignItems: "center",
                       gap: 0.5,
-                      color: "#64748B",
+                      color: "text.secondary",
                       fontSize: "0.825rem",
                       mb: 1,
                       minWidth: 0,
                     }}
                   >
                     <LocationOnOutlinedIcon
-                      sx={{ fontSize: 15, color: "#94A3B8", flexShrink: 0 }}
+                      sx={{ fontSize: 15, color: "text.disabled", flexShrink: 0 }}
                     />
                     <Typography
                       variant="body2"
                       noWrap
-                      sx={{ color: "#64748B", fontSize: "0.8rem", minWidth: 0 }}
+                      sx={{ color: "text.secondary", fontSize: "0.8rem", minWidth: 0 }}
                     >
                       {loc.address}
                     </Typography>
@@ -397,7 +387,7 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                     <Typography
                       variant="body2"
                       sx={{
-                        color: "#475569",
+                        color: "text.secondary",
                         fontSize: "0.825rem",
                         lineHeight: 1.45,
                         display: "-webkit-box",
@@ -415,7 +405,8 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                 <Box
                   sx={{
                     pt: 1.25,
-                    borderTop: "1px solid #F1F5F9",
+                    borderTop: "1px solid",
+                    borderColor: "divider",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -427,19 +418,19 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                       display: "flex",
                       alignItems: "center",
                       gap: 0.5,
-                      color: "#0F172A",
+                      color: "text.primary",
                       fontSize: "0.8rem",
                       fontWeight: 600,
                       minWidth: 0,
                     }}
                   >
                     <CollectionsBookmarkOutlinedIcon
-                      sx={{ fontSize: 15, color: "#1976D2", flexShrink: 0 }}
+                      sx={{ fontSize: 15, color: "primary.main", flexShrink: 0 }}
                     />
                     <Typography
                       variant="caption"
                       noWrap
-                      sx={{ color: "#0F172A", fontWeight: 600, fontSize: "0.775rem" }}
+                      sx={{ color: "text.primary", fontWeight: 600, fontSize: "0.775rem" }}
                     >
                       {loc.visitCount > 0
                         ? `${loc.visitCount} chuyến`
@@ -453,7 +444,7 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                         display: "flex",
                         alignItems: "center",
                         gap: 0.25,
-                        color: "#64748B",
+                        color: "text.secondary",
                         fontSize: "0.75rem",
                         flexShrink: 0,
                       }}
@@ -461,7 +452,7 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
                       <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
                       <Typography
                         variant="caption"
-                        sx={{ color: "#64748B", fontSize: "0.75rem" }}
+                        sx={{ color: "text.secondary", fontSize: "0.75rem" }}
                       >
                         {dayjs(loc.latestVisitDate).format("MM/YYYY")}
                       </Typography>

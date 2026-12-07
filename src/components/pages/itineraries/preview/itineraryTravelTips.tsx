@@ -13,8 +13,9 @@ export const ItineraryTravelTips: React.FC<ItineraryTravelTipsProps> = ({ tips }
       sx={{
         p: { xs: 2.5, sm: 3 },
         borderRadius: '16px',
-        bgcolor: '#FFFFFF',
-        border: '1px solid #E2E8F0',
+        bgcolor: 'background.paper',
+        border: 1,
+        borderColor: 'divider',
         boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
       }}
     >
@@ -25,7 +26,7 @@ export const ItineraryTravelTips: React.FC<ItineraryTravelTipsProps> = ({ tips }
           component="h3"
           sx={{
             fontWeight: 700,
-            color: '#0F172A',
+            color: 'text.primary',
             fontSize: '1rem',
           }}
         >
@@ -36,7 +37,7 @@ export const ItineraryTravelTips: React.FC<ItineraryTravelTipsProps> = ({ tips }
       {tips.length === 0 ? (
         <Typography
           variant="body2"
-          sx={{ color: '#64748B', fontStyle: 'italic', fontSize: '0.86rem' }}
+          sx={{ color: 'text.secondary', fontStyle: 'italic', fontSize: '0.86rem' }}
         >
           Chưa có lưu ý đặc biệt nào cho chuyến đi này.
         </Typography>
@@ -56,7 +57,7 @@ export const ItineraryTravelTips: React.FC<ItineraryTravelTipsProps> = ({ tips }
               component="li"
               key={idx}
               sx={{
-                color: '#334155',
+                color: 'text.primary',
                 fontSize: '0.86rem',
                 lineHeight: 1.55,
                 wordBreak: 'break-word',

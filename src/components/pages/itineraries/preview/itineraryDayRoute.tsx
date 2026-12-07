@@ -5,6 +5,7 @@ import {
   Typography,
   Button,
 } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined'
@@ -61,8 +62,9 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
       sx={{
         p: { xs: 2.25, sm: 2.75 },
         borderRadius: '16px',
-        bgcolor: '#FFFFFF',
-        border: '1px solid #E2E8F0',
+        bgcolor: 'background.paper',
+        border: 1,
+        borderColor: 'divider',
         boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
         display: 'flex',
         flexDirection: 'column',
@@ -72,18 +74,18 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
       {/* Header: Icon Clipboard + Tiêu đề "Lưu ý trong ngày" */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
         <Box
-          sx={{
+          sx={(theme) => ({
             width: 34,
             height: 34,
             borderRadius: '9px',
-            bgcolor: '#EFF6FF',
-            color: '#2563EB',
+            bgcolor: alpha(theme.palette.primary.main, 0.12),
+            color: 'primary.main',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            boxShadow: '0 1px 2px rgba(37, 99, 235, 0.08)',
-          }}
+            boxShadow: `0 1px 2px ${alpha(theme.palette.primary.main, 0.12)}`,
+          })}
         >
           <AssignmentOutlinedIcon sx={{ fontSize: 20 }} />
         </Box>
@@ -92,7 +94,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
           component="h3"
           sx={{
             fontWeight: 700,
-            color: '#0F172A',
+            color: 'text.primary',
             fontSize: '1.02rem',
             letterSpacing: '-0.01em',
           }}
@@ -114,25 +116,25 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
               }}
             >
               <Box
-                sx={{
+                sx={(theme) => ({
                   width: 28,
                   height: 28,
                   borderRadius: '50%',
-                  bgcolor: '#EFF6FF',
-                  color: '#2563EB',
+                  bgcolor: alpha(theme.palette.primary.main, 0.12),
+                  color: 'primary.main',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                   mt: 0.1,
-                }}
+                })}
               >
                 <InfoOutlinedIcon sx={{ fontSize: 18 }} />
               </Box>
               <Typography
                 variant="body2"
                 sx={{
-                  color: '#1E293B',
+                  color: 'text.primary',
                   fontSize: '0.88rem',
                   lineHeight: 1.55,
                   fontWeight: 500,
@@ -287,7 +289,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
             variant="subtitle1"
             sx={{
               fontWeight: 700,
-              color: '#0F172A',
+              color: 'text.primary',
               fontSize: '1rem',
               mb: 0.75,
               lineHeight: 1.3,
@@ -299,7 +301,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
           <Typography
             variant="body2"
             sx={{
-              color: '#64748B',
+              color: 'text.secondary',
               fontSize: '0.85rem',
               lineHeight: 1.55,
               maxWidth: 300,
@@ -312,7 +314,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
       )}
 
       {/* Nút "Mở toàn bộ cung đường trên Google Maps" nằm ngay phía dưới phần lưu ý */}
-      <Box sx={{ pt: 1, borderTop: '1px solid #F1F5F9', mt: 0.5 }}>
+      <Box sx={{ pt: 1, borderTop: 1, borderColor: 'divider', mt: 0.5 }}>
         <Button
           component="a"
           href={googleMapsRouteUrl || '#'}
@@ -330,15 +332,15 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
             fontWeight: 700,
             fontSize: '0.86rem',
             textTransform: 'none',
-            bgcolor: '#1976D2',
+            bgcolor: 'primary.main',
             boxShadow: '0 2px 8px -1px rgba(25, 118, 210, 0.25)',
             '&:hover': {
-              bgcolor: '#1565C0',
+              bgcolor: 'primary.dark',
               boxShadow: '0 4px 14px rgba(25, 118, 210, 0.35)',
             },
             '&.Mui-disabled': {
-              bgcolor: '#E2E8F0',
-              color: '#94A3B8',
+              bgcolor: 'action.disabledBackground',
+              color: 'text.disabled',
             },
           }}
         >
@@ -351,7 +353,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
             sx={{
               display: 'block',
               textAlign: 'center',
-              color: '#64748B',
+              color: 'text.secondary',
               fontSize: '0.74rem',
               mt: 1,
               fontWeight: 500,

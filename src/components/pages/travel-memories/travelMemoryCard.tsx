@@ -10,6 +10,7 @@ import {
   Chip,
   Tooltip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PhotoCameraBackOutlinedIcon from "@mui/icons-material/PhotoCameraBackOutlined";
@@ -22,7 +23,7 @@ import {
   countTotalPhotos,
   formatDateRangeVietnamese,
 } from "@/utils/travelMemoryUtils";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 
 export interface TravelMemoryCardProps {
   memory: ITravelMemory;
@@ -37,6 +38,8 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const { src: coverImageSrc, onError: handleCoverImageError } =
+    useThemeImageSrc(memory.coverImage);
   const duration = calculateCalendarDuration(
     memory.startDate,
     memory.endDate,
@@ -56,8 +59,9 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
         height: "100%",
         borderRadius: { xs: "10px", sm: "14px" },
         overflow: "hidden",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
         transition: "transform 0.2s ease, box-shadow 0.2s ease",
         "&:hover": {
           transform: "translateY(-3px)",
@@ -73,11 +77,9 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
           component="img"
           loading="lazy"
           decoding="async"
-          image={memory.coverImage || DEFAULT_NO_IMAGE}
+          image={coverImageSrc}
           alt={memory.title}
-          onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = DEFAULT_NO_IMAGE;
-          }}
+          onError={handleCoverImageError}
           sx={{
             position: "absolute",
             top: 0,
@@ -85,7 +87,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            bgcolor: "#F1F5F9",
+            bgcolor: "action.hover",
           }}
         />
 
@@ -169,7 +171,8 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             cursor: "pointer",
             "&:hover": { color: "primary.main" },
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
               borderRadius: "4px",
             },
@@ -264,7 +267,8 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             height: { xs: 30, sm: 34 },
             whiteSpace: "nowrap",
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
             },
           }}
@@ -285,7 +289,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
               size="small"
               onClick={() => onEdit(memory.id)}
               aria-label={`Chỉnh sửa ${memory.title}`}
-              sx={{
+              sx={(theme) => ({
                 minWidth: { xs: 28, sm: 34 },
                 width: { xs: 28, sm: 34 },
                 height: { xs: 28, sm: 34 },
@@ -296,13 +300,14 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
                 "&:hover": {
                   borderColor: "primary.main",
                   color: "primary.main",
-                  bgcolor: "#EFF6FF",
+                  bgcolor: alpha(theme.palette.primary.main, 0.08),
                 },
                 "&:focus-visible": {
-                  outline: "2px solid #1976D2",
+                  outline: "2px solid",
+                  outlineColor: "primary.main",
                   outlineOffset: 2,
                 },
-              }}
+              })}
             >
               <EditOutlinedIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />
             </Button>
@@ -315,23 +320,24 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
               size="small"
               onClick={() => onDelete(memory)}
               aria-label={`Xóa ${memory.title}`}
-              sx={{
+              sx={(theme) => ({
                 minWidth: { xs: 28, sm: 34 },
                 width: { xs: 28, sm: 34 },
                 height: { xs: 28, sm: 34 },
                 p: 0,
                 borderRadius: "6px",
-                borderColor: "#FECACA",
+                borderColor: alpha(theme.palette.error.main, 0.35),
                 color: "error.main",
                 "&:hover": {
                   borderColor: "error.main",
-                  bgcolor: "#FEF2F2",
+                  bgcolor: alpha(theme.palette.error.main, 0.08),
                 },
                 "&:focus-visible": {
-                  outline: "2px solid #DC2626",
+                  outline: "2px solid",
+                  outlineColor: "error.main",
                   outlineOffset: 2,
                 },
-              }}
+              })}
             >
               <DeleteOutlinedIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />
             </Button>

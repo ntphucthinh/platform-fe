@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   Card,
   CardMedia,
@@ -14,7 +14,8 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useNavigate } from "react-router-dom";
 import type { IHomestayItem } from "@/types/pages/homestay/homestay";
 
-import { DEFAULT_NO_IMAGE, formatRoomPrice } from "@/constants/homestay";
+import { formatRoomPrice } from "@/constants/homestay";
+import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 
 export interface HomestayCardProps {
   homestay: IHomestayItem;
@@ -25,19 +26,12 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
   const rawCover =
     homestay.mainImage ||
     (homestay.images && homestay.images.length > 0 ? homestay.images[0] : null);
-  const coverImage =
-    rawCover && rawCover.trim() !== "" ? rawCover : DEFAULT_NO_IMAGE;
-
-  const [prevCover, setPrevCover] = useState<string>(coverImage);
-  const [hasError, setHasError] = useState<boolean>(false);
-
-  if (coverImage !== prevCover) {
-    setPrevCover(coverImage);
-    setHasError(false);
-  }
-
-  const isNoCover = coverImage === DEFAULT_NO_IMAGE || hasError;
-  const currentCover = hasError ? DEFAULT_NO_IMAGE : coverImage;
+  const coverSrc = rawCover && rawCover.trim() !== "" ? rawCover : null;
+  const {
+    src: currentCover,
+    isFallback: isNoCover,
+    onError,
+  } = useThemeImageSrc(coverSrc);
 
   const handleCardClick = () => {
     navigate(`/homestay/${homestay.id}`);
@@ -54,21 +48,24 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
         }
       }}
       onClick={handleCardClick}
-      sx={{
+      sx={(theme) => ({
         height: "100%",
         display: "flex",
         flexDirection: "column",
         borderRadius: "14px",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
         cursor: "pointer",
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
         overflow: "hidden",
         "&:hover": {
           transform: "translateY(-6px)",
           boxShadow:
-            "0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.03)",
-          borderColor: "#CBD5E1",
+            theme.palette.mode === "dark"
+              ? "0 20px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.25)"
+              : "0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.03)",
+          borderColor: "text.disabled",
           "& .card-media": {
             transform: isNoCover ? "none" : "scale(1.05)",
           },
@@ -78,10 +75,11 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
           },
         },
         "&:focus-visible": {
-          outline: "2px solid #1976D2",
+          outline: "2px solid",
+          outlineColor: "primary.main",
           outlineOffset: 2,
         },
-      }}
+      })}
     >
       {/* Cover Image */}
       <Box
@@ -89,7 +87,7 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
           position: "relative",
           overflow: "hidden",
           pt: "62%",
-          bgcolor: "#F8FAFC",
+          bgcolor: "background.default",
         }}
       >
         <CardMedia
@@ -99,11 +97,7 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
           image={currentCover}
           alt={homestay.name}
           className="card-media"
-          onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = DEFAULT_NO_IMAGE;
-            e.currentTarget.style.objectFit = "contain";
-            setHasError(true);
-          }}
+          onError={onError}
           sx={{
             position: "absolute",
             top: 0,
@@ -147,11 +141,11 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
       >
         {/* Location */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.8, minWidth: 0 }}>
-          <LocationOnIcon sx={{ color: "#2563EB", fontSize: 18, flexShrink: 0 }} />
+          <LocationOnIcon sx={{ color: "primary.main", fontSize: 18, flexShrink: 0 }} />
           <Typography
             variant="caption"
             noWrap
-            sx={{ color: "#64748B", fontWeight: 600, fontSize: "0.825rem", minWidth: 0 }}
+            sx={{ color: "text.secondary", fontWeight: 600, fontSize: "0.825rem", minWidth: 0 }}
           >
             {homestay.location}
           </Typography>
@@ -164,7 +158,7 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
           sx={{
             fontWeight: 700,
             fontSize: "1.125rem",
-            color: "#0F172A",
+            color: "text.primary",
             lineHeight: 1.3,
             mb: 1,
             display: "-webkit-box",
@@ -182,7 +176,7 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
           <Typography
             variant="body2"
             sx={{
-              color: "#64748B",
+              color: "text.secondary",
               fontSize: "0.875rem",
               lineHeight: 1.5,
               mb: 2,
@@ -204,7 +198,8 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
             alignItems: "center",
             justifyContent: "space-between",
             pt: 1.5,
-            borderTop: "1px solid #F1F5F9",
+            borderTop: "1px solid",
+            borderColor: "divider",
             mt: "auto",
             minWidth: 0,
             gap: 1,

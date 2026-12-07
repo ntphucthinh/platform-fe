@@ -77,7 +77,8 @@ export const LocationFormGeneralInfo: React.FC<
                 sx={{
                   borderRadius: "2px",
                   objectFit: "cover",
-                  border: "1px solid #CBD5E1",
+                  border: "1px solid",
+                  borderColor: "divider",
                   flexShrink: 0,
                 }}
               />
@@ -86,13 +87,13 @@ export const LocationFormGeneralInfo: React.FC<
                   sx={{
                     fontWeight: 600,
                     fontSize: "13.5px",
-                    color: "#0F172A",
+                    color: "text.primary",
                   }}
                 >
                   {option.vietnameseName}
                 </Typography>
                 {option.vietnameseName !== option.name && (
-                  <Typography sx={{ fontSize: "11.5px", color: "#64748B" }}>
+                  <Typography sx={{ fontSize: "11.5px", color: "text.secondary" }}>
                     {option.name}
                   </Typography>
                 )}
@@ -101,9 +102,9 @@ export const LocationFormGeneralInfo: React.FC<
                 sx={{
                   fontSize: "11px",
                   fontWeight: 600,
-                  color: "#64748B",
+                  color: "text.secondary",
                   fontFamily: "monospace",
-                  bgcolor: "#F1F5F9",
+                  bgcolor: "action.hover",
                   px: 0.75,
                   py: 0.25,
                   borderRadius: "4px",
@@ -148,7 +149,8 @@ export const LocationFormGeneralInfo: React.FC<
                       sx={{
                         borderRadius: "2px",
                         objectFit: "cover",
-                        border: "1px solid #CBD5E1",
+                        border: "1px solid",
+                        borderColor: "divider",
                         flexShrink: 0,
                       }}
                     />
@@ -161,7 +163,7 @@ export const LocationFormGeneralInfo: React.FC<
                       alignItems: "center",
                       pl: 0.5,
                       pr: 0.5,
-                      color: "#94A3B8",
+                      color: "text.disabled",
                     }}
                   >
                     <PublicOutlinedIcon sx={{ fontSize: 18, mr: 0.5 }} />

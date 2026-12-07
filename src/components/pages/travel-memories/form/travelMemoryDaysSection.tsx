@@ -11,6 +11,7 @@ import {
   Collapse,
   Snackbar,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
@@ -90,24 +91,25 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
       sx={{
         p: { xs: 2.5, sm: 3 },
         borderRadius: "14px",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
       }}
     >
       <Box sx={{ mb: 2.5 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: "#172033" }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: "text.primary" }}>
             Hình ảnh theo từng ngày
           </Typography>
           <Chip
             label={`${activeDates.length} ngày`}
             size="small"
-            sx={{
-              bgcolor: "#EFF6FF",
+            sx={(theme) => ({
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
               color: "primary.main",
               fontWeight: 700,
               fontSize: "0.75rem",
-            }}
+            })}
           />
         </Box>
         <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>
@@ -158,24 +160,28 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
               <Card
                 key={date}
                 elevation={0}
-                sx={{
+                sx={(theme) => ({
                   border: "1px solid",
                   borderColor: isDragOver ? "primary.main" : "divider",
                   borderRadius: "12px",
-                  bgcolor: isDragOver ? "#EFF6FF" : "background.paper",
+                  bgcolor: isDragOver
+                    ? alpha(theme.palette.primary.main, 0.08)
+                    : "background.paper",
                   overflow: "hidden",
                   transition: "border-color 0.15s, background-color 0.15s",
-                }}
+                })}
                 onDragOver={(e) => onDragOver(e, date)}
                 onDragLeave={onDragLeave}
                 onDrop={(e) => onDrop(e, date)}
               >
                 {/* Day Header */}
                 <Box
-                  sx={{
+                  sx={(theme) => ({
                     px: 2.5,
                     py: 1.5,
-                    bgcolor: isDragOver ? "#DBEAFE" : "action.hover",
+                    bgcolor: isDragOver
+                      ? alpha(theme.palette.primary.main, 0.16)
+                      : "action.hover",
                     borderBottom: isCollapsed ? "none" : "1px solid",
                     borderColor: "divider",
                     display: "flex",
@@ -184,7 +190,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                     flexWrap: "wrap",
                     gap: 1.5,
                     transition: "background-color 0.15s",
-                  }}
+                  })}
                 >
                   {/* Left: number badge + title + count + collapse toggle */}
                   <Box
@@ -198,7 +204,8 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                       minWidth: 0,
                       borderRadius: "4px",
                       "&:focus-visible": {
-                        outline: "2px solid #1976D2",
+                        outline: "2px solid",
+                        outlineColor: "primary.main",
                         outlineOffset: 2,
                       },
                     }}
@@ -218,7 +225,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                         height: 28,
                         borderRadius: "4px",
                         bgcolor: "primary.main",
-                        color: "#FFFFFF",
+                        color: "primary.contrastText",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -231,25 +238,33 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                     </Box>
                     <Typography
                       variant="subtitle1"
-                      sx={{ fontWeight: 700, color: "#1E293B" }}
+                      sx={{ fontWeight: 700, color: "text.primary" }}
                     >
                       Ngày {dayNumber} · {formattedDate}
                     </Typography>
                     <Chip
                       label={`${dayPhotos.length} ảnh`}
                       size="small"
-                      sx={{
-                        bgcolor: dayPhotos.length > 0 ? "#ECFDF5" : "#E2E8F0",
-                        color: dayPhotos.length > 0 ? "#059669" : "#64748B",
+                      sx={(theme) => ({
+                        bgcolor:
+                          dayPhotos.length > 0
+                            ? alpha(theme.palette.success.main, 0.12)
+                            : theme.palette.action.hover,
+                        color:
+                          dayPhotos.length > 0
+                            ? theme.palette.mode === "dark"
+                              ? theme.palette.success.main
+                              : theme.palette.success.dark
+                            : theme.palette.text.secondary,
                         fontWeight: 700,
                         fontSize: "0.72rem",
-                      }}
+                      })}
                     />
                     <IconButton
                       size="small"
                       sx={{
                         ml: "auto",
-                        color: "#64748B",
+                        color: "text.secondary",
                         transform: isCollapsed
                           ? "rotate(-90deg)"
                           : "rotate(0deg)",
@@ -322,7 +337,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                         inputLabel: { shrink: true },
                       }}
                       sx={{
-                        bgcolor: "#FFFFFF",
+                        bgcolor: "background.paper",
                         borderRadius: "8px",
                         "& .MuiOutlinedInput-root": {
                           borderRadius: "8px",
@@ -347,8 +362,9 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                           mb: 1.5,
                           p: 1,
                           borderRadius: "8px",
-                          bgcolor: "#F8FAFC",
-                          border: "1px solid #E2E8F0",
+                          bgcolor: "background.default",
+                          border: "1px solid",
+                          borderColor: "divider",
                         }}
                       >
                         <Box
@@ -366,7 +382,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                               textTransform: "none",
                               fontSize: "0.8rem",
                               fontWeight: 600,
-                              color: "#334155",
+                              color: "text.primary",
                             }}
                           >
                             {(selectedPhotoIdsByDate[date]?.length ?? 0) ===

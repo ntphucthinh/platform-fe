@@ -13,6 +13,7 @@ import {
   Link,
   CircularProgress,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import {
   VisibilityOutlined,
   VisibilityOffOutlined,
@@ -82,6 +83,7 @@ const PlatformBrandLogo: React.FC<PlatformBrandLogoProps> = ({
 };
 
 export const Login: React.FC = () => {
+  const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const { mutateAsync: login } = useLogin<
@@ -160,8 +162,8 @@ export const Login: React.FC = () => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background:
-          "linear-gradient(135deg, #E5F0FD 0%, #F7F9FC 48%, #FFFFFF 100%)",
+        background: (theme) =>
+          `linear-gradient(135deg, ${theme.palette.action.selected} 0%, ${theme.palette.background.default} 48%, ${theme.palette.background.paper} 100%)`,
         py: {
           xs: "calc(16px + env(safe-area-inset-top, 0px))",
           sm: "calc(24px + env(safe-area-inset-top, 0px))",
@@ -195,12 +197,12 @@ export const Login: React.FC = () => {
         >
           <path
             d="M 0 0 L 760 0 C 690 220 560 330 580 540 C 598 720 490 830 410 900 L 0 900 Z"
-            fill="#E5F0FD"
+            fill={theme.palette.action.selected}
             fillOpacity="0.65"
           />
           <path
             d="M 0 740 C 320 690 540 820 880 780 C 1150 748 1310 670 1440 700 L 1440 900 L 0 900 Z"
-            fill="#E5F0FD"
+            fill={theme.palette.action.selected}
             fillOpacity="0.55"
           />
         </Box>
@@ -264,7 +266,8 @@ export const Login: React.FC = () => {
               maxWidth: { xs: 440, md: 460 },
               p: { xs: 2.75, sm: 3.5, md: 4.5 },
               borderRadius: "14px",
-              border: "1px solid #E7ECF2",
+              border: "1px solid",
+              borderColor: "divider",
               bgcolor: "background.paper",
               boxShadow:
                 "0 20px 40px -15px rgba(25, 118, 210, 0.1), 0 4px 14px -4px rgba(23, 32, 51, 0.04)",
@@ -353,20 +356,21 @@ export const Login: React.FC = () => {
                 helperText={errors.email?.message}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#F7F9FC",
+                    bgcolor: "background.default",
                     borderRadius: "8px",
                     fontSize: "0.95rem",
                     transition:
                       "background-color 0.2s ease, box-shadow 0.2s ease",
                     "& fieldset": {
-                      borderColor: "#E7ECF2",
+                      borderColor: "divider",
                     },
                     "&:hover fieldset": {
-                      borderColor: "#58AAF8",
+                      borderColor: "primary.light",
                     },
                     "&.Mui-focused": {
-                      bgcolor: "#FFFFFF",
-                      boxShadow: "0 0 0 3px rgba(25, 118, 210, 0.12)",
+                      bgcolor: "background.paper",
+                      boxShadow: (t) =>
+                        `0 0 0 3px ${alpha(t.palette.primary.main, 0.12)}`,
                     },
                     "&.Mui-focused fieldset": {
                       borderColor: "primary.main",
@@ -407,20 +411,21 @@ export const Login: React.FC = () => {
                 helperText={errors.password?.message}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#F7F9FC",
+                    bgcolor: "background.default",
                     borderRadius: "8px",
                     fontSize: "0.95rem",
                     transition:
                       "background-color 0.2s ease, box-shadow 0.2s ease",
                     "& fieldset": {
-                      borderColor: "#E7ECF2",
+                      borderColor: "divider",
                     },
                     "&:hover fieldset": {
-                      borderColor: "#58AAF8",
+                      borderColor: "primary.light",
                     },
                     "&.Mui-focused": {
-                      bgcolor: "#FFFFFF",
-                      boxShadow: "0 0 0 3px rgba(25, 118, 210, 0.12)",
+                      bgcolor: "background.paper",
+                      boxShadow: (t) =>
+                        `0 0 0 3px ${alpha(t.palette.primary.main, 0.12)}`,
                     },
                     "&.Mui-focused fieldset": {
                       borderColor: "primary.main",
@@ -534,7 +539,8 @@ export const Login: React.FC = () => {
                       color: "primary.dark",
                     },
                     "&:focus-visible": {
-                      outline: "2px solid #1976D2",
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
                       outlineOffset: 2,
                       borderRadius: "4px",
                     },
@@ -577,12 +583,13 @@ export const Login: React.FC = () => {
                     transform: "translateY(1px)",
                   },
                   "&:focus-visible": {
-                    outline: "2px solid #1976D2",
+                    outline: "2px solid",
+                    outlineColor: "primary.main",
                     outlineOffset: 2,
                   },
                   "&.Mui-disabled": {
-                    bgcolor: "#94A3B8",
-                    color: "#FFFFFF",
+                    bgcolor: "action.disabledBackground",
+                    color: "action.disabled",
                   },
                 }}
               >

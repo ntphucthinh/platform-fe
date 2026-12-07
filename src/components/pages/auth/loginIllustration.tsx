@@ -1,5 +1,6 @@
 import React from "react";
 import { Box } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 
 export interface LoginIllustrationProps {
   sx?: Record<string, unknown>;
@@ -12,6 +13,15 @@ export interface LoginIllustrationProps {
  * Does not contain any module-specific imagery (no travel, map, or homestay visuals).
  */
 export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
+  const paperColor = theme.palette.background.paper;
+  const defaultBgColor = theme.palette.background.default;
+  const dividerColor = theme.palette.divider;
+  const mutedColor = theme.palette.text.disabled;
+  const selectedBgColor = theme.palette.action.selected;
+  const shadowDarkColor = isDark ? "#000000" : theme.palette.text.primary;
+
   return (
     <Box
       aria-hidden="true"
@@ -59,8 +69,8 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               dx="0"
               dy="3"
               stdDeviation="6"
-              floodColor="#172033"
-              floodOpacity="0.04"
+              floodColor={shadowDarkColor}
+              floodOpacity={isDark ? "0.24" : "0.04"}
             />
           </filter>
 
@@ -84,8 +94,8 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               dx="0"
               dy="2"
               stdDeviation="4"
-              floodColor="#172033"
-              floodOpacity="0.05"
+              floodColor={shadowDarkColor}
+              floodOpacity={isDark ? "0.28" : "0.05"}
             />
           </filter>
 
@@ -110,8 +120,8 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
           {/* Soft Pedestal Gradient */}
           <radialGradient id="pedestalGrad" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#58AAF8" stopOpacity="0.24" />
-            <stop offset="70%" stopColor="#E5F0FD" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#E5F0FD" stopOpacity="0" />
+            <stop offset="70%" stopColor={selectedBgColor} stopOpacity="0.6" />
+            <stop offset="100%" stopColor={selectedBgColor} stopOpacity="0" />
           </radialGradient>
 
           {/* Decorative Leaf Gradients */}
@@ -122,7 +132,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
 
           <linearGradient id="leafSecondary" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#58AAF8" stopOpacity="0.38" />
-            <stop offset="100%" stopColor="#E5F0FD" stopOpacity="0.85" />
+            <stop offset="100%" stopColor={selectedBgColor} stopOpacity="0.85" />
           </linearGradient>
 
           {/* Settings Gear Gradient */}
@@ -231,8 +241,8 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             fill="url(#gearGrad)"
             opacity="0.88"
           />
-          <circle cx="0" cy="4" r="21" fill="#E5F0FD" />
-          <circle cx="0" cy="4" r="14" fill="#F7F9FC" />
+          <circle cx="0" cy="4" r="21" fill={selectedBgColor} />
+          <circle cx="0" cy="4" r="14" fill={defaultBgColor} />
         </g>
 
         {/* Main Dashboard Browser Window */}
@@ -244,29 +254,29 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             width="332"
             height="216"
             rx="14"
-            fill="#FFFFFF"
-            stroke="#E7ECF2"
+            fill={paperColor}
+            stroke={dividerColor}
             strokeWidth="1.5"
           />
 
           {/* Top Browser Chrome Header */}
           <path
             d="M 85 82 C 85 74.82 90.82 69 98 69 L 402 69 C 409.18 69 415 74.82 415 82 L 415 100 L 85 100 Z"
-            fill="#F7F9FC"
+            fill={defaultBgColor}
           />
           <line
             x1="85"
             y1="100"
             x2="415"
             y2="100"
-            stroke="#E7ECF2"
+            stroke={dividerColor}
             strokeWidth="1.2"
           />
 
           {/* Window Traffic Dots */}
           <circle cx="105" cy="84.5" r="4" fill="#1976D2" />
           <circle cx="119" cy="84.5" r="4" fill="#58AAF8" />
-          <circle cx="133" cy="84.5" r="4" fill="#94A3B8" opacity="0.45" />
+          <circle cx="133" cy="84.5" r="4" fill={mutedColor} opacity="0.45" />
 
           {/* Header Bar Pill Placeholder */}
           <rect
@@ -275,7 +285,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             width="92"
             height="7"
             rx="3.5"
-            fill="#E7ECF2"
+            fill={dividerColor}
           />
 
           {/* Left Sub-Card: Bar Chart */}
@@ -285,8 +295,8 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             width="172"
             height="122"
             rx="10"
-            fill="#F7F9FC"
-            stroke="#E7ECF2"
+            fill={defaultBgColor}
+            stroke={dividerColor}
             strokeWidth="1"
           />
 
@@ -296,7 +306,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             y1="140"
             x2="262"
             y2="140"
-            stroke="#E7ECF2"
+            stroke={dividerColor}
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -305,7 +315,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             y1="168"
             x2="262"
             y2="168"
-            stroke="#E7ECF2"
+            stroke={dividerColor}
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -314,7 +324,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             y1="196"
             x2="262"
             y2="196"
-            stroke="#E7ECF2"
+            stroke={dividerColor}
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -359,7 +369,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             y1="222"
             x2="264"
             y2="222"
-            stroke="#E7ECF2"
+            stroke={dividerColor}
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -372,7 +382,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               cy="0"
               r="33"
               fill="none"
-              stroke="#E5F0FD"
+              stroke={selectedBgColor}
               strokeWidth="15"
             />
             {/* Segment 1: Deep Blue */}
@@ -408,7 +418,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               strokeDasharray="48 210"
               strokeDashoffset="-143"
             />
-            <circle cx="0" cy="0" r="22" fill="#FFFFFF" />
+            <circle cx="0" cy="0" r="22" fill={paperColor} />
           </g>
 
           {/* Right Section: Summary Checkmark Rows under Donut */}
@@ -427,7 +437,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="72"
               height="6"
               rx="3"
-              fill="#94A3B8"
+              fill={mutedColor}
               opacity="0.55"
             />
             <rect
@@ -436,7 +446,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="52"
               height="5"
               rx="2.5"
-              fill="#E7ECF2"
+              fill={dividerColor}
             />
 
             {/* Row 2 */}
@@ -453,7 +463,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="68"
               height="6"
               rx="3"
-              fill="#94A3B8"
+              fill={mutedColor}
               opacity="0.55"
             />
             <rect
@@ -462,7 +472,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="46"
               height="5"
               rx="2.5"
-              fill="#E7ECF2"
+              fill={dividerColor}
             />
           </g>
         </g>
@@ -475,8 +485,8 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             width="158"
             height="136"
             rx="12"
-            fill="#FFFFFF"
-            stroke="#E7ECF2"
+            fill={paperColor}
+            stroke={dividerColor}
             strokeWidth="1.5"
           />
 
@@ -503,7 +513,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="86"
               height="6.5"
               rx="3.25"
-              fill="#94A3B8"
+              fill={mutedColor}
               opacity="0.6"
             />
             <rect
@@ -512,7 +522,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="58"
               height="5"
               rx="2.5"
-              fill="#E7ECF2"
+              fill={dividerColor}
             />
           </g>
 
@@ -539,7 +549,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="80"
               height="6.5"
               rx="3.25"
-              fill="#94A3B8"
+              fill={mutedColor}
               opacity="0.6"
             />
             <rect
@@ -548,7 +558,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="64"
               height="5"
               rx="2.5"
-              fill="#E7ECF2"
+              fill={dividerColor}
             />
           </g>
 
@@ -575,7 +585,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="84"
               height="6.5"
               rx="3.25"
-              fill="#94A3B8"
+              fill={mutedColor}
               opacity="0.6"
             />
             <rect
@@ -584,7 +594,7 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
               width="52"
               height="5"
               rx="2.5"
-              fill="#E7ECF2"
+              fill={dividerColor}
             />
           </g>
         </g>
@@ -604,8 +614,8 @@ export const LoginIllustration: React.FC<LoginIllustrationProps> = ({ sx }) => {
             width="90"
             height="62"
             rx="6"
-            fill="#FFFFFF"
-            stroke="#E7ECF2"
+            fill={paperColor}
+            stroke={dividerColor}
             strokeWidth="1"
             transform="rotate(-2.5 403 280)"
           />

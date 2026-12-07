@@ -35,8 +35,8 @@ export const ItineraryNotFound: React.FC<ItineraryNotFoundProps> = ({
           width: 72,
           height: 72,
           borderRadius: '50%',
-          bgcolor: '#F1F5F9',
-          color: '#64748B',
+          bgcolor: 'action.hover',
+          color: 'text.secondary',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -50,7 +50,7 @@ export const ItineraryNotFound: React.FC<ItineraryNotFoundProps> = ({
         variant="h5"
         sx={{
           fontWeight: 700,
-          color: '#0F172A',
+          color: 'text.primary',
           mb: 1,
         }}
       >
@@ -60,7 +60,7 @@ export const ItineraryNotFound: React.FC<ItineraryNotFoundProps> = ({
       <Typography
         variant="body1"
         sx={{
-          color: '#64748B',
+          color: 'text.secondary',
           mb: 3.5,
           maxWidth: 440,
           lineHeight: 1.6,

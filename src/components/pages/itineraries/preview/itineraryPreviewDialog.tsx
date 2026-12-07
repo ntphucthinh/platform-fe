@@ -6,6 +6,7 @@ import {
   Button,
   Chip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import CloseIcon from "@mui/icons-material/Close";
 import type { ITravelItinerary } from "@/types/pages/itineraries/itinerary";
 import { ItineraryHero } from "./itineraryHero";
@@ -98,7 +99,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
       <Box
         ref={scrollContainerRef}
         sx={{
-          bgcolor: "#F8FAFC",
+          bgcolor: "background.default",
           height: "100vh",
           maxHeight: "100vh",
           overflowY: "auto",
@@ -110,8 +111,9 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
         {/* Top Preview Bar */}
         <Box
           sx={{
-            bgcolor: "#FFFFFF",
-            borderBottom: "1px solid #E2E8F0",
+            bgcolor: "background.paper",
+            borderBottom: 1,
+            borderColor: "divider",
             px: { xs: 2, sm: 4 },
             py: 1.5,
             display: "flex",
@@ -125,20 +127,23 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             <Typography
               variant="h6"
-              sx={{ fontWeight: 700, color: "#0F172A" }}
+              sx={{ fontWeight: 700, color: "text.primary" }}
             >
               Xem trước: {itinerary.title || "Lịch trình chưa đặt tên"}
             </Typography>
             <Chip
               label="Bản xem trước thời gian thực"
               size="small"
-              sx={{
-                bgcolor: "#FEF3C7",
-                color: "#92400E",
+              sx={(theme) => ({
+                bgcolor: alpha(theme.palette.warning.main, 0.14),
+                color:
+                  theme.palette.mode === "dark"
+                    ? theme.palette.warning.light
+                    : "#92400E",
                 fontWeight: 700,
                 fontSize: "0.74rem",
                 borderRadius: "6px",
-              }}
+              })}
             />
           </Box>
 
@@ -150,8 +155,8 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
               borderRadius: "8px",
               textTransform: "none",
               fontWeight: 600,
-              borderColor: "#CBD5E1",
-              color: "#334155",
+              borderColor: "divider",
+              color: "text.primary",
             }}
           >
             Đóng xem trước
@@ -206,12 +211,13 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
               position: "sticky",
               top: 57,
               zIndex: 15,
-              bgcolor: "#F8FAFC",
+              bgcolor: "background.default",
               mx: { xs: -2, sm: -3, md: -4 },
               px: { xs: 2, sm: 3, md: 4 },
               pt: { xs: 0.75, sm: 1 },
               pb: { xs: 0.75, sm: 1.25 },
-              borderBottom: "1px solid #E2E8F0",
+              borderBottom: 1,
+              borderColor: "divider",
               boxShadow: "0 2px 4px rgba(0, 0, 0, 0.03)",
             }}
           >
@@ -255,7 +261,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
 
             {/* Right Column: Contextual based on Active Tab - Sticky below tabs on Desktop */}
             <Box
-              sx={{
+              sx={(theme) => ({
                 display: "flex",
                 flexDirection: "column",
                 gap: 3,
@@ -268,15 +274,15 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
                 overflowY: { xs: "visible", lg: "auto" },
                 pr: { lg: 0.5 },
                 scrollbarWidth: "thin",
-                scrollbarColor: "#CBD5E1 transparent",
+                scrollbarColor: `${theme.palette.divider} transparent`,
                 "&::-webkit-scrollbar": {
                   width: 4,
                 },
                 "&::-webkit-scrollbar-thumb": {
-                  backgroundColor: "#CBD5E1",
+                  backgroundColor: theme.palette.divider,
                   borderRadius: 2,
                 },
-              }}
+              })}
             >
               {activeTab === "overview" ? (
                 <>

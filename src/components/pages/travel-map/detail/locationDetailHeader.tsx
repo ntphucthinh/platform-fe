@@ -44,11 +44,11 @@ export const LocationDetailHeader: React.FC<LocationDetailHeaderProps> = ({
         >
           Bản đồ du lịch
         </Button>
-        <Typography sx={{ color: "#94A3B8", flexShrink: 0 }}>/</Typography>
+        <Typography sx={{ color: "text.disabled", flexShrink: 0 }}>/</Typography>
         <Typography
           variant="body2"
           sx={{
-            color: "#0F172A",
+            color: "text.primary",
             fontWeight: 700,
             maxWidth: { xs: 160, sm: 300 },
             overflow: "hidden",
@@ -83,7 +83,8 @@ export const LocationDetailHeader: React.FC<LocationDetailHeaderProps> = ({
             width: { xs: "100%", sm: "auto" },
             minHeight: 40,
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
             },
           }}
@@ -104,7 +105,8 @@ export const LocationDetailHeader: React.FC<LocationDetailHeaderProps> = ({
             width: { xs: "100%", sm: "auto" },
             minHeight: 40,
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
             },
           }}

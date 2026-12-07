@@ -8,7 +8,7 @@ import {
 } from "@mui/material";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 
 export interface LocationDetailHeroProps {
   details: ILocationWithDetails;
@@ -19,6 +19,12 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
   details,
   isVisited,
 }) => {
+  const {
+    src: coverSrc,
+    isFallback,
+    onError: handleCoverError,
+  } = useThemeImageSrc(details.coverImage);
+
   return (
     <Card
       elevation={1}
@@ -41,30 +47,15 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
         <CardMedia
           component="img"
           loading="eager"
-          image={details.coverImage || DEFAULT_NO_IMAGE}
+          image={coverSrc}
           alt={details.locationName || details.name}
-          onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = DEFAULT_NO_IMAGE;
-            e.currentTarget.style.objectFit = "contain";
-            e.currentTarget.style.padding = "32px";
-            e.currentTarget.style.backgroundColor = "#0F172A";
-            e.currentTarget.style.opacity = "0.75";
-          }}
+          onError={handleCoverError}
           sx={{
             width: "100%",
             height: "100%",
-            objectFit:
-              !details.coverImage || details.coverImage === DEFAULT_NO_IMAGE
-                ? "contain"
-                : "cover",
-            p:
-              !details.coverImage || details.coverImage === DEFAULT_NO_IMAGE
-                ? 4
-                : 0,
-            opacity:
-              !details.coverImage || details.coverImage === DEFAULT_NO_IMAGE
-                ? 0.75
-                : 1,
+            objectFit: isFallback ? "contain" : "cover",
+            p: isFallback ? 4 : 0,
+            opacity: isFallback ? 0.75 : 1,
           }}
         />
 
@@ -179,7 +170,7 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
           <Typography
             variant="body1"
             sx={{
-              color: "#334155",
+              color: "text.secondary",
               lineHeight: 1.7,
               fontSize: "0.98rem",
               whiteSpace: "pre-line",

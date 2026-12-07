@@ -8,6 +8,7 @@ import {
   CardContent,
   Chip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import FlightTakeoffRoundedIcon from "@mui/icons-material/FlightTakeoffRounded";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PhotoCameraBackOutlinedIcon from "@mui/icons-material/PhotoCameraBackOutlined";
@@ -15,7 +16,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AddIcon from "@mui/icons-material/Add";
 import { useNavigate } from "react-router-dom";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import {
   calculateCalendarDuration,
   countTotalPhotos,
@@ -32,6 +33,7 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
   isVisited,
 }) => {
   const navigate = useNavigate();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -49,13 +51,13 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
             variant="h5"
             sx={{
               fontWeight: 700,
-              color: "#0F172A",
+              color: "text.primary",
               fontSize: { xs: "1.25rem", sm: "1.45rem" },
             }}
           >
             Kỷ niệm tại điểm đến này ({details.memories.length})
           </Typography>
-          <Typography variant="body2" sx={{ color: "#64748B", mt: 0.25 }}>
+          <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.25 }}>
             Danh sách các chuyến đi thực tế và hình ảnh kỷ niệm đã lưu trữ.
           </Typography>
         </Box>
@@ -82,37 +84,38 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
           elevation={0}
           sx={{
             borderRadius: "16px",
-            border: "1px dashed #CBD5E1",
-            bgcolor: "#F8FAFC",
+            border: "1px dashed",
+            borderColor: "divider",
+            bgcolor: "action.hover",
             p: { xs: 4, sm: 6 },
             textAlign: "center",
           }}
         >
           <Box
-            sx={{
+            sx={(theme) => ({
               width: 60,
               height: 60,
               borderRadius: "50%",
-              bgcolor: "#EFF6FF",
-              color: "#1976D2",
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
+              color: "primary.main",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               mx: "auto",
               mb: 2,
-            }}
+            })}
           >
             <FlightTakeoffRoundedIcon sx={{ fontSize: 32 }} />
           </Box>
           <Typography
             variant="h6"
-            sx={{ fontWeight: 700, color: "#0F172A", mb: 0.5 }}
+            sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
           >
             Chưa có chuyến đi nào được liên kết
           </Typography>
           <Typography
             variant="body2"
-            sx={{ color: "#64748B", maxWidth: 480, mx: "auto", mb: 2.5 }}
+            sx={{ color: "text.secondary", maxWidth: 480, mx: "auto", mb: 2.5 }}
           >
             {isVisited
               ? "Bạn đã ghé thăm nơi này nhưng chưa nhập kỷ niệm hoặc album ảnh chi tiết."
@@ -134,6 +137,7 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
       ) : (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {details.memories.map((mem) => {
+            const fallback = isFallback(mem.coverImage);
             const photoCount =
               typeof mem.photoCount === "number"
                 ? mem.photoCount
@@ -187,27 +191,16 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
                   component="img"
                   loading="lazy"
                   decoding="async"
-                  image={mem.coverImage || DEFAULT_NO_IMAGE}
+                  image={resolveSrc(mem.coverImage)}
                   alt={mem.title}
-                  onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                    e.currentTarget.src = DEFAULT_NO_IMAGE;
-                    e.currentTarget.style.objectFit = "contain";
-                    e.currentTarget.style.padding = "16px";
-                    e.currentTarget.style.backgroundColor = "#F8FAFC";
-                  }}
+                  onError={() => markFailed(mem.coverImage)}
                   sx={{
                     width: { xs: "100%", sm: 220, md: 260 },
                     height: { xs: 180, sm: "auto" },
                     minHeight: { sm: 160 },
-                    objectFit:
-                      !mem.coverImage || mem.coverImage === DEFAULT_NO_IMAGE
-                        ? "contain"
-                        : "cover",
-                    p:
-                      !mem.coverImage || mem.coverImage === DEFAULT_NO_IMAGE
-                        ? 2.5
-                        : 0,
-                    bgcolor: "#F8FAFC",
+                    objectFit: fallback ? "contain" : "cover",
+                    p: fallback ? 2.5 : 0,
+                    bgcolor: fallback ? "transparent" : "action.hover",
                     boxSizing: "border-box",
                     flexShrink: 0,
                   }}
@@ -236,19 +229,19 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
                       <Chip
                         label={duration.label}
                         size="small"
-                        sx={{
-                          bgcolor: "#EFF6FF",
-                          color: "#1976D2",
+                        sx={(theme) => ({
+                          bgcolor: alpha(theme.palette.primary.main, 0.1),
+                          color: "primary.main",
                           fontWeight: 700,
                           borderRadius: "6px",
-                        }}
+                        })}
                       />
                       <Box
                         sx={{
                           display: "flex",
                           alignItems: "center",
                           gap: 0.5,
-                          color: "#64748B",
+                          color: "text.secondary",
                           fontSize: "0.85rem",
                         }}
                       >
@@ -261,7 +254,7 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
                       variant="h6"
                       sx={{
                         fontWeight: 700,
-                        color: "#0F172A",
+                        color: "text.primary",
                         fontSize: { xs: "1.1rem", sm: "1.2rem" },
                         lineHeight: 1.3,
                         mb: 1,
@@ -274,7 +267,7 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
                       <Typography
                         variant="body2"
                         sx={{
-                          color: "#475569",
+                          color: "text.secondary",
                           lineHeight: 1.6,
                           display: "-webkit-box",
                           WebkitLineClamp: 2,
@@ -291,7 +284,8 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
                     sx={{
                       pt: 2,
                       mt: 1.5,
-                      borderTop: "1px solid #F1F5F9",
+                      borderTop: "1px solid",
+                      borderColor: "divider",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
@@ -302,7 +296,7 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
                         display: "flex",
                         alignItems: "center",
                         gap: 0.75,
-                        color: "#1976D2",
+                        color: "primary.main",
                         fontWeight: 600,
                         fontSize: "0.875rem",
                       }}
@@ -318,7 +312,7 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
                         textTransform: "none",
                         fontWeight: 700,
                         fontSize: "0.85rem",
-                        color: "#1976D2",
+                        color: "primary.main",
                       }}
                     >
                       Xem kỷ niệm

@@ -15,7 +15,10 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import LogoutIcon from "@mui/icons-material/Logout";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import { useLogout } from "@refinedev/core";
+import { useAppearanceMode } from "@/components/theme/appearanceMode";
 import { HeaderTitleContext } from "@/components/ui/header/headerTitleContext";
 import { getStoredAdminUser } from "@/utils/auth";
 
@@ -25,6 +28,7 @@ export interface HeaderProps {
 
 export const Header = ({ onToggleSidebar }: HeaderProps) => {
   const { mutate: logout } = useLogout();
+  const { mode, toggleMode } = useAppearanceMode();
   const context = useContext(HeaderTitleContext);
   const headerTitle = context?.headerTitle;
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -243,6 +247,23 @@ export const Header = ({ onToggleSidebar }: HeaderProps) => {
           </Typography>
         </Box>
         <Box sx={{ display: "flex", alignItems: "center" }}>
+          <Tooltip title={mode === "light" ? "Chuyển sang chế độ tối" : "Chuyển sang chế độ sáng"}>
+            <IconButton
+              aria-label={mode === "light" ? "Chuyển sang chế độ tối" : "Chuyển sang chế độ sáng"}
+              onClick={toggleMode}
+              sx={{
+                color: "#FFFFFF",
+                width: 40,
+                height: 40,
+                mr: 0.5,
+                "&:hover": {
+                  bgcolor: "rgba(255, 255, 255, 0.14)",
+                },
+              }}
+            >
+              {mode === "light" ? <DarkModeOutlinedIcon /> : <LightModeOutlinedIcon />}
+            </IconButton>
+          </Tooltip>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <Tooltip title="Tài khoản">
               <IconButton

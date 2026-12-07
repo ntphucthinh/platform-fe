@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { alpha } from "@mui/material/styles";
 import { useLocation } from "react-router-dom";
 import { useCustomOpenNotification } from "@/hooks/common/useCustomOpenNotification";
 import {
@@ -37,7 +38,8 @@ import { useHomestayList } from "@/hooks/homestays/useHomestayList";
 import { useCreateHomestay } from "@/hooks/homestays/useCreateHomestay";
 import { useUpdateHomestay } from "@/hooks/homestays/useUpdateHomestay";
 import { useDeleteHomestay } from "@/hooks/homestays/useDeleteHomestay";
-import { DEFAULT_NO_IMAGE, formatRoomPrice } from "@/constants/homestay";
+import { formatRoomPrice } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
 function CustomNoRowsOverlay() {
   return (
@@ -53,10 +55,10 @@ function CustomNoRowsOverlay() {
         textAlign: "center",
       }}
     >
-      <Typography variant="body1" sx={{ fontWeight: 600, color: "#334155" }}>
+      <Typography variant="body1" sx={{ fontWeight: 600, color: "text.primary" }}>
         Không tìm thấy homestay nào
       </Typography>
-      <Typography variant="body2" sx={{ color: "#94A3B8", mt: 0.5 }}>
+      <Typography variant="body2" sx={{ color: "text.disabled", mt: 0.5 }}>
         Chưa có dữ liệu homestay trong cơ sở dữ liệu hoặc từ khóa tìm kiếm không
         khớp.
       </Typography>
@@ -65,6 +67,7 @@ function CustomNoRowsOverlay() {
 }
 
 export const AdminHomestayPage: React.FC = () => {
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
   const {
     data: homestays,
     total,
@@ -214,25 +217,25 @@ export const AdminHomestayPage: React.FC = () => {
           row.mainImage ||
           (row.images && row.images.length > 0 && row.images[0]
             ? row.images[0]
-            : DEFAULT_NO_IMAGE);
+            : null);
         return (
           <Box sx={{ display: "flex", alignItems: "center", height: "100%" }}>
             <Avatar
               variant="rounded"
-              src={firstImage}
+              src={resolveSrc(firstImage)}
               alt={row.name}
               sx={{
                 width: 48,
                 height: 44,
                 borderRadius: "8px",
-                bgcolor: "#E2E8F0",
+                bgcolor: "action.hover",
+                "& img": {
+                  objectFit: isFallback(firstImage) ? "contain" : "cover",
+                },
               }}
               slotProps={{
                 img: {
-                  onError: (e: React.SyntheticEvent<HTMLImageElement>) => {
-                    e.currentTarget.src = DEFAULT_NO_IMAGE;
-                    e.currentTarget.style.objectFit = "contain";
-                  },
+                  onError: () => markFailed(firstImage),
                 },
               }}
             />
@@ -250,7 +253,7 @@ export const AdminHomestayPage: React.FC = () => {
           noWrap
           sx={{
             fontWeight: 600,
-            color: "#172033",
+            color: "text.primary",
             fontSize: "13.5px",
           }}
         >
@@ -268,7 +271,7 @@ export const AdminHomestayPage: React.FC = () => {
         <Typography
           noWrap
           sx={{
-            color: "#475569",
+            color: "text.secondary",
             fontSize: "13px",
             fontWeight: 500,
           }}
@@ -288,8 +291,8 @@ export const AdminHomestayPage: React.FC = () => {
             label={`${(row.rooms || []).length} loại phòng`}
             size="small"
             sx={{
-              bgcolor: "#F1F5F9",
-              color: "#334155",
+              bgcolor: "action.hover",
+              color: "text.primary",
               fontWeight: 700,
               fontSize: "0.75rem",
               borderRadius: "6px",
@@ -321,15 +324,18 @@ export const AdminHomestayPage: React.FC = () => {
               <Chip
                 label="Xem Map"
                 size="small"
-                sx={{
-                  bgcolor: "#ECFDF5",
-                  color: "#059669",
+                sx={(theme) => ({
+                  bgcolor: alpha(theme.palette.success.main, 0.12),
+                  color:
+                    theme.palette.mode === "dark"
+                      ? "success.main"
+                      : "success.dark",
                   fontWeight: 700,
                   fontSize: "0.72rem",
                   cursor: "pointer",
                   borderRadius: "6px",
-                  "&:hover": { bgcolor: "#D1FAE5" },
-                }}
+                  "&:hover": { bgcolor: alpha(theme.palette.success.main, 0.2) },
+                })}
               />
             </Link>
           </Tooltip>
@@ -356,14 +362,14 @@ export const AdminHomestayPage: React.FC = () => {
               color="primary"
               aria-label="Xem chi tiết homestay"
               onClick={() => handleOpenView(row)}
-              sx={{
+              sx={(theme) => ({
                 minWidth: 0,
                 width: { xs: 36, sm: 34 },
                 height: { xs: 36, sm: 34 },
                 p: 0,
                 borderRadius: "8px",
-                borderColor: "#BFDBFE",
-              }}
+                borderColor: alpha(theme.palette.primary.main, 0.4),
+              })}
             >
               <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
             </Button>
@@ -441,8 +447,9 @@ export const AdminHomestayPage: React.FC = () => {
           flexWrap: "wrap",
           gap: 1.5,
           borderRadius: "12px",
-          border: "1px solid #E2E8F0",
-          bgcolor: "#FFFFFF",
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
         }}
       >
         <TextField
@@ -470,7 +477,7 @@ export const AdminHomestayPage: React.FC = () => {
             "& .MuiOutlinedInput-root": {
               height: 40,
               borderRadius: "8px",
-              bgcolor: "#F8FAFC",
+              bgcolor: "background.default",
               fontSize: "0.875rem",
             },
           }}
@@ -527,9 +534,10 @@ export const AdminHomestayPage: React.FC = () => {
         sx={{
           display: { xs: "none", sm: "block" },
           width: "100%",
-          bgcolor: "#FFFFFF",
+          bgcolor: "background.paper",
           borderRadius: "12px",
-          border: "1px solid #E2E8F0",
+          border: "1px solid",
+          borderColor: "divider",
           overflow: "hidden",
         }}
       >
@@ -584,8 +592,9 @@ export const AdminHomestayPage: React.FC = () => {
             elevation={0}
             sx={{
               borderRadius: "12px",
-              border: "1px dashed #CBD5E1",
-              bgcolor: "#F8FAFC",
+              border: "1px dashed",
+              borderColor: "divider",
+              bgcolor: "background.default",
               p: 4,
               textAlign: "center",
             }}

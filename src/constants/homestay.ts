@@ -1,7 +1,18 @@
 import noImageAvailable from "@/assets/thumb/no-image-available.jpg";
+import noImageAvailableDark from "@/assets/thumb/no-image-available-darktheme.png";
 import { PriceUnit } from "@/types/pages/homestay/homestay";
 
 export const DEFAULT_NO_IMAGE = noImageAvailable;
+export const DEFAULT_NO_IMAGE_DARK = noImageAvailableDark;
+
+export function getDefaultNoImage(mode: "light" | "dark"): string {
+  return mode === "dark" ? DEFAULT_NO_IMAGE_DARK : DEFAULT_NO_IMAGE;
+}
+
+export function isDefaultNoImage(url?: string | null): boolean {
+  if (!url || url.trim() === "") return true;
+  return url === DEFAULT_NO_IMAGE || url === DEFAULT_NO_IMAGE_DARK;
+}
 
 /** Max upload size: 10MB per file */
 export const MAX_MEDIA_FILE_SIZE_BYTES = 10 * 1024 * 1024;

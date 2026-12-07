@@ -10,13 +10,14 @@ import {
   Chip,
   Tooltip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import AttractionsOutlinedIcon from "@mui/icons-material/AttractionsOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import type { IItineraryListItem } from "@/types/pages/itineraries/itinerary";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
 export interface ItineraryCardProps {
   item: IItineraryListItem;
@@ -31,6 +32,8 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const { resolveSrc, markFailed } = useThemeImageFallback();
+
   return (
     <Card
       elevation={1}
@@ -40,8 +43,9 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
         height: "100%",
         borderRadius: { xs: "10px", sm: "14px" },
         overflow: "hidden",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: 1,
+        borderColor: "divider",
+        bgcolor: "background.paper",
         transition: "transform 0.2s ease, box-shadow 0.2s ease",
         "&:hover": {
           transform: "translateY(-3px)",
@@ -55,11 +59,9 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
           component="img"
           loading="lazy"
           decoding="async"
-          image={item.coverImage || DEFAULT_NO_IMAGE}
+          image={resolveSrc(item.coverImage)}
           alt={item.title}
-          onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = DEFAULT_NO_IMAGE;
-          }}
+          onError={() => markFailed(item.coverImage)}
           sx={{
             position: "absolute",
             top: 0,
@@ -67,7 +69,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            bgcolor: "#F1F5F9",
+            bgcolor: "action.hover",
           }}
         />
 
@@ -153,7 +155,8 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
             cursor: "pointer",
             "&:hover": { color: "primary.main" },
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
               borderRadius: "4px",
             },
@@ -245,7 +248,8 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
             height: { xs: 30, sm: 34 },
             whiteSpace: "nowrap",
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
             },
           }}
@@ -279,7 +283,8 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
                   color: "text.primary",
                 },
                 "&:focus-visible": {
-                  outline: "2px solid #1976D2",
+                  outline: "2px solid",
+                  outlineColor: "primary.main",
                   outlineOffset: 2,
                 },
               }}
@@ -295,23 +300,23 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
               size="small"
               onClick={() => onDelete(item)}
               aria-label={`Xóa ${item.title}`}
-              sx={{
+              sx={(theme) => ({
                 minWidth: { xs: 28, sm: 34 },
                 width: { xs: 28, sm: 34 },
                 height: { xs: 28, sm: 34 },
                 p: 0,
                 borderRadius: "6px",
-                borderColor: "#FECACA",
+                borderColor: alpha(theme.palette.error.main, 0.4),
                 color: "error.main",
                 "&:hover": {
-                  bgcolor: "#FEF2F2",
+                  bgcolor: alpha(theme.palette.error.main, 0.08),
                   borderColor: "error.main",
                 },
                 "&:focus-visible": {
-                  outline: "2px solid #DC2626",
+                  outline: `2px solid ${theme.palette.error.main}`,
                   outlineOffset: 2,
                 },
-              }}
+              })}
             >
               <DeleteOutlinedIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />
             </Button>

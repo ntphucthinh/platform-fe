@@ -7,10 +7,11 @@ import {
   CardContent,
   Chip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import { useNavigate } from "react-router-dom";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
 export interface LocationPanelItinerariesProps {
   location: ILocationWithDetails;
@@ -20,6 +21,7 @@ export const LocationPanelItineraries: React.FC<
   LocationPanelItinerariesProps
 > = ({ location }) => {
   const navigate = useNavigate();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
   if (location.itineraries.length === 0) {
     return null;
@@ -37,14 +39,14 @@ export const LocationPanelItineraries: React.FC<
       >
         <Typography
           variant="subtitle1"
-          sx={{ fontWeight: 700, color: "#0F172A" }}
+          sx={{ fontWeight: 700, color: "text.primary" }}
         >
           Lịch trình liên quan ({location.itineraries.length})
         </Typography>
       </Box>
 
       <Box
-        sx={{
+        sx={(theme) => ({
           display: "flex",
           flexDirection: "column",
           gap: 1.25,
@@ -59,26 +61,29 @@ export const LocationPanelItineraries: React.FC<
               backgroundColor: "transparent",
             },
             "&::-webkit-scrollbar-thumb": {
-              backgroundColor: "#CBD5E1",
+              backgroundColor: theme.palette.divider,
               borderRadius: "4px",
             },
             "&::-webkit-scrollbar-thumb:hover": {
-              backgroundColor: "#94A3B8",
+              backgroundColor: theme.palette.text.disabled,
             },
             scrollbarWidth: "thin",
-            scrollbarColor: "#CBD5E1 transparent",
+            scrollbarColor: `${theme.palette.divider} transparent`,
           }),
-        }}
+        })}
       >
-        {location.itineraries.map((it) => (
-          <Card
+        {location.itineraries.map((it) => {
+          const fallback = isFallback(it.coverImage);
+          return (
+            <Card
             key={it.id}
             elevation={0}
             onClick={() => navigate(`/admin/itineraries/${it.id}`)}
             sx={{
               borderRadius: "12px",
-              border: "1px solid #E2E8F0",
-              bgcolor: "#FFFFFF",
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: "background.paper",
               display: "flex",
               overflow: "hidden",
               cursor: "pointer",
@@ -86,32 +91,21 @@ export const LocationPanelItineraries: React.FC<
               "&:hover": {
                 transform: "translateY(-2px)",
                 boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-                borderColor: "#1976D2",
+                borderColor: "primary.main",
               },
             }}
           >
             <CardMedia
               component="img"
-              image={it.coverImage || DEFAULT_NO_IMAGE}
+              image={resolveSrc(it.coverImage)}
               alt={it.title}
-              onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                e.currentTarget.src = DEFAULT_NO_IMAGE;
-                e.currentTarget.style.objectFit = "contain";
-                e.currentTarget.style.padding = "8px";
-                e.currentTarget.style.backgroundColor = "#F8FAFC";
-              }}
+              onError={() => markFailed(it.coverImage)}
               sx={{
                 width: 90,
                 minHeight: 85,
-                objectFit:
-                  !it.coverImage || it.coverImage === DEFAULT_NO_IMAGE
-                    ? "contain"
-                    : "cover",
-                p:
-                  !it.coverImage || it.coverImage === DEFAULT_NO_IMAGE
-                    ? 1
-                    : 0,
-                bgcolor: "#F8FAFC",
+                objectFit: fallback ? "contain" : "cover",
+                p: fallback ? 1 : 0,
+                bgcolor: fallback ? "transparent" : "action.hover",
                 boxSizing: "border-box",
                 flexShrink: 0,
               }}
@@ -132,7 +126,7 @@ export const LocationPanelItineraries: React.FC<
                   variant="subtitle2"
                   sx={{
                     fontWeight: 700,
-                    color: "#0F172A",
+                    color: "text.primary",
                     fontSize: "0.9rem",
                     lineHeight: 1.3,
                     mb: 0.5,
@@ -146,7 +140,7 @@ export const LocationPanelItineraries: React.FC<
                     display: "flex",
                     alignItems: "center",
                     gap: 0.5,
-                    color: "#64748B",
+                    color: "text.secondary",
                     fontSize: "0.75rem",
                   }}
                 >
@@ -176,20 +170,21 @@ export const LocationPanelItineraries: React.FC<
                       key={idx}
                       label={t}
                       size="small"
-                      sx={{
+                      sx={(theme) => ({
                         height: 20,
                         fontSize: "0.7rem",
-                        bgcolor: "#EFF6FF",
-                        color: "#1976D2",
+                        bgcolor: alpha(theme.palette.primary.main, 0.1),
+                        color: "primary.main",
                         fontWeight: 600,
-                      }}
+                      })}
                     />
                   ))}
                 </Box>
               )}
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </Box>
     </Box>
   );

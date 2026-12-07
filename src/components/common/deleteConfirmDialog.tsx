@@ -10,6 +10,7 @@ import {
   Box,
   Typography,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 
 export interface DeleteConfirmDialogProps {
@@ -100,7 +101,7 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
               width: 40,
               height: 40,
               borderRadius: "50%",
-              bgcolor: "#FEF2F2",
+              bgcolor: (theme) => alpha(theme.palette.error.main, 0.1),
               color: "error.main",
               display: "flex",
               alignItems: "center",
@@ -151,7 +152,8 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
             width: { xs: "100%", sm: "auto" },
             px: 2,
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
             },
           }}
@@ -181,7 +183,8 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
               boxShadow: "none",
             },
             "&:focus-visible": {
-              outline: "2px solid #DC2626",
+              outline: "2px solid",
+              outlineColor: "error.main",
               outlineOffset: 2,
             },
           }}

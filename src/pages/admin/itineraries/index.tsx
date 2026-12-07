@@ -15,6 +15,7 @@ import {
   FormControl,
   InputLabel,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
@@ -30,7 +31,7 @@ import { useDeleteItinerary } from "@/hooks/itineraries/useDeleteItinerary";
 import { useTravelLocationSelection } from "@/hooks/selections/useTravelLocationSelection";
 import type { IItineraryListItem } from "@/types/pages/itineraries/itinerary";
 import { DeleteConfirmDialog } from "@/components/common/deleteConfirmDialog";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import { ItineraryCard } from "@/components/pages/itineraries/itineraryCard";
 import { CardPagination } from "@/components/ui/pagination/cardPagination";
 
@@ -60,6 +61,7 @@ function CustomNoRowsOverlay() {
 
 export const ItineraryListPage: React.FC = () => {
   const navigate = useNavigate();
+  const { resolveSrc, markFailed } = useThemeImageFallback();
   const [searchTerm, setSearchTerm] = useState("");
   const [destinationFilter, setDestinationFilter] = useState("ALL");
 
@@ -139,20 +141,18 @@ export const ItineraryListPage: React.FC = () => {
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, py: 1 }}>
           <Avatar
             variant="rounded"
-            src={row.coverImage || DEFAULT_NO_IMAGE}
+            src={resolveSrc(row.coverImage)}
             alt={row.title}
             slotProps={{
               img: {
-                onError: (e: React.SyntheticEvent<HTMLImageElement>) => {
-                  e.currentTarget.src = DEFAULT_NO_IMAGE;
-                },
+                onError: () => markFailed(row.coverImage),
               },
             }}
             sx={{
               width: 48,
               height: 44,
               borderRadius: "8px",
-              bgcolor: "#F1F5F9",
+              bgcolor: "action.hover",
               flexShrink: 0,
             }}
           />
@@ -161,7 +161,7 @@ export const ItineraryListPage: React.FC = () => {
               noWrap
               sx={{
                 fontWeight: 600,
-                color: "#172033",
+                color: "text.primary",
                 fontSize: "13.5px",
                 lineHeight: 1.3,
               }}
@@ -171,7 +171,7 @@ export const ItineraryListPage: React.FC = () => {
             <Typography
               noWrap
               sx={{
-                color: "#64748B",
+                color: "text.secondary",
                 fontSize: "12px",
                 mt: 0.25,
               }}
@@ -191,7 +191,7 @@ export const ItineraryListPage: React.FC = () => {
         <Typography
           noWrap
           sx={{
-            color: "#475569",
+            color: "text.secondary",
             fontSize: "13px",
             fontWeight: 500,
           }}
@@ -208,7 +208,7 @@ export const ItineraryListPage: React.FC = () => {
         <Typography
           noWrap
           sx={{
-            color: "#1E293B",
+            color: "text.primary",
             fontSize: "13px",
             fontWeight: 600,
           }}
@@ -228,8 +228,8 @@ export const ItineraryListPage: React.FC = () => {
           label={`${value} hoạt động`}
           size="small"
           sx={{
-            bgcolor: "#F1F5F9",
-            color: "#334155",
+            bgcolor: "action.hover",
+            color: "text.primary",
             fontWeight: 700,
             fontSize: "0.75rem",
             borderRadius: "6px",
@@ -254,14 +254,14 @@ export const ItineraryListPage: React.FC = () => {
               color="primary"
               aria-label="Chi tiết lịch trình"
               onClick={() => handlePreview(row)}
-              sx={{
+              sx={(theme) => ({
                 minWidth: 0,
                 width: { xs: 36, sm: 34 },
                 height: { xs: 36, sm: 34 },
                 p: 0,
                 borderRadius: "8px",
-                borderColor: "#BFDBFE",
-              }}
+                borderColor: alpha(theme.palette.primary.main, 0.4),
+              })}
             >
               <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
             </Button>
@@ -324,8 +324,9 @@ export const ItineraryListPage: React.FC = () => {
           flexWrap: "wrap",
           gap: 1.5,
           borderRadius: "12px",
-          border: "1px solid #E2E8F0",
-          bgcolor: "#FFFFFF",
+          border: 1,
+          borderColor: "divider",
+          bgcolor: "background.paper",
         }}
       >
         {/* Left Filters */}
@@ -362,7 +363,7 @@ export const ItineraryListPage: React.FC = () => {
               "& .MuiOutlinedInput-root": {
                 height: 40,
                 borderRadius: "8px",
-                bgcolor: "#F8FAFC",
+                bgcolor: "background.default",
                 fontSize: "0.875rem",
               },
             }}
@@ -376,7 +377,7 @@ export const ItineraryListPage: React.FC = () => {
               "& .MuiOutlinedInput-root": {
                 height: 40,
                 borderRadius: "8px",
-                bgcolor: "#F8FAFC",
+                bgcolor: "background.default",
                 fontSize: "0.875rem",
               },
             }}
@@ -408,11 +409,11 @@ export const ItineraryListPage: React.FC = () => {
                 height: 40,
                 borderRadius: "8px",
                 textTransform: "none",
-                color: "#64748B",
+                color: "text.secondary",
                 fontWeight: 600,
                 fontSize: "0.875rem",
                 px: 1.25,
-                "&:hover": { color: "#0F172A", bgcolor: "#F1F5F9" },
+                "&:hover": { color: "text.primary", bgcolor: "action.hover" },
               }}
             >
               Xóa lọc
@@ -459,9 +460,10 @@ export const ItineraryListPage: React.FC = () => {
         sx={{
           display: { xs: "none", sm: "block" },
           width: "100%",
-          bgcolor: "#FFFFFF",
+          bgcolor: "background.paper",
           borderRadius: "12px",
-          border: "1px solid #E5E7EB",
+          border: 1,
+          borderColor: "divider",
           overflow: "hidden",
         }}
       >
@@ -503,8 +505,9 @@ export const ItineraryListPage: React.FC = () => {
             elevation={0}
             sx={{
               borderRadius: "12px",
-              border: "1px dashed #CBD5E1",
-              bgcolor: "#F8FAFC",
+              border: "1px dashed",
+              borderColor: "divider",
+              bgcolor: "background.default",
               p: 4,
               textAlign: "center",
             }}

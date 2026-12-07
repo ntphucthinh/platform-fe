@@ -314,9 +314,10 @@ export function TravelMapPage() {
             justifyContent: "center",
             alignItems: "center",
             minHeight: 400,
-            bgcolor: "#FFFFFF",
+            bgcolor: "background.paper",
             borderRadius: "16px",
-            border: "1px solid #E2E8F0",
+            border: "1px solid",
+            borderColor: "divider",
           }}
         >
           <CircularProgress size={36} />

@@ -4,7 +4,8 @@ import { Box, IconButton, Typography, Tooltip } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import { DEFAULT_NO_IMAGE, isVideoMedia } from "@/constants/homestay";
+import { isVideoMedia } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
 export interface ImageLightboxProps {
   isOpen: boolean;
@@ -25,6 +26,8 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
   onNavigate,
   triggerRef,
 }) => {
+  const { defaultNoImage, resolveSrc, markFailed, isFallback } =
+    useThemeImageFallback();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const thumbnailScrollRef = useRef<HTMLDivElement | null>(null);
@@ -38,11 +41,11 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
   // Normalize image list and index
   const validImages = useMemo(() => {
-    return images.length > 0 ? images : [DEFAULT_NO_IMAGE];
-  }, [images]);
+    return images.length > 0 ? images : [defaultNoImage];
+  }, [images, defaultNoImage]);
   const safeIndex =
     currentIndex >= 0 && currentIndex < validImages.length ? currentIndex : 0;
-  const currentImage = validImages[safeIndex] || DEFAULT_NO_IMAGE;
+  const currentImage = validImages[safeIndex] || defaultNoImage;
   const hasMultipleImages = validImages.length > 1;
 
   // Navigation handlers with looping
@@ -397,11 +400,9 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
             <Box
               component="img"
               key={currentImage}
-              src={currentImage}
+              src={resolveSrc(currentImage)}
               alt={`${title} - Ảnh ${safeIndex + 1}`}
-              onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                e.currentTarget.src = DEFAULT_NO_IMAGE;
-              }}
+              onError={() => markFailed(currentImage)}
               draggable={false}
               sx={{
                 maxWidth: "100%",
@@ -571,17 +572,14 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                   ) : (
                     <Box
                       component="img"
-                      src={imgUrl}
+                      src={resolveSrc(imgUrl)}
                       alt={`Thumbnail ${idx + 1}`}
-                      onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                        e.currentTarget.src = DEFAULT_NO_IMAGE;
-                        e.currentTarget.style.objectFit = "contain";
-                      }}
+                      onError={() => markFailed(imgUrl)}
                       draggable={false}
                       sx={{
                         width: "100%",
                         height: "100%",
-                        objectFit: imgUrl === DEFAULT_NO_IMAGE ? "contain" : "cover",
+                        objectFit: isFallback(imgUrl) ? "contain" : "cover",
                       }}
                     />
                   )}

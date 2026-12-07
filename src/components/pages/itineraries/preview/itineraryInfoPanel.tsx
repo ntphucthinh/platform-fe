@@ -1,5 +1,6 @@
 import React from 'react'
 import { Card, Box, Typography, Chip, Divider } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined'
@@ -27,8 +28,9 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
       sx={{
         p: { xs: 2.5, sm: 3 },
         borderRadius: '16px',
-        bgcolor: '#FFFFFF',
-        border: '1px solid #E2E8F0',
+        bgcolor: 'background.paper',
+        border: 1,
+        borderColor: 'divider',
         boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
         display: 'flex',
         flexDirection: 'column',
@@ -41,56 +43,56 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
         {/* Duration */}
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.75 }}>
           <Box
-            sx={{
+            sx={(theme) => ({
               p: 1,
               borderRadius: '10px',
-              bgcolor: '#EFF6FF',
-              color: '#2563EB',
+              bgcolor: alpha(theme.palette.primary.main, 0.12),
+              color: 'primary.main',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-            }}
+            })}
           >
             <CalendarTodayOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 500, display: 'block' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block' }}>
               Thời gian chuyến đi
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B', fontSize: '0.95rem' }}>
+            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
               {duration}
             </Typography>
           </Box>
         </Box>
 
-        <Divider sx={{ borderColor: '#F1F5F9' }} />
+        <Divider sx={{ borderColor: 'divider' }} />
 
         {/* Destination */}
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.75 }}>
           <Box
-            sx={{
+            sx={(theme) => ({
               p: 1,
               borderRadius: '10px',
-              bgcolor: '#ECFDF5',
-              color: '#059669',
+              bgcolor: alpha(theme.palette.success.main, 0.12),
+              color: 'success.main',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-            }}
+            })}
           >
             <PlaceOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 500, display: 'block' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block' }}>
               Điểm đến
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B', fontSize: '0.95rem' }}>
+            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
               {destination || 'Chưa cập nhật'}
             </Typography>
           </Box>
         </Box>
 
-        <Divider sx={{ borderColor: '#F1F5F9' }} />
+        <Divider sx={{ borderColor: 'divider' }} />
 
         {/* Suitable For */}
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.75 }}>
@@ -98,8 +100,8 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             sx={{
               p: 1,
               borderRadius: '10px',
-              bgcolor: '#F5F3FF',
-              color: '#7C3AED',
+              bgcolor: alpha('#7C3AED', 0.12),
+              color: '#8B5CF6',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -108,16 +110,16 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             <PeopleOutlineOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 500, display: 'block' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block' }}>
               Phù hợp với
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B', fontSize: '0.95rem' }}>
+            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
               {suitableFor}
             </Typography>
           </Box>
         </Box>
 
-        <Divider sx={{ borderColor: '#F1F5F9' }} />
+        <Divider sx={{ borderColor: 'divider' }} />
 
         {/* Total Activities */}
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.75 }}>
@@ -125,8 +127,8 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             sx={{
               p: 1,
               borderRadius: '10px',
-              bgcolor: '#FFFBEB',
-              color: '#D97706',
+              bgcolor: alpha('#D97706', 0.14),
+              color: '#F59E0B',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -135,16 +137,16 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             <StarOutlineRoundedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 500, display: 'block' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block' }}>
               Trải nghiệm trong tour
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B', fontSize: '0.95rem' }}>
+            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
               {totalActivities} hoạt động
             </Typography>
           </Box>
         </Box>
 
-        <Divider sx={{ borderColor: '#F1F5F9' }} />
+        <Divider sx={{ borderColor: 'divider' }} />
 
         {/* Themes */}
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.75 }}>
@@ -152,8 +154,8 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             sx={{
               p: 1,
               borderRadius: '10px',
-              bgcolor: '#FFF1F2',
-              color: '#E11D48',
+              bgcolor: alpha('#E11D48', 0.12),
+              color: '#F43F5E',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -162,12 +164,12 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             <LocalOfferOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box sx={{ flex: 1 }}>
-            <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 500, display: 'block', mb: 0.75 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block', mb: 0.75 }}>
               Chủ đề khám phá
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
               {(themes || []).length === 0 ? (
-                <Typography variant="caption" sx={{ color: '#94A3B8', fontStyle: 'italic' }}>
+                <Typography variant="caption" sx={{ color: 'text.disabled', fontStyle: 'italic' }}>
                   Chưa phân loại
                 </Typography>
               ) : (
@@ -177,12 +179,13 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
                     label={theme}
                     size="small"
                     sx={{
-                      bgcolor: '#F1F5F9',
-                      color: '#334155',
+                      bgcolor: 'action.hover',
+                      color: 'text.primary',
                       fontWeight: 500,
                       fontSize: '0.78rem',
                       borderRadius: '8px',
-                      border: '1px solid #E2E8F0',
+                      border: 1,
+                      borderColor: 'divider',
                     }}
                   />
                 ))

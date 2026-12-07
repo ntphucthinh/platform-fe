@@ -1,12 +1,13 @@
 import React from "react";
 import { Box, Typography, IconButton, Tooltip } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
 import CollectionsOutlinedIcon from "@mui/icons-material/CollectionsOutlined";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import type { ITravelMemoryPhoto } from "@/types/pages/travel-memories/travelMemory";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
 export interface TravelMemoryPhotoGridProps {
   photos: ITravelMemoryPhoto[];
@@ -29,16 +30,19 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
   emptyMessage = "Chưa có hình ảnh nào cho ngày này.",
   isDragOver = false,
 }) => {
+  const { resolveSrc, markFailed } = useThemeImageFallback();
+
   if (photos.length === 0) {
     if (isDragOver) {
       return (
         <Box
-          sx={{
+          sx={(theme) => ({
             py: 3.5,
             px: 2,
-            border: "2px dashed #2563EB",
+            border: "2px dashed",
+            borderColor: "primary.main",
             borderRadius: "10px",
-            bgcolor: "#EFF6FF",
+            bgcolor: alpha(theme.palette.primary.main, 0.08),
             textAlign: "center",
             display: "flex",
             flexDirection: "column",
@@ -46,14 +50,14 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
             justifyContent: "center",
             gap: 1,
             transition: "all 0.2s ease-in-out",
-          }}
+          })}
         >
           <AddPhotoAlternateOutlinedIcon
-            sx={{ color: "#2563EB", fontSize: 32 }}
+            sx={{ color: "primary.main", fontSize: 32 }}
           />
           <Typography
             variant="body2"
-            sx={{ color: "#2563EB", fontWeight: 600 }}
+            sx={{ color: "primary.main", fontWeight: 600 }}
           >
             Thả ảnh vào đây
           </Typography>
@@ -95,14 +99,17 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
     <Box sx={{ position: "relative" }}>
       {isDragOver && (
         <Box
-          sx={{
+          sx={(theme) => ({
             position: "absolute",
             inset: 0,
             zIndex: 10,
             borderRadius: "8px",
             border: "2px dashed",
             borderColor: "primary.main",
-            bgcolor: "rgba(239, 246, 255, 0.92)",
+            bgcolor:
+              theme.palette.mode === "dark"
+                ? alpha(theme.palette.background.paper, 0.9)
+                : "rgba(239, 246, 255, 0.92)",
             backdropFilter: "blur(2px)",
             display: "flex",
             flexDirection: "column",
@@ -110,7 +117,7 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
             justifyContent: "center",
             gap: 1,
             pointerEvents: "none",
-          }}
+          })}
         >
           <AddPhotoAlternateOutlinedIcon
             sx={{ color: "primary.main", fontSize: 32 }}
@@ -148,8 +155,8 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
                 borderRadius: "8px",
                 overflow: "hidden",
                 bgcolor: "action.hover",
-                border: isSelected ? "2px solid #2563EB" : "1px solid",
-                borderColor: isSelected ? "#2563EB" : "divider",
+                border: isSelected ? "2px solid" : "1px solid",
+                borderColor: isSelected ? "primary.main" : "divider",
                 cursor: onPhotoClick ? "pointer" : "default",
                 transition: "transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease",
                 boxShadow: isSelected
@@ -165,7 +172,8 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
                   },
                 },
                 "&:focus-visible": {
-                  outline: "2px solid #1976D2",
+                  outline: "2px solid",
+                  outlineColor: "primary.main",
                   outlineOffset: 2,
                 },
               }}
@@ -182,11 +190,9 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
               component="img"
               loading="lazy"
               decoding="async"
-              src={photo.imageUrl || DEFAULT_NO_IMAGE}
+              src={resolveSrc(photo.imageUrl)}
               alt={photo.altText || photo.caption || `Ảnh ${index + 1}`}
-              onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                e.currentTarget.src = DEFAULT_NO_IMAGE;
-              }}
+              onError={() => markFailed(photo.imageUrl)}
               sx={{
                 position: "absolute",
                 top: 0,
@@ -237,7 +243,7 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
                     bgcolor: isSelected
                       ? "primary.main"
                       : "rgba(15, 23, 42, 0.55)",
-                    color: "#FFFFFF",
+                    color: isSelected ? "primary.contrastText" : "#FFFFFF",
                     width: { xs: 36, sm: 28 },
                     height: { xs: 36, sm: 28 },
                     p: 0,

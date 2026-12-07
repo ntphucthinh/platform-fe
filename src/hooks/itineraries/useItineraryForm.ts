@@ -22,7 +22,7 @@ import {
   formatMinutesToDuration,
   parseDurationToMinutes,
 } from "@/utils/itineraryUtils";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { isDefaultNoImage } from "@/constants/homestay";
 import type { ITravelLocationSelectionItem } from "@/hooks/selections/useTravelLocationSelection";
 import type { ITravelThemeSelectionItem } from "@/hooks/selections/useTravelThemeSelection";
 
@@ -255,11 +255,7 @@ export function useItineraryForm({
     Math.max(0, days.length - 1),
   );
   const currentActiveDay = days[safeActiveDayIndex] || days[0];
-  const hasDayImage = Boolean(
-    currentActiveDay?.coverImage &&
-      currentActiveDay.coverImage.trim() !== "" &&
-      currentActiveDay.coverImage !== DEFAULT_NO_IMAGE,
-  );
+  const hasDayImage = !isDefaultNoImage(currentActiveDay?.coverImage);
 
   const displayActiveDayTitle = useMemo(() => {
     if (!currentActiveDay) return "";
@@ -476,9 +472,7 @@ export function useItineraryForm({
         c.value.toLowerCase() === actCatLower,
     );
 
-    const hasValidActImage = Boolean(
-      act.image && act.image.trim() !== "" && act.image !== DEFAULT_NO_IMAGE,
-    );
+    const hasValidActImage = !isDefaultNoImage(act.image);
 
     setActivityModal({
       open: true,
@@ -537,7 +531,7 @@ export function useItineraryForm({
         c.value.toLowerCase() === typeLower,
     );
 
-    const hasActImage = Boolean(image && image !== DEFAULT_NO_IMAGE);
+    const hasActImage = !isDefaultNoImage(image);
 
     const newActivity: IItineraryActivity = {
       id:
@@ -560,7 +554,7 @@ export function useItineraryForm({
       googleMapsUrl: mapUrl.trim(),
       description: actDesc.trim(),
       notes: notes.trim(),
-      image: hasActImage ? image : DEFAULT_NO_IMAGE,
+      image: hasActImage ? image : "",
       imageFile: hasActImage ? (imageFile ?? null) : null,
       imagePath: hasActImage ? (imagePath ?? null) : null,
     };
@@ -646,11 +640,7 @@ export function useItineraryForm({
         }
       });
 
-      const hasValidCoverImage = Boolean(
-        values.coverImage &&
-          values.coverImage.trim() !== "" &&
-          values.coverImage !== DEFAULT_NO_IMAGE,
-      );
+      const hasValidCoverImage = !isDefaultNoImage(values.coverImage);
 
       const finalDays = days.length;
       const finalNights = Math.max(0, finalDays - 1);
@@ -663,7 +653,7 @@ export function useItineraryForm({
         durationNights: finalNights,
         duration: `${finalDays} ngày ${finalNights} đêm`,
         description: (values.description || "").trim(),
-        coverImage: values.coverImage || DEFAULT_NO_IMAGE,
+        coverImage: hasValidCoverImage ? values.coverImage : "",
         coverImagePath: hasValidCoverImage ? coverImagePath : null,
         coverImageFile: hasValidCoverImage ? coverImageFile : null,
         suitableFor: values.suitableFor,
@@ -675,7 +665,7 @@ export function useItineraryForm({
           {
             id: 1,
             title: values.title.trim(),
-            url: values.coverImage || DEFAULT_NO_IMAGE,
+            url: hasValidCoverImage ? values.coverImage : "",
             caption: (values.destination || values.title || "").trim(),
           },
         ],
@@ -702,7 +692,7 @@ export function useItineraryForm({
     durationNights: livePreviewNights,
     description:
       description || "Mô tả tổng quan hành trình đang được cập nhật.",
-    coverImage: coverImage || DEFAULT_NO_IMAGE,
+    coverImage: !isDefaultNoImage(coverImage) ? coverImage : "",
     suitableFor,
     themes,
     days,
@@ -710,7 +700,7 @@ export function useItineraryForm({
       {
         id: 1,
         title: title || "Hình ảnh",
-        url: coverImage || DEFAULT_NO_IMAGE,
+        url: !isDefaultNoImage(coverImage) ? coverImage : "",
         caption: destination,
       },
     ],

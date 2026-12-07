@@ -5,6 +5,7 @@ import React, {
   useCallback,
 } from "react";
 import { Box, Typography, Button } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -765,10 +766,11 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
   return (
     <Box
       sx={{
-        border: "1px solid #E2E8F0",
+        border: "1px solid",
+        borderColor: "divider",
         borderRadius: "12px",
         overflow: "hidden",
-        bgcolor: "#F8FAFC",
+        bgcolor: "background.default",
       }}
     >
       {/* Header bar */}
@@ -779,16 +781,17 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
           justifyContent: "space-between",
           px: 2,
           py: 1.25,
-          bgcolor: "#FFFFFF",
-          borderBottom: "1px solid #E2E8F0",
+          bgcolor: "background.paper",
+          borderBottom: "1px solid",
+          borderColor: "divider",
           flexWrap: "wrap",
           gap: 1,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <ExploreOutlinedIcon sx={{ fontSize: 20, color: "#1976D2" }} />
+          <ExploreOutlinedIcon sx={{ fontSize: 20, color: "primary.main" }} />
           <Typography
-            sx={{ fontWeight: 600, fontSize: "13.5px", color: "#0F172A" }}
+            sx={{ fontWeight: 600, fontSize: "13.5px", color: "text.primary" }}
           >
             Vị trí trên bản đồ
           </Typography>
@@ -809,11 +812,11 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
                 alignItems: "center",
                 gap: 1,
                 fontSize: "11px",
-                color: "#64748B",
+                color: "text.secondary",
               }}
             >
               <Typography
-                sx={{ fontSize: "11px", color: "#64748B", fontWeight: 500 }}
+                sx={{ fontSize: "11px", color: "text.secondary", fontWeight: 500 }}
               >
                 {countryExistingLocations.length} điểm đã có:
               </Typography>
@@ -843,11 +846,12 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
           )}
 
           <Typography
-            sx={{
+            sx={(theme) => ({
               fontSize: "12px",
-              color: "#1E40AF",
-              bgcolor: "#EFF6FF",
-              border: "1px solid #DBEAFE",
+              color: "primary.main",
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
+              border: "1px solid",
+              borderColor: alpha(theme.palette.primary.main, 0.25),
               px: 1.25,
               py: 0.35,
               borderRadius: "6px",
@@ -855,7 +859,7 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
               alignItems: "center",
               gap: 0.5,
               fontWeight: 500,
-            }}
+            })}
           >
             <span>📍</span>{" "}
             {country
@@ -871,7 +875,7 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
         sx={{
           width: "100%",
           height: { xs: 240, sm: 360, md: 450 },
-          bgcolor: "#E2E8F0",
+          bgcolor: "action.hover",
           cursor: "crosshair !important",
           "& .leaflet-container": {
             cursor: "crosshair !important",
@@ -884,11 +888,20 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
 
       {/* Footer bar */}
       <Box
-        sx={{
+        sx={(theme) => ({
           px: 2,
           py: 1.25,
-          bgcolor: warning ? "#FFFDF5" : "#FFFFFF",
-          borderTop: `1px solid ${warning ? "#FDE68A" : "#E2E8F0"}`,
+          bgcolor: warning
+            ? theme.palette.mode === "dark"
+              ? alpha(theme.palette.warning.main, 0.08)
+              : "#FFFDF5"
+            : theme.palette.background.paper,
+          borderTop: "1px solid",
+          borderColor: warning
+            ? theme.palette.mode === "dark"
+              ? alpha(theme.palette.warning.main, 0.3)
+              : "#FDE68A"
+            : theme.palette.divider,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -896,7 +909,7 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
           gap: 1.25,
           minHeight: 48,
           transition: "background-color 0.2s ease, border-color 0.2s ease",
-        }}
+        })}
       >
         {hasValidCoords ? (
           <Box
@@ -909,19 +922,32 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
           >
             {/* Tọa độ badge */}
             <Box
-              sx={{
+              sx={(theme) => ({
                 fontSize: "12px",
                 fontWeight: 600,
-                color: warning ? "#92400E" : "#1E40AF",
-                bgcolor: warning ? "#FEF3C7" : "#EFF6FF",
-                border: `1px solid ${warning ? "#FCD34D" : "#DBEAFE"}`,
+                color: warning
+                  ? theme.palette.mode === "dark"
+                    ? theme.palette.warning.light
+                    : "#92400E"
+                  : theme.palette.primary.main,
+                bgcolor: warning
+                  ? theme.palette.mode === "dark"
+                    ? alpha(theme.palette.warning.main, 0.14)
+                    : "#FEF3C7"
+                  : alpha(theme.palette.primary.main, 0.1),
+                border: "1px solid",
+                borderColor: warning
+                  ? theme.palette.mode === "dark"
+                    ? alpha(theme.palette.warning.main, 0.35)
+                    : "#FCD34D"
+                  : alpha(theme.palette.primary.main, 0.25),
                 px: 1.25,
                 py: 0.35,
                 borderRadius: "6px",
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 0.5,
-              }}
+              })}
             >
               <span>📍</span>
               <span>
@@ -935,41 +961,52 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
             {/* Cảnh báo đã dời vị trí so với ban đầu + Nút hoàn tác */}
             {isCoordsChangedFromInitial && (
               <Box
-                sx={{
+                sx={(theme) => ({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 1,
-                  bgcolor: "#FEF9C3",
-                  border: "1px solid #FDE047",
-                  color: "#854D0E",
+                  bgcolor:
+                    theme.palette.mode === "dark"
+                      ? alpha(theme.palette.warning.main, 0.14)
+                      : "#FEF9C3",
+                  border: "1px solid",
+                  borderColor:
+                    theme.palette.mode === "dark"
+                      ? alpha(theme.palette.warning.main, 0.35)
+                      : "#FDE047",
+                  color:
+                    theme.palette.mode === "dark"
+                      ? theme.palette.warning.light
+                      : "#854D0E",
                   px: 1.25,
                   py: 0.35,
                   borderRadius: "6px",
                   fontSize: "11.5px",
                   fontWeight: 600,
                   flexWrap: "wrap",
-                }}
+                })}
               >
                 <span>🔄 Đã dời {movedDistanceText} so với ban đầu</span>
                 <Button
                   size="small"
                   onClick={handleRevertToInitial}
-                  sx={{
+                  sx={(theme) => ({
                     minWidth: "auto",
                     p: "1px 8px",
                     fontSize: "11px",
                     fontWeight: 700,
                     textTransform: "none",
-                    color: "#1D4ED8",
-                    bgcolor: "rgba(255,255,255,0.9)",
-                    border: "1px solid #BFDBFE",
+                    color: "primary.main",
+                    bgcolor: "background.paper",
+                    border: "1px solid",
+                    borderColor: alpha(theme.palette.primary.main, 0.35),
                     borderRadius: "4px",
                     boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
                     "&:hover": {
-                      bgcolor: "#EFF6FF",
-                      borderColor: "#93C5FD",
+                      bgcolor: "action.selected",
+                      borderColor: "primary.main",
                     },
-                  }}
+                  })}
                 >
                   Khôi phục vị trí cũ
                 </Button>
@@ -979,21 +1016,24 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
             {/* Cảnh báo hiển thị thẳng hàng cùng dòng với tọa độ */}
             {warning ? (
               <Box
-                sx={{
+                sx={(theme) => ({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 0.5,
-                  color: "#B45309",
+                  color:
+                    theme.palette.mode === "dark"
+                      ? theme.palette.warning.light
+                      : "#B45309",
                   fontSize: "12px",
                   fontWeight: 600,
-                }}
+                })}
               >
                 <span>⚠️</span>
                 <span>{warning}</span>
               </Box>
             ) : (
               !isCoordsChangedFromInitial && (
-                <Typography sx={{ fontSize: "11.5px", color: "#64748B" }}>
+                <Typography sx={{ fontSize: "11.5px", color: "text.secondary" }}>
                   (Nhấp vào bản đồ hoặc kéo ghim để đổi vị trí)
                 </Typography>
               )
@@ -1003,7 +1043,7 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
           <Typography
             sx={{
               fontSize: "12px",
-              color: "#64748B",
+              color: "text.secondary",
               fontStyle: "italic",
               display: "flex",
               alignItems: "center",
@@ -1018,7 +1058,7 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
         )}
 
         {hasValidCoords && warning && (
-          <Typography sx={{ fontSize: "11.5px", color: "#94A3B8" }}>
+          <Typography sx={{ fontSize: "11.5px", color: "text.disabled" }}>
             (Nhấp hoặc kéo ghim để chỉnh lại)
           </Typography>
         )}

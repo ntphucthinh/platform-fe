@@ -10,7 +10,7 @@ import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import PhotoCameraBackOutlinedIcon from "@mui/icons-material/PhotoCameraBackOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 
 export interface TravelMemoryHeroProps {
   title: string;
@@ -31,6 +31,9 @@ export const TravelMemoryHero: React.FC<TravelMemoryHeroProps> = ({
   totalPhotos,
   description,
 }) => {
+  const { src: coverSrc, onError: handleCoverError } =
+    useThemeImageSrc(coverImage);
+
   return (
     <Card
       elevation={1}
@@ -53,11 +56,9 @@ export const TravelMemoryHero: React.FC<TravelMemoryHeroProps> = ({
       >
         <Box
           component="img"
-          src={coverImage || DEFAULT_NO_IMAGE}
+          src={coverSrc}
           alt={title}
-          onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = DEFAULT_NO_IMAGE;
-          }}
+          onError={handleCoverError}
           sx={{
             width: "100%",
             height: "100%",
@@ -198,7 +199,7 @@ export const TravelMemoryHero: React.FC<TravelMemoryHeroProps> = ({
           <Typography
             variant="body1"
             sx={{
-              color: "#334155",
+              color: "text.primary",
               lineHeight: 1.7,
               fontSize: "0.98rem",
               whiteSpace: "pre-line",

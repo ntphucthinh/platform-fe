@@ -9,6 +9,7 @@ import {
   IconButton,
   Collapse,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import type {
   ITravelMemoryDay,
@@ -51,10 +52,10 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
         }}
       >
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, color: "#172033" }}>
+          <Typography variant="h5" sx={{ fontWeight: 700, color: "text.primary" }}>
             Album ảnh theo từng ngày
           </Typography>
-          <Typography variant="body2" sx={{ color: "#64748B", mt: 0.5 }}>
+          <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>
             Bấm vào tiêu đề ngày để đóng/mở danh sách ảnh hoặc bấm vào ảnh để
             phóng to.
           </Typography>
@@ -71,7 +72,8 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
               color: "primary.main",
               "&:hover": { bgcolor: "action.hover" },
               "&:focus-visible": {
-                outline: "2px solid #1976D2",
+                outline: "2px solid",
+                outlineColor: "primary.main",
                 outlineOffset: 2,
               },
             }}
@@ -117,7 +119,8 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
                   bgcolor: "action.hover",
                 },
                 "&:focus-visible": {
-                  outline: "2px solid #1976D2",
+                  outline: "2px solid",
+                  outlineColor: "primary.main",
                   outlineOffset: -2,
                 },
               }}
@@ -138,7 +141,7 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
                     height: 32,
                     borderRadius: "6px",
                     bgcolor: "primary.main",
-                    color: "#FFFFFF",
+                    color: "primary.contrastText",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -152,7 +155,7 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
                   variant="h6"
                   sx={{
                     fontWeight: 700,
-                    color: "#1E293B",
+                    color: "text.primary",
                     fontSize: "1.05rem",
                   }}
                 >
@@ -164,18 +167,24 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
                 <Chip
                   label={`${photoCount} ảnh`}
                   size="small"
-                  sx={{
-                    bgcolor: photoCount > 0 ? "#EFF6FF" : "#F1F5F9",
-                    color: photoCount > 0 ? "#1D4ED8" : "#64748B",
+                  sx={(theme) => ({
+                    bgcolor:
+                      photoCount > 0
+                        ? alpha(theme.palette.primary.main, 0.1)
+                        : theme.palette.action.hover,
+                    color:
+                      photoCount > 0
+                        ? theme.palette.primary.main
+                        : theme.palette.text.secondary,
                     fontWeight: 700,
                     fontSize: "0.75rem",
                     borderRadius: "6px",
-                  }}
+                  })}
                 />
                 <IconButton
                   size="small"
                   sx={{
-                    color: "#64748B",
+                    color: "text.secondary",
                     transform: isCollapsed
                       ? "rotate(-90deg)"
                       : "rotate(0deg)",
@@ -198,8 +207,9 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
                       mb: 2.5,
                       p: 2,
                       borderRadius: "10px",
-                      bgcolor: "#F8FAFC",
-                      border: "1px solid #E2E8F0",
+                      bgcolor: "background.default",
+                      border: "1px solid",
+                      borderColor: "divider",
                     }}
                   >
                     <Typography
@@ -207,7 +217,7 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
                       sx={{
                         display: "block",
                         fontWeight: 700,
-                        color: "#2563EB",
+                        color: "primary.main",
                         textTransform: "uppercase",
                         letterSpacing: "0.05em",
                         mb: 0.5,
@@ -218,7 +228,7 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
                     <Typography
                       variant="body2"
                       sx={{
-                        color: "#334155",
+                        color: "text.primary",
                         lineHeight: 1.65,
                         whiteSpace: "pre-line",
                       }}

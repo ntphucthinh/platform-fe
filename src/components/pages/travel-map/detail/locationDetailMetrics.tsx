@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, Typography, Button } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import FlightTakeoffRoundedIcon from "@mui/icons-material/FlightTakeoffRounded";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
@@ -27,25 +28,26 @@ export const LocationDetailMetrics: React.FC<LocationDetailMetricsProps> = ({
         sx={{
           p: 2.5,
           borderRadius: "14px",
-          border: "1px solid #E2E8F0",
-          bgcolor: "#FFFFFF",
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
           display: "flex",
           alignItems: "center",
           gap: 2,
         }}
       >
         <Box
-          sx={{
+          sx={(theme) => ({
             width: 48,
             height: 48,
             borderRadius: "12px",
-            bgcolor: "#EFF6FF",
-            color: "#1976D2",
+            bgcolor: alpha(theme.palette.primary.main, 0.1),
+            color: "primary.main",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0,
-          }}
+          })}
         >
           <CalendarMonthOutlinedIcon sx={{ fontSize: 24 }} />
         </Box>
@@ -58,7 +60,7 @@ export const LocationDetailMetrics: React.FC<LocationDetailMetricsProps> = ({
           </Typography>
           <Typography
             variant="h6"
-            sx={{ fontWeight: 700, color: "#0F172A", mt: 0.25 }}
+            sx={{ fontWeight: 700, color: "text.primary", mt: 0.25 }}
           >
             {details.latestVisitDate
               ? dayjs(details.latestVisitDate).format("DD/MM/YYYY")
@@ -72,25 +74,32 @@ export const LocationDetailMetrics: React.FC<LocationDetailMetricsProps> = ({
         sx={{
           p: 2.5,
           borderRadius: "14px",
-          border: "1px solid #E2E8F0",
-          bgcolor: "#FFFFFF",
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
           display: "flex",
           alignItems: "center",
           gap: 2,
         }}
       >
         <Box
-          sx={{
+          sx={(theme) => ({
             width: 48,
             height: 48,
             borderRadius: "12px",
-            bgcolor: "#ECFDF5",
-            color: "#059669",
+            bgcolor:
+              theme.palette.mode === "dark"
+                ? alpha(theme.palette.success.main, 0.14)
+                : "#ECFDF5",
+            color:
+              theme.palette.mode === "dark"
+                ? theme.palette.success.light
+                : "#059669",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0,
-          }}
+          })}
         >
           <FlightTakeoffRoundedIcon sx={{ fontSize: 24 }} />
         </Box>
@@ -103,7 +112,7 @@ export const LocationDetailMetrics: React.FC<LocationDetailMetricsProps> = ({
           </Typography>
           <Typography
             variant="h6"
-            sx={{ fontWeight: 700, color: "#0F172A", mt: 0.25 }}
+            sx={{ fontWeight: 700, color: "text.primary", mt: 0.25 }}
           >
             {details.memories.length} chuyến đi
           </Typography>
@@ -115,25 +124,32 @@ export const LocationDetailMetrics: React.FC<LocationDetailMetricsProps> = ({
         sx={{
           p: 2.5,
           borderRadius: "14px",
-          border: "1px solid #E2E8F0",
-          bgcolor: "#FFFFFF",
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
           display: "flex",
           alignItems: "center",
           gap: 2,
         }}
       >
         <Box
-          sx={{
+          sx={(theme) => ({
             width: 48,
             height: 48,
             borderRadius: "12px",
-            bgcolor: "#FEF3C7",
-            color: "#D97706",
+            bgcolor:
+              theme.palette.mode === "dark"
+                ? alpha(theme.palette.warning.main, 0.14)
+                : "#FEF3C7",
+            color:
+              theme.palette.mode === "dark"
+                ? theme.palette.warning.light
+                : "#D97706",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0,
-          }}
+          })}
         >
           <MapOutlinedIcon sx={{ fontSize: 24 }} />
         </Box>
@@ -148,7 +164,7 @@ export const LocationDetailMetrics: React.FC<LocationDetailMetricsProps> = ({
             variant="body2"
             sx={{
               fontWeight: 700,
-              color: "#0F172A",
+              color: "text.primary",
               fontFamily: "monospace",
               mt: 0.25,
               whiteSpace: "nowrap",
@@ -176,7 +192,7 @@ export const LocationDetailMetrics: React.FC<LocationDetailMetricsProps> = ({
                 fontSize: "0.75rem",
                 fontWeight: 600,
                 textTransform: "none",
-                color: "#1976D2",
+                color: "primary.main",
                 mt: 0.25,
               }}
             >

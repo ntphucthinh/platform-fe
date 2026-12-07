@@ -25,7 +25,7 @@ import {
   validateDateRange,
   findRemovedDatesWithPhotos,
 } from "@/utils/travelMemoryUtils";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useDefaultNoImage } from "@/hooks/common/useDefaultNoImage";
 import { useTravelLocationSelection } from "@/hooks/selections/useTravelLocationSelection";
 
 export interface UseTravelMemoryFormOptions {
@@ -135,6 +135,8 @@ export function useTravelMemoryForm({
   initialData,
   onSubmit,
 }: UseTravelMemoryFormOptions): ITravelMemoryFormReturn {
+  const defaultNoImage = useDefaultNoImage();
+
   // Hook selection location
   const {
     travelLocationsSelections,
@@ -631,7 +633,7 @@ export function useTravelMemoryForm({
         startDate: values.startDate,
         endDate: values.endDate,
         description: (values.description || "").trim(),
-        coverImage: values.coverImage || DEFAULT_NO_IMAGE,
+        coverImage: values.coverImage || defaultNoImage,
         coverImagePath,
         coverImageFile,
         days,
@@ -646,6 +648,7 @@ export function useTravelMemoryForm({
       onSubmit,
       coverImagePath,
       coverImageFile,
+      defaultNoImage,
     ],
   );
 

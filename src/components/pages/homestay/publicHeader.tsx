@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { alpha } from "@mui/material/styles";
 import {
   AppBar,
   Toolbar,
@@ -37,12 +38,13 @@ export const PublicHeader: React.FC = () => {
     <AppBar
       position="sticky"
       elevation={0}
-      sx={{
-        bgcolor: "rgba(255, 255, 255, 0.95)",
+      sx={(theme) => ({
+        bgcolor: alpha(theme.palette.background.paper, 0.95),
         backdropFilter: "blur(12px)",
-        borderBottom: "1px solid #E2E8F0",
-        color: "#0F172A",
-      }}
+        borderBottom: "1px solid",
+        borderColor: "divider",
+        color: "text.primary",
+      })}
     >
       <Container maxWidth="xl">
         <Toolbar
@@ -97,7 +99,7 @@ export const PublicHeader: React.FC = () => {
                   fontWeight: 800,
                   fontSize: "1.25rem",
                   letterSpacing: "-0.02em",
-                  color: "#0F172A",
+                  color: "text.primary",
                   lineHeight: 1.1,
                 }}
               >
@@ -106,7 +108,7 @@ export const PublicHeader: React.FC = () => {
               <Typography
                 variant="caption"
                 sx={{
-                  color: "#64748B",
+                  color: "text.secondary",
                   fontSize: "0.72rem",
                   fontWeight: 600,
                   letterSpacing: "0.06em",
@@ -136,7 +138,7 @@ export const PublicHeader: React.FC = () => {
                   key={item.label}
                   onClick={() => navigate(item.path)}
                   sx={{
-                    color: isActive ? "#2563EB" : "#475569",
+                    color: isActive ? "primary.main" : "text.secondary",
                     fontWeight: isActive ? 700 : 500,
                     fontSize: "0.925rem",
                     textTransform: "none",
@@ -144,8 +146,8 @@ export const PublicHeader: React.FC = () => {
                     py: 1,
                     borderRadius: "8px",
                     "&:hover": {
-                      bgcolor: "#F1F5F9",
-                      color: "#2563EB",
+                      bgcolor: "action.hover",
+                      color: "primary.main",
                     },
                   }}
                 >
@@ -192,10 +194,11 @@ export const PublicHeader: React.FC = () => {
               gap: 1.5,
               pb: 2,
               mb: 2,
-              borderBottom: "1px solid #E2E8F0",
+              borderBottom: "1px solid",
+              borderColor: "divider",
             }}
           >
-            <CottageIcon sx={{ color: "#2563EB" }} />
+            <CottageIcon sx={{ color: "primary.main" }} />
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
               HomeStays
             </Typography>

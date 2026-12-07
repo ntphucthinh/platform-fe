@@ -1,5 +1,6 @@
 import React from 'react'
 import { Box, Typography, Tooltip } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
 import type { IItineraryActivity } from '@/types/pages/itineraries/itinerary'
@@ -7,7 +8,7 @@ import {
   getActivityCategoryStyle,
   formatMinutesToDuration,
 } from '@/utils/itineraryUtils'
-import { DEFAULT_NO_IMAGE } from '@/constants/homestay'
+import { useThemeImageFallback } from '@/hooks/common/useDefaultNoImage'
 
 interface ItineraryActivityCardProps {
   activity: IItineraryActivity
@@ -17,6 +18,7 @@ interface ItineraryActivityCardProps {
 export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
   activity,
 }) => {
+  const { resolveSrc, markFailed } = useThemeImageFallback()
   const colors = getActivityCategoryStyle(activity.category || activity.type)
 
   return (
@@ -29,7 +31,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
     >
       {/* Concentric Node Circle: perfectly centered on the 8px timeline line axis */}
       <Box
-        sx={{
+        sx={(theme) => ({
           position: 'absolute',
           left: 8,
           transform: 'translateX(-50%)',
@@ -37,12 +39,12 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
           width: 14,
           height: 14,
           borderRadius: '50%',
-          bgcolor: '#2563EB',
-          border: '2px solid #FFFFFF',
-          boxShadow: '0 0 0 2px #3B82F6',
+          bgcolor: 'primary.main',
+          border: `2px solid ${theme.palette.background.paper}`,
+          boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.6)}`,
           zIndex: 1,
           flexShrink: 0,
-        }}
+        })}
       />
 
       {/* Activity Card */}
@@ -50,12 +52,13 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
         sx={{
           p: { xs: 1.75, sm: 2 },
           borderRadius: '12px',
-          bgcolor: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          bgcolor: 'background.paper',
+          border: 1,
+          borderColor: 'divider',
           boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
           transition: 'all 0.2s ease-in-out',
           '&:hover': {
-            borderColor: '#CBD5E1',
+            borderColor: 'text.secondary',
             boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
           },
         }}
@@ -78,7 +81,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                   fontFamily: 'monospace, inherit',
                   fontWeight: 700,
                   fontSize: { xs: '0.85rem', sm: '0.9rem' },
-                  color: '#0F172A',
+                  color: 'text.primary',
                 }}
               >
                 {activity.time}
@@ -87,7 +90,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
               {activity.duration && (
                 <Typography
                   sx={{
-                    color: '#64748B',
+                    color: 'text.secondary',
                     fontSize: '0.8rem',
                     fontWeight: 500,
                   }}
@@ -131,16 +134,17 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                     href={activity.mapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    sx={{
+                    sx={(theme) => ({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 0.5,
                       px: { xs: 1, sm: 1.25 },
                       py: 0.35,
                       borderRadius: '6px',
-                      bgcolor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
-                      color: '#1D4ED8',
+                      bgcolor: 'background.default',
+                      border: 1,
+                      borderColor: 'divider',
+                      color: 'primary.main',
                       textDecoration: 'none',
                       fontSize: { xs: '0.76rem', sm: '0.8rem' },
                       fontWeight: 600,
@@ -149,19 +153,19 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                       cursor: 'pointer',
                       maxWidth: '100%',
                       '&:hover': {
-                        bgcolor: '#EFF6FF',
-                        borderColor: '#BFDBFE',
-                        color: '#1E40AF',
-                        boxShadow: '0 1px 3px rgba(37, 99, 235, 0.08)',
+                        bgcolor: alpha(theme.palette.primary.main, 0.08),
+                        borderColor: alpha(theme.palette.primary.main, 0.4),
+                        color: 'primary.dark',
+                        boxShadow: `0 1px 3px ${alpha(theme.palette.primary.main, 0.12)}`,
                       },
                       '&:active': {
-                        bgcolor: '#DBEAFE',
+                        bgcolor: alpha(theme.palette.primary.main, 0.16),
                         transform: 'scale(0.98)',
                       },
-                    }}
+                    })}
                   >
                     <PlaceOutlinedIcon
-                      sx={{ fontSize: 14, color: '#2563EB', flexShrink: 0 }}
+                      sx={{ fontSize: 14, color: 'primary.main', flexShrink: 0 }}
                     />
                     <Typography
                       component="span"
@@ -179,7 +183,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                     <LaunchOutlinedIcon
                       sx={{
                         fontSize: 12,
-                        color: '#3B82F6',
+                        color: 'primary.main',
                         flexShrink: 0,
                         ml: 0.25,
                       }}
@@ -192,14 +196,14 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 0.5,
-                    color: '#64748B',
+                    color: 'text.secondary',
                     fontSize: { xs: '0.76rem', sm: '0.8rem' },
                     fontWeight: 500,
                     py: 0.35,
                   }}
                 >
                   <PlaceOutlinedIcon
-                    sx={{ fontSize: 14, color: '#94A3B8', flexShrink: 0 }}
+                    sx={{ fontSize: 14, color: 'text.disabled', flexShrink: 0 }}
                   />
                   <Typography
                     component="span"
@@ -233,21 +237,20 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                   aspectRatio: '4 / 3',
                   borderRadius: '10px',
                   overflow: 'hidden',
-                  border: '1px solid #E2E8F0',
+                  border: 1,
+                  borderColor: 'divider',
                   flexShrink: 0,
                   boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)',
                   position: 'relative',
-                  bgcolor: '#F1F5F9',
+                  bgcolor: 'action.hover',
                 }}
               >
                 <Box
                   component="img"
-                  src={activity.image}
+                  src={resolveSrc(activity.image)}
                   alt={activity.title}
                   loading="lazy"
-                  onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                    e.currentTarget.src = DEFAULT_NO_IMAGE
-                  }}
+                  onError={() => markFailed(activity.image)}
                   sx={{
                     width: '100%',
                     height: '100%',
@@ -271,7 +274,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                 component="h3"
                 sx={{
                   fontWeight: 700,
-                  color: '#0F172A',
+                  color: 'text.primary',
                   fontSize: { xs: '0.92rem', sm: '0.98rem' },
                   lineHeight: 1.4,
                   mb:
@@ -289,7 +292,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                 <Typography
                   variant="body2"
                   sx={{
-                    color: '#64748B',
+                    color: 'text.secondary',
                     fontSize: '0.84rem',
                     lineHeight: 1.5,
                     mb: activity.notes ? 1 : 0,
@@ -303,8 +306,9 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
               {activity.notes && (
                 <Box
                   sx={{
-                    bgcolor: '#F8FAFC',
-                    border: '1px solid #F1F5F9',
+                    bgcolor: 'background.default',
+                    border: 1,
+                    borderColor: 'divider',
                     borderRadius: '8px',
                     p: { xs: 1.25, sm: 1.5 },
                     display: 'flex',
@@ -322,12 +326,12 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                   <Typography
                     variant="body2"
                     sx={{
-                      color: '#334155',
+                      color: 'text.primary',
                       fontSize: '0.82rem',
                       lineHeight: 1.5,
                     }}
                   >
-                    <Box component="strong" sx={{ fontWeight: 700, color: '#0F172A' }}>
+                    <Box component="strong" sx={{ fontWeight: 700, color: 'text.primary' }}>
                       Gợi ý:
                     </Box>{' '}
                     {activity.notes}

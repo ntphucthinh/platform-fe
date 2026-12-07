@@ -4,6 +4,7 @@ import {
   Typography,
   Button,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import FlightTakeoffRoundedIcon from "@mui/icons-material/FlightTakeoffRounded";
@@ -46,7 +47,8 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
               sx={{
                 borderRadius: "2px",
                 objectFit: "cover",
-                border: "1px solid #CBD5E1",
+                border: "1px solid",
+                borderColor: "divider",
                 flexShrink: 0,
               }}
             />
@@ -55,7 +57,7 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
             variant="h5"
             sx={{
               fontWeight: 700,
-              color: "#0F172A",
+              color: "text.primary",
               fontSize: "1.35rem",
               wordBreak: "break-word",
             }}
@@ -69,17 +71,17 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
             display: "flex",
             alignItems: "flex-start",
             gap: 0.75,
-            color: "#64748B",
+            color: "text.secondary",
             fontSize: "0.875rem",
             mb: 1.5,
           }}
         >
           <LocationOnOutlinedIcon
-            sx={{ fontSize: 18, color: "#94A3B8", mt: 0.25, flexShrink: 0 }}
+            sx={{ fontSize: 18, color: "text.disabled", mt: 0.25, flexShrink: 0 }}
           />
           <Typography
             variant="body2"
-            sx={{ color: "#64748B", wordBreak: "break-word" }}
+            sx={{ color: "text.secondary", wordBreak: "break-word" }}
           >
             {location.address}
           </Typography>
@@ -92,14 +94,15 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
             alignItems: "center",
             justifyContent: "space-between",
             p: 1.25,
-            bgcolor: "#F8FAFC",
+            bgcolor: "action.hover",
             borderRadius: "8px",
-            border: "1px solid #E2E8F0",
+            border: "1px solid",
+            borderColor: "divider",
           }}
         >
           <Typography
             variant="caption"
-            sx={{ color: "#64748B", fontFamily: "monospace" }}
+            sx={{ color: "text.secondary", fontFamily: "monospace" }}
           >
             {typeof location.latitude === "number" &&
             !isNaN(location.latitude) &&
@@ -124,7 +127,7 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
                 fontSize: "0.75rem",
                 fontWeight: 600,
                 textTransform: "none",
-                color: "#1976D2",
+                color: "primary.main",
               }}
             >
               Mở Google Maps
@@ -141,16 +144,17 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
           gap: 1.5,
           flexWrap: "wrap",
           p: 1.25,
-          bgcolor: "#F8FAFC",
+          bgcolor: "action.hover",
           borderRadius: "8px",
-          border: "1px solid #E2E8F0",
+          border: "1px solid",
+          borderColor: "divider",
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-          <FlightTakeoffRoundedIcon sx={{ fontSize: 16, color: "#1976D2" }} />
+          <FlightTakeoffRoundedIcon sx={{ fontSize: 16, color: "primary.main" }} />
           <Typography
             variant="body2"
-            sx={{ fontSize: "0.825rem", fontWeight: 600, color: "#0F172A" }}
+            sx={{ fontSize: "0.825rem", fontWeight: 600, color: "text.primary" }}
           >
             {location.visitCount > 0
               ? `${location.visitCount} lần ghé thăm`
@@ -158,15 +162,15 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
           </Typography>
         </Box>
 
-        <Box sx={{ width: "1px", height: 16, bgcolor: "#CBD5E1" }} />
+        <Box sx={{ width: "1px", height: 16, bgcolor: "divider" }} />
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
           <PhotoCameraBackOutlinedIcon
-            sx={{ fontSize: 16, color: "#059669" }}
+            sx={{ fontSize: 16, color: "success.dark" }}
           />
           <Typography
             variant="body2"
-            sx={{ fontSize: "0.825rem", fontWeight: 600, color: "#0F172A" }}
+            sx={{ fontSize: "0.825rem", fontWeight: 600, color: "text.primary" }}
           >
             {location.totalPhotos} ảnh
           </Typography>
@@ -174,16 +178,16 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
 
         {location.latestVisitDate && (
           <>
-            <Box sx={{ width: "1px", height: 16, bgcolor: "#CBD5E1" }} />
+            <Box sx={{ width: "1px", height: 16, bgcolor: "divider" }} />
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
               <CalendarMonthOutlinedIcon
-                sx={{ fontSize: 14, color: "#64748B" }}
+                sx={{ fontSize: 14, color: "text.secondary" }}
               />
               <Typography
                 variant="caption"
                 sx={{
                   fontSize: "0.775rem",
-                  color: "#64748B",
+                  color: "text.secondary",
                   fontWeight: 500,
                 }}
               >
@@ -201,14 +205,14 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
             <Box>
               <Typography
                 variant="subtitle2"
-                sx={{ fontWeight: 700, color: "#334155", mb: 0.5 }}
+                sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
               >
                 Giới thiệu
               </Typography>
               <Typography
                 variant="body2"
                 sx={{
-                  color: "#475569",
+                  color: "text.secondary",
                   lineHeight: 1.6,
                   wordBreak: "break-word",
                 }}
@@ -220,43 +224,59 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
 
           {location.notes && (
             <Box
-              sx={{
+              sx={(theme) => ({
                 p: 1.75,
-                bgcolor: "#FFFBEB",
-                border: "1px solid #FDE68A",
+                bgcolor:
+                  theme.palette.mode === "dark"
+                    ? alpha(theme.palette.warning.main, 0.12)
+                    : "#FFFBEB",
+                border: "1px solid",
+                borderColor:
+                  theme.palette.mode === "dark"
+                    ? alpha(theme.palette.warning.main, 0.3)
+                    : "#FDE68A",
                 borderRadius: "10px",
                 display: "flex",
                 alignItems: "flex-start",
                 gap: 1.25,
-              }}
+              })}
             >
               <NotesOutlinedIcon
-                sx={{
+                sx={(theme) => ({
                   fontSize: 18,
-                  color: "#D97706",
+                  color:
+                    theme.palette.mode === "dark"
+                      ? theme.palette.warning.light
+                      : "#D97706",
                   mt: 0.25,
                   flexShrink: 0,
-                }}
+                })}
               />
               <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography
                   variant="caption"
-                  sx={{
+                  sx={(theme) => ({
                     fontWeight: 700,
-                    color: "#92400E",
+                    color:
+                      theme.palette.mode === "dark"
+                        ? theme.palette.warning.light
+                        : "#92400E",
                     display: "block",
                     mb: 0.25,
-                  }}
+                  })}
                 >
                   Ghi chú cá nhân
                 </Typography>
                 <Typography
                   variant="body2"
-                  sx={{
-                    color: "#78350F",
+                  sx={(theme) => ({
+                    color:
+                      theme.palette.mode === "dark"
+                        ? theme.palette.text.primary
+                        : "#78350F",
                     fontSize: "0.85rem",
                     wordBreak: "break-word",
-                  }}
+                  })}
                 >
                   {location.notes}
                 </Typography>

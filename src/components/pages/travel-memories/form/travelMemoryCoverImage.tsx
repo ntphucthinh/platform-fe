@@ -5,9 +5,10 @@ import {
   Box,
   Button,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 
 export interface TravelMemoryCoverImageProps {
   coverImage: string;
@@ -22,14 +23,18 @@ export const TravelMemoryCoverImage: React.FC<TravelMemoryCoverImageProps> = ({
   onCoverFileChange,
   onRemoveCover,
 }) => {
+  const { src: coverSrc, onError: handleCoverError } =
+    useThemeImageSrc(coverImage);
+
   return (
     <Card
       elevation={1}
       sx={{
         p: { xs: 2.5, sm: 3 },
         borderRadius: "14px",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
       }}
     >
       <Box
@@ -41,10 +46,10 @@ export const TravelMemoryCoverImage: React.FC<TravelMemoryCoverImageProps> = ({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: "#172033" }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: "text.primary" }}>
             Ảnh bìa chuyến đi
           </Typography>
-          <Typography variant="body2" sx={{ color: "#64748B" }}>
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             Một hình ảnh đại diện tiêu biểu nhất cho toàn bộ chuyến đi.
           </Typography>
         </Box>
@@ -84,17 +89,16 @@ export const TravelMemoryCoverImage: React.FC<TravelMemoryCoverImageProps> = ({
             height: { xs: 220, sm: 320 },
             borderRadius: "12px",
             overflow: "hidden",
-            border: "1px solid #E2E8F0",
+            border: "1px solid",
+            borderColor: "divider",
             mt: 2,
           }}
         >
           <Box
             component="img"
-            src={coverImage}
+            src={coverSrc}
             alt="Ảnh bìa chuyến đi"
-            onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-              e.currentTarget.src = DEFAULT_NO_IMAGE;
-            }}
+            onError={handleCoverError}
             sx={{
               width: "100%",
               height: "100%",
@@ -125,7 +129,7 @@ export const TravelMemoryCoverImage: React.FC<TravelMemoryCoverImageProps> = ({
       ) : (
         <Box
           onClick={() => coverInputRef.current?.click()}
-          sx={{
+          sx={(theme) => ({
             mt: 2,
             p: 4,
             border: "2px dashed",
@@ -137,13 +141,14 @@ export const TravelMemoryCoverImage: React.FC<TravelMemoryCoverImageProps> = ({
             transition: "all 0.2s ease",
             "&:hover": {
               borderColor: "primary.main",
-              bgcolor: "#EFF6FF",
+              bgcolor: alpha(theme.palette.primary.main, 0.08),
             },
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
             },
-          }}
+          })}
           tabIndex={0}
           role="button"
           aria-label="Nhấp để tải lên ảnh bìa"

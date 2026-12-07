@@ -6,6 +6,7 @@ import {
   Card,
   Chip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useNavigate } from "react-router-dom";
@@ -31,13 +32,13 @@ export const LocationDetailItineraries: React.FC<
           variant="h5"
           sx={{
             fontWeight: 700,
-            color: "#0F172A",
+            color: "text.primary",
             fontSize: { xs: "1.25rem", sm: "1.45rem" },
           }}
         >
           Lịch trình liên quan ({details.itineraries.length})
         </Typography>
-        <Typography variant="body2" sx={{ color: "#64748B", mt: 0.25 }}>
+        <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.25 }}>
           Kế hoạch và lộ trình du lịch dự kiến gắn với điểm đến này.
         </Typography>
       </Box>
@@ -56,8 +57,9 @@ export const LocationDetailItineraries: React.FC<
             onClick={() => navigate(`/admin/itineraries/${it.id}/detail`)}
             sx={{
               borderRadius: "16px",
-              border: "1px solid #E2E8F0",
-              bgcolor: "#FFFFFF",
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: "background.paper",
               p: 2.5,
               cursor: "pointer",
               display: "flex",
@@ -67,7 +69,7 @@ export const LocationDetailItineraries: React.FC<
               "&:hover": {
                 transform: "translateY(-2px)",
                 boxShadow: "0 6px 18px rgba(0,0,0,0.06)",
-                borderColor: "#1976D2",
+                borderColor: "primary.main",
               },
             }}
           >
@@ -81,16 +83,16 @@ export const LocationDetailItineraries: React.FC<
                 }}
               >
                 <Box
-                  sx={{
+                  sx={(theme) => ({
                     width: 40,
                     height: 40,
                     borderRadius: "10px",
-                    bgcolor: "#EFF6FF",
-                    color: "#1976D2",
+                    bgcolor: alpha(theme.palette.primary.main, 0.1),
+                    color: "primary.main",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                  }}
+                  })}
                 >
                   <MapOutlinedIcon sx={{ fontSize: 22 }} />
                 </Box>
@@ -98,8 +100,8 @@ export const LocationDetailItineraries: React.FC<
                   label={it.duration || `${it.durationDays} ngày`}
                   size="small"
                   sx={{
-                    bgcolor: "#F1F5F9",
-                    color: "#475569",
+                    bgcolor: "action.hover",
+                    color: "text.secondary",
                     fontWeight: 600,
                     borderRadius: "6px",
                   }}
@@ -110,7 +112,7 @@ export const LocationDetailItineraries: React.FC<
                 variant="h6"
                 sx={{
                   fontWeight: 700,
-                  color: "#0F172A",
+                  color: "text.primary",
                   fontSize: "1.05rem",
                   mb: 0.5,
                 }}
@@ -122,7 +124,7 @@ export const LocationDetailItineraries: React.FC<
                 <Typography
                   variant="body2"
                   sx={{
-                    color: "#64748B",
+                    color: "text.secondary",
                     lineHeight: 1.5,
                     display: "-webkit-box",
                     WebkitLineClamp: 2,
@@ -138,13 +140,14 @@ export const LocationDetailItineraries: React.FC<
             <Box
               sx={{
                 pt: 1.5,
-                borderTop: "1px solid #F1F5F9",
+                borderTop: "1px solid",
+                borderColor: "divider",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
               }}
             >
-              <Typography variant="caption" sx={{ color: "#94A3B8" }}>
+              <Typography variant="caption" sx={{ color: "text.disabled" }}>
                 Lộ trình gợi ý
               </Typography>
               <Button
@@ -153,7 +156,7 @@ export const LocationDetailItineraries: React.FC<
                 sx={{
                   textTransform: "none",
                   fontWeight: 700,
-                  color: "#1976D2",
+                  color: "primary.main",
                   p: 0,
                 }}
               >

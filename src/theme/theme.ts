@@ -1,10 +1,13 @@
-import { createTheme, ThemeOptions } from '@mui/material/styles'
+import { createTheme, ThemeOptions, type PaletteMode } from '@mui/material/styles'
 import type {} from '@mui/x-date-pickers/themeAugmentation'
 import { lightPalette } from '@/theme/lightTheme'
+import { darkPalette } from '@/theme/darkTheme'
 
-export const createAppTheme = () => {
-  const palette = lightPalette
+export const createAppTheme = (mode: PaletteMode = 'light') => {
+  const palette = mode === 'dark' ? darkPalette : lightPalette
   const { layout } = palette
+  const selectionBackground = mode === 'dark' ? '#58AAF8' : '#1976D2'
+  const selectionText = mode === 'dark' ? '#071525' : '#FFFFFF'
   const fontFamily = [
     'Inter',
     'system-ui',
@@ -46,6 +49,22 @@ export const createAppTheme = () => {
             color: palette.text?.primary,
             fontFamily,
           },
+          '::selection': {
+            backgroundColor: selectionBackground,
+            color: selectionText,
+          },
+          '*': {
+            scrollbarColor: `${palette.divider} ${palette.background?.default}`,
+          },
+          '*::-webkit-scrollbar': {
+            width: 10,
+            height: 10,
+          },
+          '*::-webkit-scrollbar-thumb': {
+            backgroundColor: palette.divider,
+            border: `2px solid ${palette.background?.default}`,
+            borderRadius: 8,
+          },
         },
       },
       MuiButton: {
@@ -78,8 +97,10 @@ export const createAppTheme = () => {
             borderRadius: 12,
             backgroundColor: palette.background?.paper,
             color: palette.text?.primary,
-            border: 'none',
-            boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03)',
+            border: palette.mode === 'dark' ? `1px solid ${palette.divider}` : 'none',
+            boxShadow: palette.mode === 'dark'
+              ? '0 2px 6px 0 rgba(0, 0, 0, 0.22), 0 1px 2px -1px rgba(0, 0, 0, 0.16)'
+              : '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03)',
           },
         },
       },
@@ -102,6 +123,43 @@ export const createAppTheme = () => {
           },
         },
       },
+      MuiDialog: {
+        styleOverrides: {
+          paper: {
+            backgroundImage: 'none',
+            backgroundColor: palette.background?.paper,
+            color: palette.text?.primary,
+            ...(palette.mode === 'dark' && {
+              border: `1px solid ${palette.divider}`,
+              boxShadow: '0 12px 32px -4px rgba(0, 0, 0, 0.45)',
+            }),
+          },
+        },
+      },
+      MuiMenu: {
+        styleOverrides: {
+          paper: {
+            backgroundImage: 'none',
+            backgroundColor: palette.background?.paper,
+            color: palette.text?.primary,
+            ...(palette.mode === 'dark' && {
+              border: `1px solid ${palette.divider}`,
+              boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.4)',
+            }),
+          },
+        },
+      },
+      MuiTooltip: {
+        styleOverrides: {
+          tooltip: {
+            backgroundColor: palette.mode === 'dark' ? '#202F45' : '#172033',
+            color: palette.mode === 'dark' ? '#F1F5F9' : '#FFFFFF',
+            ...(palette.mode === 'dark' && {
+              border: `1px solid ${palette.divider}`,
+            }),
+          },
+        },
+      },
       MuiListItemIcon: {
         styleOverrides: {
           root: {
@@ -116,6 +174,18 @@ export const createAppTheme = () => {
             fontFamily,
             fontSize: '1rem',
             lineHeight: '1.4375em',
+            ...(palette.mode === 'dark' && {
+              backgroundColor: '#172337',
+              '& .MuiOutlinedInput-notchedOutline': {
+                borderColor: '#33445C',
+              },
+              '&:hover .MuiOutlinedInput-notchedOutline': {
+                borderColor: '#4B6282',
+              },
+              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                borderColor: '#60A5FA',
+              },
+            }),
             '&:not(.MuiInputBase-multiline)': {
               height: '50px',
             },
@@ -204,6 +274,18 @@ export const createAppTheme = () => {
             fontFamily,
             fontSize: '1rem',
             lineHeight: '1.4375em',
+            ...(palette.mode === 'dark' && {
+              backgroundColor: '#172337',
+              '& .MuiPickersOutlinedInput-notchedOutline': {
+                borderColor: '#33445C',
+              },
+              '&:hover .MuiPickersOutlinedInput-notchedOutline': {
+                borderColor: '#4B6282',
+              },
+              '&.Mui-focused .MuiPickersOutlinedInput-notchedOutline': {
+                borderColor: '#60A5FA',
+              },
+            }),
             '&:not(.MuiPickersInputBase-multiline)': {
               height: '50px',
             },

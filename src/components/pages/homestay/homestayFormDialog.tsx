@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { alpha } from "@mui/material/styles";
 import {
   Dialog,
   DialogTitle,
@@ -639,7 +640,7 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
             component="h2"
             sx={{
               fontWeight: 700,
-              color: "#172033",
+              color: "text.primary",
               fontSize: { xs: "1.05rem", sm: "1.25rem" },
             }}
           >
@@ -682,7 +683,7 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
               <Box>
                 <Typography
                   variant="subtitle1"
-                  sx={{ fontWeight: 700, color: "#0F172A", mb: 2 }}
+                  sx={{ fontWeight: 700, color: "text.primary", mb: 2 }}
                 >
                   Thông Tin Chung Homestay
                 </Typography>
@@ -764,11 +765,11 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                   <Box>
                     <Typography
                       variant="subtitle1"
-                      sx={{ fontWeight: 700, color: "#0F172A" }}
+                      sx={{ fontWeight: 700, color: "text.primary" }}
                     >
                       Danh Sách Loại Phòng
                     </Typography>
-                    <Typography variant="body2" sx={{ color: "#64748B" }}>
+                    <Typography variant="body2" sx={{ color: "text.secondary" }}>
                       Mỗi loại phòng có tên, giá thuê, mô tả và thư viện hình
                       ảnh riêng biệt.
                     </Typography>
@@ -780,12 +781,12 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                     startIcon={<AddIcon />}
                     onClick={handleAddRoom}
                     disabled={isSubmittingAsync}
-                    sx={{
+                    sx={(theme) => ({
                       textTransform: "none",
                       fontWeight: 600,
                       borderRadius: "8px",
-                      borderColor: "#BFDBFE",
-                    }}
+                      borderColor: alpha(theme.palette.primary.main, 0.4),
+                    })}
                   >
                     + Thêm loại phòng
                   </Button>
@@ -804,10 +805,11 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                         key={room.localId}
                         elevation={0}
                         sx={{
-                          border: "1px solid #CBD5E1",
+                          border: "1px solid",
+                          borderColor: "divider",
                           borderRadius: "12px",
                           overflow: "hidden",
-                          bgcolor: "#FFFFFF",
+                          bgcolor: "background.paper",
                         }}
                       >
                         {/* Room Panel Header */}
@@ -826,8 +828,9 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                             py: 1.5,
                             px: 2,
                             borderBottom: room.isExpanded
-                              ? "1px solid #E2E8F0"
+                              ? "1px solid"
                               : "none",
+                            borderColor: "divider",
                             cursor: "pointer",
                             "&:focus-visible": {
                               outline: "2px solid",
@@ -838,7 +841,7 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                           onClick={() => handleToggleExpand(room.localId)}
                           avatar={
                             <MeetingRoomOutlinedIcon
-                              sx={{ color: "#2563EB", fontSize: 24 }}
+                              sx={{ color: "primary.main", fontSize: 24 }}
                             />
                           }
                           title={
@@ -851,7 +854,7 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                             >
                               <Typography
                                 variant="subtitle2"
-                                sx={{ fontWeight: 700, color: "#0F172A" }}
+                                sx={{ fontWeight: 700, color: "text.primary" }}
                               >
                                 {room.name || `Loại phòng #${index + 1}`}
                               </Typography>
@@ -863,21 +866,21 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                     room.priceUnit,
                                   )}
                                   size="small"
-                                  sx={{
-                                    bgcolor: "#EFF6FF",
-                                    color: "#1D4ED8",
+                                  sx={(theme) => ({
+                                    bgcolor: alpha(theme.palette.primary.main, 0.12),
+                                    color: "primary.main",
                                     fontWeight: 600,
                                     fontSize: "0.72rem",
                                     borderRadius: "6px",
-                                  }}
+                                  })}
                                 />
                               ) : null}
                               <Chip
                                 label={`${room.imageItems.length} ảnh`}
                                 size="small"
                                 sx={{
-                                  bgcolor: "#F1F5F9",
-                                  color: "#475569",
+                                  bgcolor: "action.hover",
+                                  color: "text.secondary",
                                   fontWeight: 600,
                                   fontSize: "0.72rem",
                                   borderRadius: "6px",
@@ -1036,7 +1039,7 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                         <Typography
                                           variant="caption"
                                           sx={{
-                                            color: "#64748B",
+                                            color: "text.secondary",
                                             fontWeight: 700,
                                           }}
                                         >
@@ -1121,7 +1124,7 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                               >
                                 <Typography
                                   variant="subtitle2"
-                                  sx={{ fontWeight: 700, color: "#334155" }}
+                                  sx={{ fontWeight: 700, color: "text.primary" }}
                                 >
                                   Hình Ảnh Của Loại Phòng Này
                                 </Typography>
@@ -1156,16 +1159,17 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                   room.imageItems.length < 50 &&
                                   fileInputRefs.current[room.localId]?.click()
                                 }
-                                sx={{
+                                sx={(theme) => ({
                                   p: 2.5,
                                   textAlign: "center",
                                   borderRadius: "10px",
-                                  border: `2px dashed ${
-                                    isDraggingThis ? "#2563EB" : "#CBD5E1"
-                                  }`,
+                                  border: "2px dashed",
+                                  borderColor: isDraggingThis
+                                    ? "primary.main"
+                                    : "divider",
                                   bgcolor: isDraggingThis
-                                    ? "#EFF6FF"
-                                    : "#F8FAFC",
+                                    ? alpha(theme.palette.primary.main, 0.08)
+                                    : "background.default",
                                   cursor:
                                     isSubmittingAsync ||
                                     room.imageItems.length >= 50
@@ -1182,26 +1186,26 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                     borderColor:
                                       isSubmittingAsync ||
                                       room.imageItems.length >= 50
-                                        ? "#CBD5E1"
-                                        : "#2563EB",
+                                        ? "divider"
+                                        : "primary.main",
                                   },
-                                }}
+                                })}
                               >
                                 <Box
-                                  sx={{
+                                  sx={(theme) => ({
                                     width: 38,
                                     height: 38,
                                     borderRadius: "50%",
                                     bgcolor: isDraggingThis
-                                      ? "#DBEAFE"
-                                      : "#E2E8F0",
+                                      ? alpha(theme.palette.primary.main, 0.16)
+                                      : "action.hover",
                                     color: isDraggingThis
-                                      ? "#2563EB"
-                                      : "#64748B",
+                                      ? "primary.main"
+                                      : "text.secondary",
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
-                                  }}
+                                  })}
                                 >
                                   <CloudUploadIcon sx={{ fontSize: 22 }} />
                                 </Box>
@@ -1210,8 +1214,8 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                   sx={{
                                     fontWeight: 700,
                                     color: isDraggingThis
-                                      ? "#1D4ED8"
-                                      : "#334155",
+                                      ? "primary.main"
+                                      : "text.primary",
                                     fontSize: "0.85rem",
                                   }}
                                 >
@@ -1221,7 +1225,7 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                 </Typography>
                                 <Typography
                                   variant="caption"
-                                  sx={{ color: "#64748B" }}
+                                  sx={{ color: "text.secondary" }}
                                 >
                                   Hỗ trợ PNG, JPG, JPEG, WebP. Tối đa 50
                                   ảnh/phòng.
@@ -1254,9 +1258,10 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                       "repeat(auto-fill, minmax(110px, 1fr))",
                                     gap: 1.5,
                                     p: 1.5,
-                                    bgcolor: "#F8FAFC",
+                                    bgcolor: "background.default",
                                     borderRadius: "10px",
-                                    border: "1px solid #E2E8F0",
+                                    border: "1px solid",
+                                    borderColor: "divider",
                                     maxHeight: 250,
                                     overflowY: "auto",
                                   }}
@@ -1270,10 +1275,13 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                         borderRadius: "8px",
                                         overflow: "hidden",
                                         border: img.isCover
-                                          ? "2px solid #2563EB"
-                                          : "1px solid #CBD5E1",
+                                          ? "2px solid"
+                                          : "1px solid",
+                                        borderColor: img.isCover
+                                          ? "primary.main"
+                                          : "divider",
                                         pt: "80%",
-                                        bgcolor: "#E2E8F0",
+                                        bgcolor: "action.hover",
                                         "&:hover .action-bar": {
                                           opacity: 1,
                                         },
@@ -1319,8 +1327,8 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                             position: "absolute",
                                             bottom: 4,
                                             left: 4,
-                                            bgcolor: "#2563EB",
-                                            color: "#FFF",
+                                            bgcolor: "primary.main",
+                                            color: "primary.contrastText",
                                             fontSize: "0.65rem",
                                             fontWeight: 700,
                                             px: 0.6,
@@ -1439,20 +1447,21 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
                                               );
                                             }}
                                             aria-label="Xóa ảnh phòng này"
-                                            sx={{
+                                            sx={(theme) => ({
                                               color: "error.main",
                                               width: 30,
                                               height: 30,
                                               p: 0,
                                               "&:hover": {
                                                 color: "error.dark",
-                                                bgcolor: "#FEF2F2",
+                                                bgcolor: alpha(theme.palette.error.main, 0.12),
                                               },
                                               "&:focus-visible": {
-                                                outline: "2px solid #DC2626",
+                                                outline: "2px solid",
+                                                outlineColor: "error.main",
                                                 outlineOffset: 1,
                                               },
-                                            }}
+                                            })}
                                           >
                                             <DeleteOutlineIcon
                                               sx={{ fontSize: 16 }}
@@ -1476,16 +1485,17 @@ export const HomestayFormDialog: React.FC<HomestayFormDialogProps> = ({
               {/* Upload Progress Bar */}
               {uploadProgress && uploadProgress.total > 0 && (
                 <Box
-                  sx={{
+                  sx={(theme) => ({
                     p: 1.5,
-                    bgcolor: "#EFF6FF",
+                    bgcolor: alpha(theme.palette.primary.main, 0.08),
                     borderRadius: "8px",
-                    border: "1px solid #BFDBFE",
-                  }}
+                    border: "1px solid",
+                    borderColor: alpha(theme.palette.primary.main, 0.3),
+                  })}
                 >
                   <Typography
                     variant="body2"
-                    sx={{ fontWeight: 600, color: "#1E40AF", mb: 0.5 }}
+                    sx={{ fontWeight: 600, color: "primary.main", mb: 0.5 }}
                   >
                     Đang tải ảnh lên... {uploadProgress.completed}/
                     {uploadProgress.total} tệp (

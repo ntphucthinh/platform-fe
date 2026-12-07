@@ -6,13 +6,14 @@ import {
   IconButton,
   Tooltip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import CloseIcon from "@mui/icons-material/Close";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useNavigate } from "react-router-dom";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 import { LocationStatus } from "@/constants/travelMap";
 
 export interface LocationPanelHeroProps {
@@ -39,6 +40,11 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
   handleDragEnd,
 }) => {
   const navigate = useNavigate();
+  const {
+    src: coverSrc,
+    isFallback,
+    onError: handleCoverError,
+  } = useThemeImageSrc(location.coverImage);
   const isVisited = location.status === LocationStatus.Visited;
 
   return (
@@ -109,39 +115,20 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
 
       <CardMedia
         component="img"
-        image={location.coverImage || DEFAULT_NO_IMAGE}
+        image={coverSrc}
         alt={location.locationName || location.name}
-        onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-          e.currentTarget.src = DEFAULT_NO_IMAGE;
-          e.currentTarget.style.objectFit = "contain";
-          e.currentTarget.style.padding = "24px";
-          e.currentTarget.style.backgroundColor = "#0F172A";
-          e.currentTarget.style.opacity = "0.75";
-        }}
+        onError={handleCoverError}
         sx={{
-          height:
-            !location.coverImage || location.coverImage === DEFAULT_NO_IMAGE
-              ? { xs: 130, sm: 150 }
-              : { xs: 160, sm: 200 },
-          objectFit:
-            !location.coverImage || location.coverImage === DEFAULT_NO_IMAGE
-              ? "contain"
-              : "cover",
+          height: isFallback
+            ? { xs: 130, sm: 150 }
+            : { xs: 160, sm: 200 },
+          objectFit: isFallback ? "contain" : "cover",
           width: "100%",
           display: "block",
-          p:
-            !location.coverImage || location.coverImage === DEFAULT_NO_IMAGE
-              ? { xs: 2, sm: 3 }
-              : 0,
-          bgcolor:
-            !location.coverImage || location.coverImage === DEFAULT_NO_IMAGE
-              ? "#0F172A"
-              : "transparent",
+          p: isFallback ? { xs: 2, sm: 3 } : 0,
+          bgcolor: isFallback ? "#0F172A" : "transparent",
           boxSizing: "border-box",
-          opacity:
-            !location.coverImage || location.coverImage === DEFAULT_NO_IMAGE
-              ? 0.75
-              : 1,
+          opacity: isFallback ? 0.75 : 1,
           transition: "all 0.2s ease",
         }}
       />
@@ -184,7 +171,7 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
               sx={{
                 width: { xs: 36, sm: 32 },
                 height: { xs: 36, sm: 32 },
-                bgcolor: "rgba(255,255,255,0.9)",
+                bgcolor: (theme) => alpha(theme.palette.background.paper, 0.9),
                 color: "text.primary",
                 "&:hover": {
                   bgcolor: "background.paper",
@@ -204,7 +191,7 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
               sx={{
                 width: { xs: 36, sm: 32 },
                 height: { xs: 36, sm: 32 },
-                bgcolor: "rgba(255,255,255,0.9)",
+                bgcolor: (theme) => alpha(theme.palette.background.paper, 0.9),
                 color: "text.primary",
                 "&:hover": { bgcolor: "background.paper" },
               }}
@@ -226,9 +213,14 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
               sx={{
                 width: { xs: 36, sm: 32 },
                 height: { xs: 36, sm: 32 },
-                bgcolor: "rgba(255,255,255,0.9)",
+                bgcolor: (theme) => alpha(theme.palette.background.paper, 0.9),
                 color: "error.main",
-                "&:hover": { bgcolor: "#FEE2E2" },
+                "&:hover": {
+                  bgcolor: (theme) =>
+                    theme.palette.mode === "dark"
+                      ? theme.palette.background.paper
+                      : "#FEE2E2",
+                },
               }}
             >
               <DeleteOutlinedIcon fontSize="small" />
@@ -243,7 +235,7 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
               sx={{
                 width: { xs: 36, sm: 32 },
                 height: { xs: 36, sm: 32 },
-                bgcolor: "rgba(255,255,255,0.9)",
+                bgcolor: (theme) => alpha(theme.palette.background.paper, 0.9),
                 color: "text.primary",
                 "&:hover": { bgcolor: "background.paper" },
               }}

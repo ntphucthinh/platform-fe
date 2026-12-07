@@ -57,21 +57,21 @@ export const CardPaginationHeader: React.FC<CardPaginationHeaderProps> = ({
         aria-label="Trang trước"
         sx={{
           border: "1px solid",
-          borderColor: page <= 1 || isLoading ? "#E2E8F0" : "#CBD5E1",
-          bgcolor: "#FFFFFF",
+          borderColor: "divider",
+          bgcolor: "background.paper",
           borderRadius: "8px",
           width: 36,
           height: 36,
           color: page <= 1 || isLoading ? "action.disabled" : "text.primary",
           transition: "all 0.15s ease-in-out",
           "&:hover": {
-            bgcolor: "#F8FAFC",
+            bgcolor: "action.hover",
             borderColor: "primary.main",
             color: "primary.main",
           },
           "&.Mui-disabled": {
-            borderColor: "#E2E8F0",
-            bgcolor: "#F8FAFC",
+            borderColor: "divider",
+            bgcolor: "action.hover",
           },
         }}
       >
@@ -99,21 +99,21 @@ export const CardPaginationHeader: React.FC<CardPaginationHeaderProps> = ({
         aria-label="Trang sau"
         sx={{
           border: "1px solid",
-          borderColor: page >= totalGroups || isLoading ? "#E2E8F0" : "#CBD5E1",
-          bgcolor: "#FFFFFF",
+          borderColor: "divider",
+          bgcolor: "background.paper",
           borderRadius: "8px",
           width: 36,
           height: 36,
           color: page >= totalGroups || isLoading ? "action.disabled" : "text.primary",
           transition: "all 0.15s ease-in-out",
           "&:hover": {
-            bgcolor: "#F8FAFC",
+            bgcolor: "action.hover",
             borderColor: "primary.main",
             color: "primary.main",
           },
           "&.Mui-disabled": {
-            borderColor: "#E2E8F0",
-            bgcolor: "#F8FAFC",
+            borderColor: "divider",
+            bgcolor: "action.hover",
           },
         }}
       >
@@ -158,7 +158,8 @@ export const CardPagination: React.FC<CardPaginationProps> = ({
         gap: 1.5,
         pt: { xs: 2, sm: 0 },
         mt: { xs: 1, sm: 0.5 },
-        borderTop: { xs: "1px solid #E2E8F0", sm: "none" },
+        borderTop: { xs: "1px solid", sm: "none" },
+        borderColor: { xs: "divider", sm: "transparent" },
         width: "100%",
       }}
     >
@@ -208,15 +209,15 @@ export const CardPagination: React.FC<CardPaginationProps> = ({
                 textTransform: "none",
                 fontWeight: 600,
                 fontSize: "0.825rem",
-                borderColor: "#CBD5E1",
+                borderColor: "divider",
                 color: "text.primary",
                 minHeight: 40,
                 minWidth: 80,
                 px: 1.5,
-                "&:hover": { borderColor: "primary.main", bgcolor: "#F8FAFC" },
+                "&:hover": { borderColor: "primary.main", bgcolor: "action.hover" },
                 "&.Mui-disabled": {
-                  borderColor: "#E2E8F0",
-                  bgcolor: "#F8FAFC",
+                  borderColor: "divider",
+                  bgcolor: "action.hover",
                 },
               }}
             >
@@ -249,15 +250,15 @@ export const CardPagination: React.FC<CardPaginationProps> = ({
                 textTransform: "none",
                 fontWeight: 600,
                 fontSize: "0.825rem",
-                borderColor: "#CBD5E1",
+                borderColor: "divider",
                 color: "text.primary",
                 minHeight: 40,
                 minWidth: 80,
                 px: 1.5,
-                "&:hover": { borderColor: "primary.main", bgcolor: "#F8FAFC" },
+                "&:hover": { borderColor: "primary.main", bgcolor: "action.hover" },
                 "&.Mui-disabled": {
-                  borderColor: "#E2E8F0",
-                  bgcolor: "#F8FAFC",
+                  borderColor: "divider",
+                  bgcolor: "action.hover",
                 },
               }}
             >

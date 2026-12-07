@@ -8,6 +8,7 @@ import {
   Typography,
   Autocomplete,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import AddLocationAltOutlinedIcon from "@mui/icons-material/AddLocationAltOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import FormatListBulletedOutlinedIcon from "@mui/icons-material/FormatListBulletedOutlined";
@@ -55,9 +56,10 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
   return (
     <Box
       sx={{
-        bgcolor: "#FFFFFF",
+        bgcolor: "background.paper",
         borderRadius: "12px",
-        border: "1px solid #E2E8F0",
+        border: "1px solid",
+        borderColor: "divider",
         p: { xs: 1.25, sm: 1.25 },
         display: "flex",
         flexDirection: { xs: "column", md: "row" },
@@ -98,10 +100,10 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
               height: 40,
               boxSizing: "border-box",
               borderRadius: "8px",
-              bgcolor: "#F8FAFC",
+              bgcolor: "action.hover",
               fontSize: "0.875rem",
               "& fieldset": {
-                borderColor: "#CBD5E1",
+                borderColor: "divider",
               },
               "&:hover fieldset": {
                 borderColor: "primary.main",
@@ -149,7 +151,8 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                         sx={{
                           borderRadius: "2px",
                           objectFit: "cover",
-                          border: "1px solid #CBD5E1",
+                          border: "1px solid",
+                          borderColor: "divider",
                           flexShrink: 0,
                         }}
                       />
@@ -162,7 +165,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                         alignItems: "center",
                         pl: 0.25,
                         pr: 0.5,
-                        color: "#94A3B8",
+                        color: "text.disabled",
                       }}
                     >
                       <PublicOutlinedIcon sx={{ fontSize: 18, mr: 0.5 }} />
@@ -200,7 +203,8 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                   sx={{
                     borderRadius: "2px",
                     objectFit: "cover",
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid",
+                    borderColor: "divider",
                     flexShrink: 0,
                   }}
                 />
@@ -209,14 +213,14 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                     sx={{
                       fontWeight: 600,
                       fontSize: "13.5px",
-                      color: "#0F172A",
+                      color: "text.primary",
                     }}
                   >
                     {option.vietnameseName}
                   </Typography>
                   {option.vietnameseName !== option.name && (
                     <Typography
-                      sx={{ fontSize: "11.5px", color: "#64748B" }}
+                      sx={{ fontSize: "11.5px", color: "text.secondary" }}
                     >
                       {option.name}
                     </Typography>
@@ -226,9 +230,9 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                   sx={{
                     fontSize: "11px",
                     fontWeight: 600,
-                    color: "#64748B",
+                    color: "text.secondary",
                     fontFamily: "monospace",
-                    bgcolor: "#F1F5F9",
+                    bgcolor: "action.hover",
                     px: 0.75,
                     py: 0.25,
                     borderRadius: "4px",
@@ -250,10 +254,11 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
             onStatusChange(val === "all" ? undefined : (val as LocationStatus));
           }}
           size="small"
-          sx={{
+          sx={(theme) => ({
             height: 40,
-            bgcolor: "#F8FAFC",
-            border: "1px solid #CBD5E1",
+            bgcolor: "action.hover",
+            border: "1px solid",
+            borderColor: "divider",
             borderRadius: "8px",
             p: "3px",
             gap: "2px",
@@ -273,21 +278,21 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
               textTransform: "none",
               fontWeight: 600,
               fontSize: "0.875rem",
-              color: "#64748B",
+              color: "text.secondary",
               border: "none",
               whiteSpace: "nowrap",
               transition: "all 0.15s ease",
               "&.Mui-selected": {
-                bgcolor: "#FFFFFF",
-                color: "#1976D2",
+                bgcolor: "background.paper",
+                color: "primary.main",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
                 fontWeight: 700,
               },
               "&:hover": {
-                bgcolor: "rgba(0,0,0,0.03)",
+                bgcolor: alpha(theme.palette.text.primary, 0.04),
               },
             },
-          }}
+          })}
         >
           <ToggleButton value="all">
             <Typography component="span" sx={{ fontSize: "0.875rem", fontWeight: "inherit" }}>
@@ -295,7 +300,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
             </Typography>
             <Box
               component="span"
-              sx={{
+              sx={(theme) => ({
                 ml: 0.75,
                 px: 0.65,
                 py: 0.15,
@@ -303,10 +308,12 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                 fontSize: "0.75rem",
                 fontWeight: 700,
                 fontVariantNumeric: "tabular-nums",
-                bgcolor: !selectedStatus ? "rgba(25, 118, 210, 0.1)" : "rgba(100, 116, 139, 0.12)",
-                color: !selectedStatus ? "#1976D2" : "#64748B",
+                bgcolor: !selectedStatus
+                  ? alpha(theme.palette.primary.main, 0.12)
+                  : alpha(theme.palette.text.secondary, 0.12),
+                color: !selectedStatus ? "primary.main" : "text.secondary",
                 lineHeight: 1,
-              }}
+              })}
             >
               {totalLocations}
             </Box>
@@ -328,7 +335,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
             </Typography>
             <Box
               component="span"
-              sx={{
+              sx={(theme) => ({
                 ml: 0.75,
                 px: 0.65,
                 py: 0.15,
@@ -336,10 +343,18 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                 fontSize: "0.75rem",
                 fontWeight: 700,
                 fontVariantNumeric: "tabular-nums",
-                bgcolor: selectedStatus === LocationStatus.Visited ? "rgba(5, 150, 105, 0.12)" : "rgba(100, 116, 139, 0.12)",
-                color: selectedStatus === LocationStatus.Visited ? "#059669" : "#64748B",
+                bgcolor:
+                  selectedStatus === LocationStatus.Visited
+                    ? "rgba(5, 150, 105, 0.14)"
+                    : alpha(theme.palette.text.secondary, 0.12),
+                color:
+                  selectedStatus === LocationStatus.Visited
+                    ? theme.palette.mode === "dark"
+                      ? theme.palette.success.light
+                      : "#059669"
+                    : theme.palette.text.secondary,
                 lineHeight: 1,
-              }}
+              })}
             >
               {visitedLocations}
             </Box>
@@ -361,7 +376,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
             </Typography>
             <Box
               component="span"
-              sx={{
+              sx={(theme) => ({
                 ml: 0.75,
                 px: 0.65,
                 py: 0.15,
@@ -369,10 +384,18 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                 fontSize: "0.75rem",
                 fontWeight: 700,
                 fontVariantNumeric: "tabular-nums",
-                bgcolor: selectedStatus === LocationStatus.Wishlist ? "rgba(217, 119, 6, 0.12)" : "rgba(100, 116, 139, 0.12)",
-                color: selectedStatus === LocationStatus.Wishlist ? "#D97706" : "#64748B",
+                bgcolor:
+                  selectedStatus === LocationStatus.Wishlist
+                    ? "rgba(217, 119, 6, 0.14)"
+                    : alpha(theme.palette.text.secondary, 0.12),
+                color:
+                  selectedStatus === LocationStatus.Wishlist
+                    ? theme.palette.mode === "dark"
+                      ? theme.palette.warning.light
+                      : "#D97706"
+                    : theme.palette.text.secondary,
                 lineHeight: 1,
-              }}
+              })}
             >
               {wishlistLocations}
             </Box>
@@ -390,11 +413,11 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
               height: 40,
               borderRadius: "8px",
               textTransform: "none",
-              color: "#64748B",
+              color: "text.secondary",
               fontWeight: 600,
               fontSize: "0.875rem",
               px: 1.25,
-              "&:hover": { color: "#0F172A", bgcolor: "#F1F5F9" },
+              "&:hover": { color: "text.primary", bgcolor: "action.hover" },
             }}
           >
             Xóa lọc
@@ -422,8 +445,9 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
           size="small"
           sx={{
             height: 40,
-            bgcolor: "#F8FAFC",
-            border: "1px solid #CBD5E1",
+            bgcolor: "action.hover",
+            border: "1px solid",
+            borderColor: "divider",
             borderRadius: "8px",
             p: "3px",
             gap: "2px",
@@ -443,11 +467,11 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
               textTransform: "none",
               fontWeight: 600,
               fontSize: "0.875rem",
-              color: "#64748B",
+              color: "text.secondary",
               border: "none",
               "&.Mui-selected": {
-                bgcolor: "#FFFFFF",
-                color: "#1976D2",
+                bgcolor: "background.paper",
+                color: "primary.main",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
                 fontWeight: 700,
               },

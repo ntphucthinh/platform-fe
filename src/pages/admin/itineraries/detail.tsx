@@ -167,12 +167,13 @@ export const ItineraryDetailPage: React.FC = () => {
               onClick={handleBack}
               aria-label="Quay lại danh sách"
               sx={{
-                bgcolor: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                color: '#334155',
+                bgcolor: 'background.paper',
+                border: 1,
+                borderColor: 'divider',
+                color: 'text.primary',
                 width: 40,
                 height: 40,
-                '&:hover': { bgcolor: '#F8FAFC', borderColor: '#CBD5E1' },
+                '&:hover': { bgcolor: 'action.hover', borderColor: 'text.secondary' },
               }}
             >
               <ArrowBackIcon fontSize="small" />
@@ -193,7 +194,7 @@ export const ItineraryDetailPage: React.FC = () => {
                 component="h1"
                 sx={{
                   fontWeight: 700,
-                  color: '#0F172A',
+                  color: 'text.primary',
                   fontSize: { xs: '1.25rem', sm: '1.45rem' },
                   letterSpacing: '-0.01em',
                 }}
@@ -204,7 +205,7 @@ export const ItineraryDetailPage: React.FC = () => {
 
             <Typography
               variant="body2"
-              sx={{ color: '#64748B', fontSize: '0.86rem', mt: 0.25 }}
+              sx={{ color: 'text.secondary', fontSize: '0.86rem', mt: 0.25 }}
             >
               Kiểm tra nội dung và thứ tự hoạt động của lịch trình du lịch.
             </Typography>
@@ -319,7 +320,7 @@ export const ItineraryDetailPage: React.FC = () => {
 
         {/* Right Column: Contextual based on Active Tab - Sticky below tabs on Desktop */}
         <Box
-          sx={{
+          sx={(theme) => ({
             display: 'flex',
             flexDirection: 'column',
             gap: 3,
@@ -332,15 +333,15 @@ export const ItineraryDetailPage: React.FC = () => {
             overflowY: { xs: 'visible', lg: 'auto' },
             pr: { lg: 0.5 },
             scrollbarWidth: 'thin',
-            scrollbarColor: '#CBD5E1 transparent',
+            scrollbarColor: `${theme.palette.divider} transparent`,
             '&::-webkit-scrollbar': {
               width: 4,
             },
             '&::-webkit-scrollbar-thumb': {
-              backgroundColor: '#CBD5E1',
+              backgroundColor: theme.palette.divider,
               borderRadius: 2,
             },
-          }}
+          })}
         >
           {activeTab === 'overview' ? (
             <>

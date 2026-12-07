@@ -6,14 +6,15 @@ export const PublicFooter: React.FC = () => {
   return (
     <Box
       component="footer"
-      sx={{
+      sx={(theme) => ({
         bgcolor: "#0F172A",
         color: "#94A3B8",
         pt: 7,
         pb: 5,
         mt: "auto",
-        borderTop: "1px solid #1E293B",
-      }}
+        borderTop: "1px solid",
+        borderColor: theme.palette.mode === "dark" ? "divider" : "#1E293B",
+      })}
     >
       <Container maxWidth="xl">
         <Grid container spacing={4}>
@@ -86,7 +87,12 @@ export const PublicFooter: React.FC = () => {
           </Grid>
         </Grid>
 
-        <Divider sx={{ my: 4, borderColor: "#1E293B" }} />
+        <Divider
+          sx={(theme) => ({
+            my: 4,
+            borderColor: theme.palette.mode === "dark" ? "divider" : "#1E293B",
+          })}
+        />
 
         <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 2 }}>
           <Typography variant="caption" sx={{ color: "#64748B" }}>

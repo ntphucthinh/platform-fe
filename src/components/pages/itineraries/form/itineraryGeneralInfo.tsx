@@ -8,6 +8,7 @@ import {
   Chip,
   Button,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
@@ -18,7 +19,7 @@ import type {
   FieldErrors,
 } from "react-hook-form";
 import type { IItineraryFormData } from "@/types/pages/itineraries/itinerary";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import { TravelLocationSelect } from "@/components/common/travelLocationSelect";
 
 export interface ItineraryGeneralInfoProps {
@@ -66,19 +67,22 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
   travelTipsText,
   setTravelTipsText,
 }) => {
+  const { resolveSrc, markFailed } = useThemeImageFallback();
+
   return (
     <Card
       elevation={0}
       sx={{
         borderRadius: "16px",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: 1,
+        borderColor: "divider",
+        bgcolor: "background.paper",
         p: { xs: 2.5, sm: 3.5 },
       }}
     >
       <Typography
         variant="h6"
-        sx={{ fontWeight: 700, color: "#0F172A", mb: 2.5 }}
+        sx={{ fontWeight: 700, color: "text.primary", mb: 2.5 }}
       >
         1. Thông tin chung
       </Typography>
@@ -133,7 +137,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
             <Typography
               variant="subtitle2"
-              sx={{ fontWeight: 600, color: "#334155" }}
+              sx={{ fontWeight: 600, color: "text.primary" }}
             >
               Chủ đề chuyến đi
             </Typography>
@@ -180,21 +184,21 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
                     <KeyboardArrowDownIcon fontSize="small" />
                   )
                 }
-                sx={{
+                sx={(theme) => ({
                   borderRadius: "8px",
                   textTransform: "none",
                   fontWeight: 600,
                   fontSize: "0.8125rem",
                   height: 32,
-                  borderColor: "#CBD5E1",
-                  color: isThemesExpanded ? "primary.main" : "#475569",
-                  bgcolor: "#F8FAFC",
+                  borderColor: "divider",
+                  color: isThemesExpanded ? "primary.main" : "text.secondary",
+                  bgcolor: "background.default",
                   "&:hover": {
                     borderColor: "primary.main",
                     color: "primary.main",
-                    bgcolor: "#EFF6FF",
+                    bgcolor: alpha(theme.palette.primary.main, 0.08),
                   },
-                }}
+                })}
               >
                 {isThemesExpanded
                   ? "Thu gọn"
@@ -225,37 +229,36 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
         <Box>
           <Typography
             variant="subtitle2"
-            sx={{ fontWeight: 600, color: "#334155", mb: 1 }}
+            sx={{ fontWeight: 600, color: "text.primary", mb: 1 }}
           >
             Ảnh bìa lịch trình
           </Typography>
 
           <Box
             sx={{
-              border: "2px dashed #CBD5E1",
+              border: "2px dashed",
+              borderColor: "divider",
               borderRadius: "12px",
               p: 2.5,
               display: "flex",
               flexDirection: { xs: "column", sm: "row" },
               alignItems: "center",
               gap: 2.5,
-              bgcolor: "#F8FAFC",
+              bgcolor: "background.default",
             }}
           >
             {coverImage && (
               <Box
                 component="img"
-                src={coverImage}
+                src={resolveSrc(coverImage)}
                 alt="Ảnh bìa"
-                onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                  e.currentTarget.src = DEFAULT_NO_IMAGE;
-                }}
+                onError={() => markFailed(coverImage)}
                 sx={{
                   width: { xs: "100%", sm: 180 },
                   height: 120,
                   borderRadius: "8px",
                   objectFit: "cover",
-                  bgcolor: "#E2E8F0",
+                  bgcolor: "action.hover",
                 }}
               />
             )}
@@ -270,7 +273,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
             >
               <Typography
                 variant="body2"
-                sx={{ color: "#475569", fontWeight: 500 }}
+                sx={{ color: "text.secondary", fontWeight: 500 }}
               >
                 Tải lên ảnh bìa đại diện cho toàn bộ lịch trình (JPG, PNG,
                 WebP).

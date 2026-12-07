@@ -54,7 +54,7 @@ export const ItineraryDayTabs: React.FC<ItineraryDayTabsProps> = ({
     <Box
       ref={containerRef}
       sx={[
-        {
+        (theme) => ({
           display: 'flex',
           alignItems: 'center',
           gap: 1.5,
@@ -62,16 +62,16 @@ export const ItineraryDayTabs: React.FC<ItineraryDayTabsProps> = ({
           pb: { xs: 0.75, sm: 0.5 },
           WebkitOverflowScrolling: 'touch',
           scrollbarWidth: { xs: 'none', sm: 'thin' },
-          scrollbarColor: '#CBD5E1 transparent',
+          scrollbarColor: `${theme.palette.divider} transparent`,
           '&::-webkit-scrollbar': {
             display: { xs: 'none', sm: 'block' },
             height: 3,
           },
           '&::-webkit-scrollbar-thumb': {
-            backgroundColor: '#CBD5E1',
+            backgroundColor: theme.palette.divider,
             borderRadius: 2,
           },
-        },
+        }),
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >
@@ -95,11 +95,12 @@ export const ItineraryDayTabs: React.FC<ItineraryDayTabsProps> = ({
               textTransform: 'none',
               whiteSpace: 'nowrap',
               boxShadow: 'none',
-              bgcolor: isActive ? 'primary.main' : '#F1F5F9',
-              color: isActive ? '#FFFFFF' : '#475569',
-              border: isActive ? '1px solid transparent' : '1px solid #E2E8F0',
+              bgcolor: isActive ? 'primary.main' : 'action.hover',
+              color: isActive ? 'primary.contrastText' : 'text.secondary',
+              border: '1px solid',
+              borderColor: isActive ? 'transparent' : 'divider',
               '&:hover': {
-                bgcolor: isActive ? 'primary.dark' : '#E2E8F0',
+                bgcolor: isActive ? 'primary.dark' : 'action.selected',
                 boxShadow: 'none',
               },
               transition: 'all 0.2s ease-in-out',

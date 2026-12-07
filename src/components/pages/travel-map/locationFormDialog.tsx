@@ -10,6 +10,7 @@ import {
   IconButton,
   CircularProgress,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import CloseIcon from "@mui/icons-material/Close";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import type {
@@ -75,22 +76,23 @@ const LocationFormInner: React.FC<
           justifyContent: "space-between",
           px: { xs: 2, sm: 3 },
           py: 2,
-          borderBottom: "1px solid #F1F5F9",
+          borderBottom: "1px solid",
+          borderColor: "divider",
           flexShrink: 0,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box
-            sx={{
+            sx={(theme) => ({
               width: 40,
               height: 40,
               borderRadius: "10px",
-              bgcolor: "#EFF6FF",
-              color: "#1976D2",
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
+              color: "primary.main",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-            }}
+            })}
           >
             <LocationOnOutlinedIcon fontSize="medium" />
           </Box>
@@ -98,14 +100,14 @@ const LocationFormInner: React.FC<
             <Typography
               variant="h6"
               component="h2"
-              sx={{ fontWeight: 700, color: "#0F172A", fontSize: "1.15rem" }}
+              sx={{ fontWeight: 700, color: "text.primary", fontSize: "1.15rem" }}
             >
               {isEdit ? "Chỉnh sửa điểm đến" : "Thêm điểm đến mới"}
             </Typography>
             <Typography
               variant="caption"
               component="p"
-              sx={{ color: "#64748B", fontSize: "0.825rem" }}
+              sx={{ color: "text.secondary", fontSize: "0.825rem" }}
             >
               {isEdit
                 ? "Cập nhật thông tin điểm đến và vị trí trên bản đồ"
@@ -118,7 +120,7 @@ const LocationFormInner: React.FC<
           size="small"
           onClick={onClose}
           disabled={isSubmitting}
-          sx={{ color: "#64748B" }}
+          sx={{ color: "text.secondary" }}
         >
           <CloseIcon fontSize="small" />
         </IconButton>
@@ -192,7 +194,8 @@ const LocationFormInner: React.FC<
         sx={{
           px: { xs: 2, sm: 3 },
           py: { xs: 1.5, sm: 2 },
-          borderTop: "1px solid #F1F5F9",
+          borderTop: "1px solid",
+          borderColor: "divider",
           gap: 1,
           flexDirection: { xs: "column-reverse", sm: "row" },
           flexShrink: 0,
@@ -207,8 +210,8 @@ const LocationFormInner: React.FC<
             borderRadius: "8px",
             textTransform: "none",
             fontWeight: 600,
-            color: "#64748B",
-            borderColor: "#CBD5E1",
+            color: "text.secondary",
+            borderColor: "divider",
             px: 2.5,
             width: { xs: "100%", sm: "auto" },
             minHeight: 42,

@@ -13,7 +13,7 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import AddIcon from "@mui/icons-material/Add";
 import { useNavigate } from "react-router-dom";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import {
   countTotalPhotos,
   formatDateRangeVietnamese,
@@ -29,6 +29,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
   isVisited,
 }) => {
   const navigate = useNavigate();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
   return (
     <Box>
@@ -42,7 +43,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
       >
         <Typography
           variant="subtitle1"
-          sx={{ fontWeight: 700, color: "#0F172A" }}
+          sx={{ fontWeight: 700, color: "text.primary" }}
         >
           Kỷ niệm tại đây ({location.memories.length})
         </Typography>
@@ -55,7 +56,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
             fontSize: "0.75rem",
             textTransform: "none",
             fontWeight: 600,
-            color: "#1976D2",
+            color: "primary.main",
           }}
         >
           Thêm kỷ niệm
@@ -69,22 +70,23 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
             p: 2.5,
             textAlign: "center",
             borderRadius: "10px",
-            border: "1px dashed #CBD5E1",
-            bgcolor: "#F8FAFC",
+            border: "1px dashed",
+            borderColor: "divider",
+            bgcolor: "action.hover",
           }}
         >
           <FlightTakeoffRoundedIcon
-            sx={{ fontSize: 32, color: "#94A3B8", mb: 1 }}
+            sx={{ fontSize: 32, color: "text.disabled", mb: 1 }}
           />
           <Typography
             variant="body2"
-            sx={{ color: "#64748B", fontWeight: 600, mb: 1 }}
+            sx={{ color: "text.secondary", fontWeight: 600, mb: 1 }}
           >
             Chưa có chuyến đi nào được lưu
           </Typography>
           <Typography
             variant="caption"
-            sx={{ color: "#94A3B8", display: "block", mb: 1.5 }}
+            sx={{ color: "text.disabled", display: "block", mb: 1.5 }}
           >
             {isVisited
               ? "Bạn đã ghé thăm nơi này nhưng chưa nhập kỷ niệm hoặc album ảnh."
@@ -107,7 +109,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
         </Card>
       ) : (
         <Box
-          sx={{
+          sx={(theme) => ({
             display: "flex",
             flexDirection: "column",
             gap: 1.5,
@@ -122,18 +124,19 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
                 backgroundColor: "transparent",
               },
               "&::-webkit-scrollbar-thumb": {
-                backgroundColor: "#CBD5E1",
+                backgroundColor: theme.palette.divider,
                 borderRadius: "4px",
               },
               "&::-webkit-scrollbar-thumb:hover": {
-                backgroundColor: "#94A3B8",
+                backgroundColor: theme.palette.text.disabled,
               },
               scrollbarWidth: "thin",
-              scrollbarColor: "#CBD5E1 transparent",
+              scrollbarColor: `${theme.palette.divider} transparent`,
             }),
-          }}
+          })}
         >
           {location.memories.map((mem) => {
+            const fallback = isFallback(mem.coverImage);
             const photosCount =
               typeof mem.photoCount === "number"
                 ? mem.photoCount
@@ -150,8 +153,9 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
                 onClick={() => navigate(`/admin/travel-memories/${mem.id}`)}
                 sx={{
                   borderRadius: "12px",
-                  border: "1px solid #E2E8F0",
-                  bgcolor: "#FFFFFF",
+                  border: "1px solid",
+                  borderColor: "divider",
+                  bgcolor: "background.paper",
                   display: "flex",
                   overflow: "hidden",
                   cursor: "pointer",
@@ -159,32 +163,21 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
                   "&:hover": {
                     transform: "translateY(-2px)",
                     boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-                    borderColor: "#1976D2",
+                    borderColor: "primary.main",
                   },
                 }}
               >
                 <CardMedia
                   component="img"
-                  image={mem.coverImage || DEFAULT_NO_IMAGE}
+                  image={resolveSrc(mem.coverImage)}
                   alt={mem.title}
-                  onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                    e.currentTarget.src = DEFAULT_NO_IMAGE;
-                    e.currentTarget.style.objectFit = "contain";
-                    e.currentTarget.style.padding = "8px";
-                    e.currentTarget.style.backgroundColor = "#F8FAFC";
-                  }}
+                  onError={() => markFailed(mem.coverImage)}
                   sx={{
                     width: 90,
                     minHeight: 85,
-                    objectFit:
-                      !mem.coverImage || mem.coverImage === DEFAULT_NO_IMAGE
-                        ? "contain"
-                        : "cover",
-                    p:
-                      !mem.coverImage || mem.coverImage === DEFAULT_NO_IMAGE
-                        ? 1
-                        : 0,
-                    bgcolor: "#F8FAFC",
+                    objectFit: fallback ? "contain" : "cover",
+                    p: fallback ? 1 : 0,
+                    bgcolor: fallback ? "transparent" : "action.hover",
                     boxSizing: "border-box",
                     flexShrink: 0,
                   }}
@@ -205,7 +198,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
                       variant="subtitle2"
                       sx={{
                         fontWeight: 700,
-                        color: "#0F172A",
+                        color: "text.primary",
                         fontSize: "0.9rem",
                         lineHeight: 1.3,
                         mb: 0.5,
@@ -219,7 +212,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
                         display: "flex",
                         alignItems: "center",
                         gap: 0.5,
-                        color: "#64748B",
+                        color: "text.secondary",
                         fontSize: "0.75rem",
                       }}
                     >
@@ -233,7 +226,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
                       display: "flex",
                       alignItems: "center",
                       gap: 0.5,
-                      color: "#1976D2",
+                      color: "primary.main",
                       fontSize: "0.75rem",
                       fontWeight: 600,
                       mt: 1,

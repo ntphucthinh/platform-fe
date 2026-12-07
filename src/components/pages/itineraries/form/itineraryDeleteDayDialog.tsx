@@ -51,7 +51,7 @@ export const ItineraryDeleteDayDialog: React.FC<
       <DialogTitle
         sx={{
           fontWeight: 700,
-          color: "#0F172A",
+          color: "text.primary",
           display: "flex",
           alignItems: "center",
           gap: 1,
@@ -62,7 +62,7 @@ export const ItineraryDeleteDayDialog: React.FC<
         Xóa ngày lịch trình?
       </DialogTitle>
       <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
-        <Typography variant="body2" sx={{ color: "#475569" }}>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
           Bạn có chắc chắn muốn xóa Ngày {(dayToDelete ?? 0) + 1}? Tất cả các
           hoạt động bên trong ngày này sẽ bị xóa bỏ.
         </Typography>
@@ -80,7 +80,7 @@ export const ItineraryDeleteDayDialog: React.FC<
           fullWidth
           sx={{
             textTransform: "none",
-            color: "#64748B",
+            color: "text.secondary",
             width: { xs: "100%", sm: "auto" },
             minHeight: 42,
           }}

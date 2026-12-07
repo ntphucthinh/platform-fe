@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { alpha } from "@mui/material/styles";
 import {
   Dialog,
   DialogTitle,
@@ -17,7 +18,8 @@ import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
 import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
 import type { IHomestayItem, HomestayRoom } from "@/types/pages/homestay/homestay";
 import { HomestayGallery } from "./homestayGallery";
-import { DEFAULT_NO_IMAGE, formatRoomPrice } from "@/constants/homestay";
+import { formatRoomPrice } from "@/constants/homestay";
+import { useDefaultNoImage } from "@/hooks/common/useDefaultNoImage";
 
 export interface HomestayDetailDialogProps {
   open: boolean;
@@ -30,6 +32,7 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
   homestay,
   onClose,
 }) => {
+  const defaultNoImage = useDefaultNoImage();
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
 
   const rooms: HomestayRoom[] = useMemo(() => {
@@ -52,11 +55,11 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
 
   const roomCover = activeRoom?.imageRecords?.find((img) => img.isCover);
   const hasRoomImages = Boolean(activeRoom && activeRoom.images && activeRoom.images.length > 0);
-  const roomImages = hasRoomImages ? activeRoom!.images : [DEFAULT_NO_IMAGE];
+  const roomImages = hasRoomImages ? activeRoom!.images : [defaultNoImage];
 
   const mainImage = hasRoomImages
     ? (roomCover?.url || roomImages[0])
-    : DEFAULT_NO_IMAGE;
+    : defaultNoImage;
 
   return (
     <Dialog
@@ -120,7 +123,7 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
             component="h2"
             sx={{
               fontWeight: 700,
-              color: "#172033",
+              color: "text.primary",
               fontSize: { xs: "1.05rem", sm: "1.25rem" },
               wordBreak: "break-word",
             }}
@@ -130,7 +133,11 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
           <Chip
             label={`${rooms.length} loại phòng`}
             size="small"
-            sx={{ bgcolor: "#EFF6FF", color: "#1D4ED8", fontWeight: 700 }}
+            sx={(theme) => ({
+              bgcolor: alpha(theme.palette.primary.main, 0.12),
+              color: "primary.main",
+              fontWeight: 700,
+            })}
           />
         </Box>
         <IconButton onClick={onClose} size="small" aria-label="close dialog">
@@ -152,7 +159,7 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
           <Box sx={{ mb: 2.5 }}>
             <Typography
               variant="caption"
-              sx={{ fontWeight: 700, color: "#64748B", textTransform: "uppercase", display: "block", mb: 1 }}
+              sx={{ fontWeight: 700, color: "text.secondary", textTransform: "uppercase", display: "block", mb: 1 }}
             >
               Chọn loại phòng:
             </Typography>
@@ -171,9 +178,9 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
                       textTransform: "none",
                       fontWeight: 700,
                       fontSize: "0.8rem",
-                      bgcolor: isSelected ? "#2563EB" : "#FFF",
-                      color: isSelected ? "#FFF" : "#334155",
-                      borderColor: isSelected ? "#2563EB" : "#CBD5E1",
+                      bgcolor: isSelected ? "primary.main" : "background.paper",
+                      color: isSelected ? "primary.contrastText" : "text.primary",
+                      borderColor: isSelected ? "primary.main" : "divider",
                     }}
                   >
                     {room.name}
@@ -200,30 +207,31 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               {/* Location */}
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                <LocationOnIcon sx={{ color: "#2563EB", fontSize: 20 }} />
-                <Typography variant="body1" sx={{ color: "#334155", fontWeight: 600 }}>
+                <LocationOnIcon sx={{ color: "primary.main", fontSize: 20 }} />
+                <Typography variant="body1" sx={{ color: "text.primary", fontWeight: 600 }}>
                   {homestay.location}
                 </Typography>
               </Box>
 
               {/* Price */}
               <Box
-                sx={{
+                sx={(theme) => ({
                   display: "flex",
                   alignItems: "center",
                   gap: 1,
                   p: 1.5,
-                  bgcolor: "#EFF6FF",
+                  bgcolor: alpha(theme.palette.primary.main, 0.08),
                   borderRadius: "10px",
-                  border: "1px solid #DBEAFE",
-                }}
+                  border: "1px solid",
+                  borderColor: alpha(theme.palette.primary.main, 0.25),
+                })}
               >
-                <AttachMoneyIcon sx={{ color: "#2563EB", fontSize: 22 }} />
+                <AttachMoneyIcon sx={{ color: "primary.main", fontSize: 22 }} />
                 <Box>
-                  <Typography variant="caption" sx={{ color: "#64748B", fontWeight: 700, display: "block" }}>
+                  <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 700, display: "block" }}>
                     Giá thuê ({activeRoom?.name || "Homestay"})
                   </Typography>
-                  <Typography sx={{ fontWeight: 800, color: "#1D4ED8", fontSize: "1.05rem" }}>
+                  <Typography sx={{ fontWeight: 800, color: "primary.main", fontSize: "1.05rem" }}>
                     {formatRoomPrice(activeRoom?.priceAmount, activeRoom?.priceUnit)}
                   </Typography>
                 </Box>
@@ -231,10 +239,10 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
 
               {/* Description */}
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, color: "#172033" }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, color: "text.primary" }}>
                   Mô Tả Loại Phòng {activeRoom ? `(${activeRoom.name})` : ""}
                 </Typography>
-                <Typography variant="body2" sx={{ color: "#475569", lineHeight: 1.7, whiteSpace: "pre-line" }}>
+                <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.7, whiteSpace: "pre-line" }}>
                   {activeRoom?.description || homestay.description || "Chưa có thông tin mô tả chi tiết."}
                 </Typography>
               </Box>

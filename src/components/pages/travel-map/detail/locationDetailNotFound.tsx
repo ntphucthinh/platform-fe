@@ -20,17 +20,17 @@ export const LocationDetailNotFound: React.FC<LocationDetailNotFoundProps> = ({
     <Box sx={{ py: 8, textAlign: "center" }}>
       <HeaderTitle>Không tìm thấy điểm đến</HeaderTitle>
       <LocationOffOutlinedIcon
-        sx={{ fontSize: 56, color: "#94A3B8", mb: 2 }}
+        sx={{ fontSize: 56, color: "text.disabled", mb: 2 }}
       />
       <Typography
         variant="h5"
-        sx={{ fontWeight: 700, color: "#0F172A", mb: 1 }}
+        sx={{ fontWeight: 700, color: "text.primary", mb: 1 }}
       >
         {error || "Điểm đến không tồn tại hoặc đã bị xóa"}
       </Typography>
       <Typography
         variant="body2"
-        sx={{ color: "#64748B", maxWidth: 440, mx: "auto", mb: 3 }}
+        sx={{ color: "text.secondary", maxWidth: 440, mx: "auto", mb: 3 }}
       >
         {error
           ? "Không thể tải dữ liệu từ máy chủ. Vui lòng kiểm tra lại kết nối mạng hoặc thử lại."

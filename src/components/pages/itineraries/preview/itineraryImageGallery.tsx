@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import type { IItineraryGalleryImage } from '@/types/pages/itineraries/itinerary'
-import { DEFAULT_NO_IMAGE } from '@/constants/homestay'
+import { useThemeImageFallback } from '@/hooks/common/useDefaultNoImage'
 
 interface ItineraryImageGalleryProps {
   images: IItineraryGalleryImage[]
@@ -19,6 +19,7 @@ interface ItineraryImageGalleryProps {
 export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
   images,
 }) => {
+  const { resolveSrc, markFailed } = useThemeImageFallback()
   const [selectedImage, setSelectedImage] = useState<IItineraryGalleryImage | null>(null)
 
   return (
@@ -28,8 +29,9 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
         sx={{
           p: { xs: 2.5, sm: 3 },
           borderRadius: '16px',
-          bgcolor: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          bgcolor: 'background.paper',
+          border: 1,
+          borderColor: 'divider',
           boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
         }}
       >
@@ -46,7 +48,7 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
             component="h3"
             sx={{
               fontWeight: 700,
-              color: '#0F172A',
+              color: 'text.primary',
               fontSize: '1rem',
             }}
           >
@@ -60,7 +62,7 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
               sx={{
                 p: 0,
                 fontSize: '0.8rem',
-                color: '#64748B',
+                color: 'text.secondary',
                 textTransform: 'none',
                 fontWeight: 600,
                 '&:hover': { color: 'primary.main', bgcolor: 'transparent' },
@@ -78,12 +80,13 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
               py: 3.5,
               px: 2,
               textAlign: 'center',
-              bgcolor: '#F8FAFC',
+              bgcolor: 'background.default',
               borderRadius: '10px',
-              border: '1px dashed #CBD5E1',
+              border: '1px dashed',
+              borderColor: 'divider',
             }}
           >
-            <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 500 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
               Chưa có hình ảnh nổi bật nào.
             </Typography>
           </Box>
@@ -114,13 +117,15 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
                   borderRadius: '10px',
                   overflow: 'hidden',
                   cursor: 'pointer',
-                  bgcolor: '#F1F5F9',
-                  border: '1px solid #E2E8F0',
+                  bgcolor: 'action.hover',
+                  border: 1,
+                  borderColor: 'divider',
                   '&:hover img': {
                     transform: 'scale(1.06)',
                   },
                   '&:focus-visible': {
-                    outline: '2px solid #1976D2',
+                    outline: '2px solid',
+                    outlineColor: 'primary.main',
                     outlineOffset: 2,
                   },
                 }}
@@ -129,11 +134,9 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
                   component="img"
                   loading="lazy"
                   decoding="async"
-                  src={img.url || DEFAULT_NO_IMAGE}
+                  src={resolveSrc(img.url)}
                   alt={img.caption || img.title || 'Ảnh nổi bật'}
-                  onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                    e.currentTarget.src = DEFAULT_NO_IMAGE
-                  }}
+                  onError={() => markFailed(img.url)}
                   sx={{
                     position: 'absolute',
                     top: 0,
@@ -214,11 +217,9 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
           <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <Box
               component="img"
-              src={selectedImage.url}
+              src={resolveSrc(selectedImage.url)}
               alt={selectedImage.title}
-              onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                e.currentTarget.src = DEFAULT_NO_IMAGE
-              }}
+              onError={() => markFailed(selectedImage.url)}
               sx={{
                 width: '100%',
                 maxHeight: '65vh',

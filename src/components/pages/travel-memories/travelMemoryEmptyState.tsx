@@ -18,9 +18,10 @@ export const TravelMemoryEmptyState: React.FC<TravelMemoryEmptyStateProps> = ({
         sx={{
           py: 8,
           px: 3,
-          border: "1px solid #E2E8F0",
+          border: "1px solid",
+          borderColor: "divider",
           borderRadius: "14px",
-          bgcolor: "#FFFFFF",
+          bgcolor: "background.paper",
           textAlign: "center",
           display: "flex",
           flexDirection: "column",

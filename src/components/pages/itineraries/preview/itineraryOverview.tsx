@@ -7,10 +7,11 @@ import {
   Avatar,
   Chip,
 } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import type { ITravelItinerary } from '@/types/pages/itineraries/itinerary'
 import type { ItineraryTabKey } from '@/components/pages/itineraries/preview/itineraryDayTabs'
-import { DEFAULT_NO_IMAGE } from '@/constants/homestay'
+import { useThemeImageFallback } from '@/hooks/common/useDefaultNoImage'
 
 interface ItineraryOverviewProps {
   itinerary: ITravelItinerary
@@ -21,6 +22,7 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
   itinerary,
   onSelectDay,
 }) => {
+  const { resolveSrc, markFailed } = useThemeImageFallback()
   const totalActivities = (itinerary.days || []).reduce(
     (acc, day) => acc + (day.activities?.length || 0),
     0
@@ -54,7 +56,7 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
             component="h2"
             sx={{
               fontWeight: 700,
-              color: '#0F172A',
+              color: 'text.primary',
               fontSize: { xs: '1.2rem', sm: '1.35rem' },
               letterSpacing: '-0.01em',
             }}
@@ -64,7 +66,7 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
           <Typography
             variant="body2"
             sx={{
-              color: '#64748B',
+              color: 'text.secondary',
               fontSize: '0.88rem',
               mt: 0.5,
             }}
@@ -76,16 +78,16 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
         <Chip
           label={`${itinerary.days?.length || 0} Ngày • ${totalActivities} Hoạt động`}
           size="small"
-          sx={{
-            bgcolor: '#EFF6FF',
-            color: '#1D4ED8',
+          sx={(theme) => ({
+            bgcolor: alpha(theme.palette.primary.main, 0.1),
+            color: 'primary.main',
             fontWeight: 700,
             fontSize: '0.8rem',
             borderRadius: '20px',
-            border: '1px solid #BFDBFE',
+            border: `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
             py: 0.5,
             px: 0.5,
-          }}
+          })}
         />
       </Box>
 
@@ -111,8 +113,9 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
               sx={{
                 p: { xs: 2, sm: 2.5 },
                 borderRadius: '14px',
-                bgcolor: '#FFFFFF',
-                border: '1px solid #E2E8F0',
+                bgcolor: 'background.paper',
+                border: 1,
+                borderColor: 'divider',
                 boxShadow: '0 1px 4px rgba(15, 23, 42, 0.03)',
                 transition: 'all 0.2s ease-in-out',
                 cursor: 'pointer',
@@ -122,7 +125,8 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
                   transform: 'translateY(-1px)',
                 },
                 '&:focus-visible': {
-                  outline: '2px solid #1976D2',
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
                   outlineOffset: 2,
                 },
               }}
@@ -144,27 +148,26 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
                     aspectRatio: '4 / 3',
                     borderRadius: '10px',
                     overflow: 'hidden',
-                    border: '1px solid #E2E8F0',
+                    border: 1,
+                    borderColor: 'divider',
                     flexShrink: 0,
                     boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)',
-                    bgcolor: '#F1F5F9',
+                    bgcolor: 'action.hover',
                   }}
                 >
                   <Avatar
                     variant="rounded"
-                    src={day.coverImage}
+                    src={resolveSrc(day.coverImage)}
                     alt={day.title}
                     slotProps={{
                       img: {
-                        onError: (e: React.SyntheticEvent<HTMLImageElement>) => {
-                          e.currentTarget.src = DEFAULT_NO_IMAGE
-                        },
+                        onError: () => markFailed(day.coverImage),
                       },
                     }}
                     sx={{
                       width: '100%',
                       height: '100%',
-                      bgcolor: '#F1F5F9',
+                      bgcolor: 'action.hover',
                       objectFit: 'cover',
                       objectPosition: 'center',
                     }}
@@ -203,21 +206,21 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
                     <Chip
                       label={`Ngày ${day.dayNumber}`}
                       size="small"
-                      sx={{
-                        bgcolor: '#EFF6FF',
-                        color: '#1D4ED8',
+                      sx={(theme) => ({
+                        bgcolor: alpha(theme.palette.primary.main, 0.1),
+                        color: 'primary.main',
                         fontWeight: 700,
                         fontSize: '0.75rem',
                         borderRadius: '6px',
-                        border: '1px solid #BFDBFE',
+                        border: `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
                         height: 24,
-                      }}
+                      })}
                     />
                     <Typography
                       variant="subtitle1"
                       sx={{
                         fontWeight: 700,
-                        color: '#0F172A',
+                        color: 'text.primary',
                         fontSize: { xs: '0.95rem', sm: '1.05rem' },
                       }}
                     >
@@ -228,7 +231,7 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
                   <Typography
                     variant="body2"
                     sx={{
-                      color: '#64748B',
+                      color: 'text.secondary',
                       fontSize: '0.88rem',
                       lineHeight: 1.5,
                       mb: 1.5,

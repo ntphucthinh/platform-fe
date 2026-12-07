@@ -47,7 +47,7 @@ export const LocationFormCoordinates: React.FC<
             input: {
               readOnly: true,
               sx: {
-                bgcolor: "#F8FAFC",
+                bgcolor: "action.hover",
                 cursor: "default",
                 "& input": { cursor: "default" },
               },
@@ -69,7 +69,7 @@ export const LocationFormCoordinates: React.FC<
             input: {
               readOnly: true,
               sx: {
-                bgcolor: "#F8FAFC",
+                bgcolor: "action.hover",
                 cursor: "default",
                 "& input": { cursor: "default" },
               },
@@ -112,7 +112,7 @@ export const LocationFormCoordinates: React.FC<
                 return (
                   <Typography
                     component="span"
-                    sx={{ color: "#94A3B8", fontSize: "14px" }}
+                    sx={{ color: "text.disabled", fontSize: "14px" }}
                   >
                     -- Chọn trạng thái --
                   </Typography>
@@ -125,7 +125,7 @@ export const LocationFormCoordinates: React.FC<
           },
         }}
       >
-        <MenuItem value="" disabled sx={{ color: "#94A3B8" }}>
+        <MenuItem value="" disabled sx={{ color: "text.disabled" }}>
           <em>-- Chọn trạng thái --</em>
         </MenuItem>
         <MenuItem value={LocationStatus.Visited}>
@@ -172,7 +172,7 @@ export const LocationFormCoordinates: React.FC<
                         // silent
                       }
                     }}
-                    sx={{ color: "#1976D2" }}
+                    sx={{ color: "primary.main" }}
                   >
                     <OpenInNewIcon fontSize="small" />
                   </IconButton>

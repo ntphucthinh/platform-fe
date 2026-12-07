@@ -143,12 +143,13 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
             <IconButton
               onClick={onCancel}
               sx={{
-                bgcolor: "#FFFFFF",
-                border: "1px solid #E2E8F0",
-                color: "#334155",
+                bgcolor: "background.paper",
+                border: 1,
+                borderColor: "divider",
+                color: "text.primary",
                 width: 40,
                 height: 40,
-                "&:hover": { bgcolor: "#F8FAFC" },
+                "&:hover": { bgcolor: "action.hover" },
               }}
             >
               <ArrowBackIcon fontSize="small" />
@@ -161,13 +162,13 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
               component="h1"
               sx={{
                 fontWeight: 700,
-                color: "#0F172A",
+                color: "text.primary",
                 fontSize: { xs: "1.25rem", sm: "1.45rem" },
               }}
             >
               {isEdit ? "Chỉnh sửa lịch trình" : "Tạo lịch trình mới"}
             </Typography>
-            <Typography variant="body2" sx={{ color: "#64748B", mt: 0.25 }}>
+            <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.25 }}>
               Thiết lập thông tin chuyến đi và các hoạt động chi tiết theo từng
               ngày.
             </Typography>
@@ -187,8 +188,8 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
             variant="outlined"
             onClick={onCancel}
             sx={{
-              borderColor: "#CBD5E1",
-              color: "#334155",
+              borderColor: "divider",
+              color: "text.primary",
               fontWeight: 600,
               borderRadius: "8px",
               textTransform: "none",
@@ -305,8 +306,8 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
           onClick={onCancel}
           fullWidth
           sx={{
-            borderColor: "#CBD5E1",
-            color: "#334155",
+            borderColor: "divider",
+            color: "text.primary",
             fontWeight: 600,
             borderRadius: "8px",
             textTransform: "none",
@@ -376,7 +377,7 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
                   alignItems: "center",
                   justifyContent: "center",
                   height: "100vh",
-                  bgcolor: "#F8FAFC",
+                  bgcolor: "background.default",
                 }}
               >
                 <CircularProgress />

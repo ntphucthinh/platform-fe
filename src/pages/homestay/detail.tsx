@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { alpha } from "@mui/material/styles";
 import {
   Box,
   Container,
@@ -23,11 +24,13 @@ import { PublicFooter } from "@/components/pages/homestay/publicFooter";
 import { HomestayGallery } from "@/components/pages/homestay/homestayGallery";
 import type { HomestayRoom } from "@/types/pages/homestay/homestay";
 import { useHomestayDetail } from "@/hooks/homestays/useHomestayDetail";
-import { DEFAULT_NO_IMAGE, formatRoomPrice } from "@/constants/homestay";
+import { formatRoomPrice } from "@/constants/homestay";
+import { useDefaultNoImage } from "@/hooks/common/useDefaultNoImage";
 
 export const HomestayDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const defaultNoImage = useDefaultNoImage();
   const { data: homestay, isLoading: loading } = useHomestayDetail(id);
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
 
@@ -56,7 +59,7 @@ export const HomestayDetailPage: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           minHeight: "100vh",
-          bgcolor: "#F8FAFC",
+          bgcolor: "background.default",
         }}
       >
         <PublicHeader />
@@ -84,7 +87,7 @@ export const HomestayDetailPage: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           minHeight: "100vh",
-          bgcolor: "#F8FAFC",
+          bgcolor: "background.default",
         }}
       >
         <PublicHeader />
@@ -104,34 +107,35 @@ export const HomestayDetailPage: React.FC = () => {
               p: 6,
               textAlign: "center",
               borderRadius: "20px",
-              bgcolor: "#FFFFFF",
-              border: "1px solid #E2E8F0",
+              bgcolor: "background.paper",
+              border: "1px solid",
+              borderColor: "divider",
               maxWidth: 480,
             }}
           >
             <Box
-              sx={{
+              sx={(theme) => ({
                 width: 64,
                 height: 64,
                 borderRadius: "50%",
-                bgcolor: "#FEF2F2",
-                color: "#EF4444",
+                bgcolor: alpha(theme.palette.error.main, 0.1),
+                color: "error.main",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 mx: "auto",
                 mb: 2,
-              }}
+              })}
             >
               <ErrorOutlinedIcon sx={{ fontSize: 36 }} />
             </Box>
             <Typography
               variant="h5"
-              sx={{ fontWeight: 800, color: "#0F172A", mb: 1 }}
+              sx={{ fontWeight: 800, color: "text.primary", mb: 1 }}
             >
               Không Tìm Thấy Homestay
             </Typography>
-            <Typography variant="body2" sx={{ color: "#64748B", mb: 3 }}>
+            <Typography variant="body2" sx={{ color: "text.secondary", mb: 3 }}>
               Không tìm thấy homestay với mã &quot;{id}&quot;. Homestay này có
               thể đã bị xóa hoặc liên kết không hợp lệ.
             </Typography>
@@ -175,11 +179,11 @@ export const HomestayDetailPage: React.FC = () => {
   // Selected room gallery images
   const roomCoverImage = activeRoom?.imageRecords?.find((img) => img.isCover);
   const hasRoomImages = Boolean(activeRoom && activeRoom.images && activeRoom.images.length > 0);
-  const roomImages = hasRoomImages ? activeRoom!.images : [DEFAULT_NO_IMAGE];
+  const roomImages = hasRoomImages ? activeRoom!.images : [defaultNoImage];
 
   const mainGalleryImage = hasRoomImages
     ? (roomCoverImage?.url || roomImages[0])
-    : DEFAULT_NO_IMAGE;
+    : defaultNoImage;
 
   return (
     <Box
@@ -187,7 +191,7 @@ export const HomestayDetailPage: React.FC = () => {
         display: "flex",
         flexDirection: "column",
         minHeight: "100vh",
-        bgcolor: "#F8FAFC",
+        bgcolor: "background.default",
       }}
     >
       <PublicHeader />
@@ -230,8 +234,8 @@ export const HomestayDetailPage: React.FC = () => {
               textTransform: "none",
               borderRadius: "8px",
               fontWeight: 600,
-              borderColor: "#CBD5E1",
-              color: "#334155",
+              borderColor: "divider",
+              color: "text.primary",
             }}
           >
             Quay Lại Danh Sách
@@ -254,7 +258,7 @@ export const HomestayDetailPage: React.FC = () => {
               component="h1"
               sx={{
                 fontWeight: 800,
-                color: "#0F172A",
+                color: "text.primary",
                 letterSpacing: "-0.02em",
                 fontSize: { xs: "1.5rem", sm: "2rem", md: "2.25rem" },
                 wordBreak: "break-word",
@@ -283,10 +287,10 @@ export const HomestayDetailPage: React.FC = () => {
           >
             {addressStr && (
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, minWidth: 0 }}>
-                <LocationOnIcon sx={{ color: "#2563EB", fontSize: 20, flexShrink: 0 }} />
+                <LocationOnIcon sx={{ color: "primary.main", fontSize: 20, flexShrink: 0 }} />
                 <Typography
                   variant="body2"
-                  sx={{ color: "#475569", fontWeight: 600, wordBreak: "break-word" }}
+                  sx={{ color: "text.secondary", fontWeight: 600, wordBreak: "break-word" }}
                 >
                   {addressStr}
                 </Typography>
@@ -305,7 +309,7 @@ export const HomestayDetailPage: React.FC = () => {
                   textTransform: "none",
                   fontWeight: 700,
                   fontSize: "0.85rem",
-                  color: "#2563EB",
+                  color: "primary.main",
                   p: 0,
                   "&:hover": { textDecoration: "underline" },
                 }}
@@ -321,7 +325,7 @@ export const HomestayDetailPage: React.FC = () => {
               <Typography
                 variant="caption"
                 sx={{
-                  color: "#64748B",
+                  color: "text.secondary",
                   fontWeight: 700,
                   textTransform: "uppercase",
                   letterSpacing: "0.05em",
@@ -340,25 +344,25 @@ export const HomestayDetailPage: React.FC = () => {
                       variant={isSelected ? "contained" : "outlined"}
                       onClick={() => setSelectedRoomId(room.id)}
                       startIcon={<MeetingRoomOutlinedIcon sx={{ fontSize: 18 }} />}
-                      sx={{
+                      sx={(theme) => ({
                         borderRadius: "10px",
                         textTransform: "none",
                         fontWeight: 700,
                         fontSize: "0.875rem",
                         px: 2,
                         py: 0.9,
-                        borderColor: isSelected ? "#2563EB" : "#CBD5E1",
-                        bgcolor: isSelected ? "#2563EB" : "#FFFFFF",
-                        color: isSelected ? "#FFFFFF" : "#334155",
+                        borderColor: isSelected ? "primary.main" : "divider",
+                        bgcolor: isSelected ? "primary.main" : "background.paper",
+                        color: isSelected ? "primary.contrastText" : "text.primary",
                         boxShadow: isSelected
-                          ? "0 4px 12px rgba(37, 99, 235, 0.25)"
+                          ? `0 4px 12px ${alpha(theme.palette.primary.main, 0.25)}`
                           : "none",
                         transition: "all 0.2s ease",
                         "&:hover": {
-                          bgcolor: isSelected ? "#1D4ED8" : "#F1F5F9",
-                          borderColor: isSelected ? "#1D4ED8" : "#94A3B8",
+                          bgcolor: isSelected ? "primary.dark" : "action.hover",
+                          borderColor: isSelected ? "primary.dark" : "text.disabled",
                         },
-                      }}
+                      })}
                     >
                       {room.name}
                     </Button>
@@ -375,14 +379,14 @@ export const HomestayDetailPage: React.FC = () => {
                 icon={<MeetingRoomOutlinedIcon sx={{ fontSize: "16px !important" }} />}
                 label={`Loại phòng: ${rooms[0].name}`}
                 size="small"
-                sx={{
-                  bgcolor: "#EFF6FF",
-                  color: "#1D4ED8",
+                sx={(theme) => ({
+                  bgcolor: alpha(theme.palette.primary.main, 0.12),
+                  color: "primary.main",
                   fontWeight: 700,
                   fontSize: "0.8rem",
                   borderRadius: "8px",
                   px: 0.5,
-                }}
+                })}
               />
             </Box>
           )}
@@ -404,25 +408,29 @@ export const HomestayDetailPage: React.FC = () => {
           <Grid size={{ xs: 12, lg: 5 }}>
             <Paper
               elevation={0}
-              sx={{
+              sx={(theme) => ({
                 p: { xs: 2, sm: 3.5 },
                 borderRadius: "20px",
-                bgcolor: "#FFFFFF",
-                border: "1px solid #E2E8F0",
+                bgcolor: "background.paper",
+                border: "1px solid",
+                borderColor: "divider",
                 position: { lg: "sticky" },
                 top: 96,
-                boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.05)",
+                boxShadow:
+                  theme.palette.mode === "dark"
+                    ? "0 10px 25px -5px rgba(0, 0, 0, 0.45)"
+                    : "0 10px 25px -5px rgba(15, 23, 42, 0.05)",
                 display: "flex",
                 flexDirection: "column",
                 gap: 3,
-              }}
+              })}
             >
               {/* Active Room Title Banner */}
               <Box>
                 <Typography
                   variant="caption"
                   sx={{
-                    color: "#64748B",
+                    color: "text.secondary",
                     fontWeight: 700,
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
@@ -434,7 +442,7 @@ export const HomestayDetailPage: React.FC = () => {
                 </Typography>
                 <Typography
                   variant="h5"
-                  sx={{ fontWeight: 800, color: "#0F172A" }}
+                  sx={{ fontWeight: 800, color: "text.primary" }}
                 >
                   {roomName}
                 </Typography>
@@ -442,23 +450,24 @@ export const HomestayDetailPage: React.FC = () => {
 
               {/* 1. Room Rental Price */}
               <Box
-                sx={{
+                sx={(theme) => ({
                   display: "flex",
                   alignItems: "center",
                   gap: 1.5,
                   p: 2.5,
-                  bgcolor: "#EFF6FF",
+                  bgcolor: alpha(theme.palette.primary.main, 0.08),
                   borderRadius: "14px",
-                  border: "1px solid #DBEAFE",
-                }}
+                  border: "1px solid",
+                  borderColor: alpha(theme.palette.primary.main, 0.25),
+                })}
               >
                 <Box
                   sx={{
                     width: 44,
                     height: 44,
                     borderRadius: "10px",
-                    bgcolor: "#2563EB",
-                    color: "#FFFFFF",
+                    bgcolor: "primary.main",
+                    color: "primary.contrastText",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -471,7 +480,7 @@ export const HomestayDetailPage: React.FC = () => {
                   <Typography
                     variant="caption"
                     sx={{
-                      color: "#64748B",
+                      color: "text.secondary",
                       fontWeight: 700,
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
@@ -484,7 +493,7 @@ export const HomestayDetailPage: React.FC = () => {
                     sx={{
                       fontWeight: 800,
                       fontSize: "1.25rem",
-                      color: "#1D4ED8",
+                      color: "primary.main",
                       lineHeight: 1.2,
                     }}
                   >
@@ -497,7 +506,7 @@ export const HomestayDetailPage: React.FC = () => {
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 <Typography
                   variant="subtitle1"
-                  sx={{ fontWeight: 800, color: "#0F172A" }}
+                  sx={{ fontWeight: 800, color: "text.primary" }}
                 >
                   Mô tả loại phòng
                 </Typography>
@@ -505,7 +514,7 @@ export const HomestayDetailPage: React.FC = () => {
                   <Typography
                     variant="body2"
                     sx={{
-                      color: "#334155",
+                      color: "text.primary",
                       lineHeight: 1.75,
                       whiteSpace: "pre-line",
                       fontSize: "0.9375rem",
@@ -516,7 +525,7 @@ export const HomestayDetailPage: React.FC = () => {
                 ) : (
                   <Typography
                     variant="body2"
-                    sx={{ color: "#94A3B8", fontStyle: "italic" }}
+                    sx={{ color: "text.disabled", fontStyle: "italic" }}
                   >
                     Chưa có thông tin mô tả chi tiết cho loại phòng này.
                   </Typography>
@@ -530,16 +539,17 @@ export const HomestayDetailPage: React.FC = () => {
                   <Box
                     sx={{
                       p: 2,
-                      bgcolor: "#F8FAFC",
+                      bgcolor: "background.default",
                       borderRadius: "12px",
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid",
+                      borderColor: "divider",
                     }}
                   >
                     <Typography
                       variant="caption"
                       sx={{
                         fontWeight: 700,
-                        color: "#475569",
+                        color: "text.primary",
                         textTransform: "uppercase",
                         display: "block",
                         mb: 0.5,
@@ -550,7 +560,7 @@ export const HomestayDetailPage: React.FC = () => {
                     <Typography
                       variant="body2"
                       sx={{
-                        color: "#64748B",
+                        color: "text.secondary",
                         lineHeight: 1.6,
                         whiteSpace: "pre-line",
                         fontSize: "0.85rem",
@@ -570,16 +580,19 @@ export const HomestayDetailPage: React.FC = () => {
                   href={mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  sx={{
+                  sx={(theme) => ({
                     textTransform: "none",
                     borderRadius: "12px",
                     fontWeight: 700,
                     py: 1.4,
                     fontSize: "0.9375rem",
-                    borderColor: "#2563EB",
-                    color: "#2563EB",
-                    "&:hover": { bgcolor: "#EFF6FF", borderColor: "#1D4ED8" },
-                  }}
+                    borderColor: "primary.main",
+                    color: "primary.main",
+                    "&:hover": {
+                      bgcolor: alpha(theme.palette.primary.main, 0.08),
+                      borderColor: "primary.dark",
+                    },
+                  })}
                 >
                   Xem trên Google Map
                 </Button>
@@ -591,16 +604,16 @@ export const HomestayDetailPage: React.FC = () => {
                 variant="contained"
                 size="large"
                 onClick={() => navigate("/")}
-                sx={{
+                sx={(theme) => ({
                   textTransform: "none",
                   borderRadius: "12px",
                   fontWeight: 700,
                   py: 1.5,
                   fontSize: "0.9375rem",
-                  bgcolor: "#2563EB",
-                  boxShadow: "0 4px 14px rgba(37, 99, 235, 0.25)",
-                  "&:hover": { bgcolor: "#1D4ED8" },
-                }}
+                  bgcolor: "primary.main",
+                  boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.25)}`,
+                  "&:hover": { bgcolor: "primary.dark" },
+                })}
               >
                 Khám Phá Thêm Homestay
               </Button>

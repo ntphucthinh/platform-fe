@@ -1,4 +1,5 @@
 import React from "react";
+import { alpha } from "@mui/material/styles";
 import {
   Card,
   CardMedia,
@@ -17,7 +18,8 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import type { IHomestayItem } from "@/types/pages/homestay/homestay";
-import { DEFAULT_NO_IMAGE, formatRoomPrice } from "@/constants/homestay";
+import { formatRoomPrice } from "@/constants/homestay";
+import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 
 export interface AdminHomestayCardProps {
   homestay: IHomestayItem;
@@ -32,11 +34,14 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const coverImage =
+  const rawCover =
     homestay.mainImage ||
-    (homestay.images && homestay.images.length > 0
-      ? homestay.images[0]
-      : DEFAULT_NO_IMAGE);
+    (homestay.images && homestay.images.length > 0 ? homestay.images[0] : null);
+  const {
+    src: coverImage,
+    isFallback: isNoCover,
+    onError,
+  } = useThemeImageSrc(rawCover);
 
   const mapUrl = (homestay.googleMapsUrl || homestay.googleMapLink || "").trim();
   const roomsCount = (homestay.rooms || []).length;
@@ -51,20 +56,24 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
   return (
     <Card
       elevation={1}
-      sx={{
+      sx={(theme) => ({
         display: "flex",
         flexDirection: "column",
         height: "100%",
         borderRadius: { xs: "10px", sm: "14px" },
         overflow: "hidden",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
         transition: "transform 0.2s ease, box-shadow 0.2s ease",
         "&:hover": {
           transform: "translateY(-3px)",
-          boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.08)",
+          boxShadow:
+            theme.palette.mode === "dark"
+              ? "0 10px 25px -5px rgba(0, 0, 0, 0.45)"
+              : "0 10px 25px -5px rgba(0, 0, 0, 0.08)",
         },
-      }}
+      })}
     >
       {/* Cover Image with Badges */}
       <Box sx={{ position: "relative", width: "100%", pt: "56.25%" /* 16:9 */ }}>
@@ -72,19 +81,17 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
           component="img"
           loading="lazy"
           decoding="async"
-          image={coverImage || DEFAULT_NO_IMAGE}
+          image={coverImage}
           alt={homestay.name}
-          onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = DEFAULT_NO_IMAGE;
-          }}
+          onError={onError}
           sx={{
             position: "absolute",
             top: 0,
             left: 0,
             width: "100%",
             height: "100%",
-            objectFit: "cover",
-            bgcolor: "#F1F5F9",
+            objectFit: isNoCover ? "contain" : "cover",
+            bgcolor: "action.hover",
           }}
         />
 
@@ -202,7 +209,8 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             cursor: "pointer",
             "&:hover": { color: "primary.main" },
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
               borderRadius: "4px",
             },
@@ -244,11 +252,14 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
           <Typography
             variant="body2"
             noWrap
-            sx={{
-              color: "#059669",
+            sx={(theme) => ({
+              color:
+                theme.palette.mode === "dark"
+                  ? "success.main"
+                  : "success.dark",
               fontWeight: 600,
               fontSize: { xs: "0.72rem", sm: "0.8rem" },
-            }}
+            })}
           >
             {priceDisplay}
           </Typography>
@@ -306,7 +317,8 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             height: { xs: 30, sm: 34 },
             whiteSpace: "nowrap",
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
             },
           }}
@@ -340,7 +352,8 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
                   color: "text.primary",
                 },
                 "&:focus-visible": {
-                  outline: "2px solid #1976D2",
+                  outline: "2px solid",
+                  outlineColor: "primary.main",
                   outlineOffset: 2,
                 },
               }}
@@ -356,23 +369,24 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
               size="small"
               onClick={() => onDelete(homestay)}
               aria-label={`Xóa ${homestay.name}`}
-              sx={{
+              sx={(theme) => ({
                 minWidth: { xs: 28, sm: 34 },
                 width: { xs: 28, sm: 34 },
                 height: { xs: 28, sm: 34 },
                 p: 0,
                 borderRadius: "6px",
-                borderColor: "#FECACA",
+                borderColor: alpha(theme.palette.error.main, 0.4),
                 color: "error.main",
                 "&:hover": {
-                  bgcolor: "#FEF2F2",
+                  bgcolor: alpha(theme.palette.error.main, 0.08),
                   borderColor: "error.main",
                 },
                 "&:focus-visible": {
-                  outline: "2px solid #DC2626",
+                  outline: "2px solid",
+                  outlineColor: "error.main",
                   outlineOffset: 2,
                 },
-              }}
+              })}
             >
               <DeleteOutlinedIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />
             </Button>

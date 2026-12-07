@@ -11,7 +11,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import type { ITravelMemoryPhoto } from "@/types/pages/travel-memories/travelMemory";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 
 export interface TravelMemoryPhotoLightboxProps {
   open: boolean;
@@ -27,6 +27,9 @@ export const TravelMemoryPhotoLightbox: React.FC<
 > = ({ open, photos, currentIndex, dateLabel, onClose, onNavigate }) => {
   const total = photos.length;
   const currentPhoto = photos[currentIndex];
+  const { src: photoSrc, onError: handlePhotoError } = useThemeImageSrc(
+    currentPhoto?.imageUrl,
+  );
 
   const handlePrev = useCallback(() => {
     if (currentIndex > 0) {
@@ -189,11 +192,9 @@ export const TravelMemoryPhotoLightbox: React.FC<
         {/* Current Image */}
         <Box
           component="img"
-          src={currentPhoto.imageUrl || DEFAULT_NO_IMAGE}
+          src={photoSrc}
           alt={currentPhoto.altText || currentPhoto.caption || "Travel photo"}
-          onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = DEFAULT_NO_IMAGE;
-          }}
+          onError={handlePhotoError}
           sx={{
             maxWidth: "100%",
             maxHeight: "70vh",

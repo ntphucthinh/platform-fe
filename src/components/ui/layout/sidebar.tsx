@@ -285,8 +285,8 @@ export function Sidebar({
         display: "flex",
         flexDirection: "column",
         height: "100%",
-        background:
-          "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 68%, #F7F9FC 100%)",
+        background: (theme) =>
+          `linear-gradient(180deg, ${theme.palette.background.paper} 0%, ${theme.palette.background.paper} 68%, ${theme.palette.background.default} 100%)`,
       }}
     >
       {/* Sidebar Brand Header */}
@@ -602,7 +602,8 @@ export function Sidebar({
             width: { xs: 260, sm: SIDEBAR_WIDTH },
             maxWidth: "85vw",
             bgcolor: "background.paper",
-            borderRight: "1px solid #E7ECF2",
+            borderRight: "1px solid",
+            borderColor: "divider",
           },
         }}
       >
@@ -627,7 +628,8 @@ export function Sidebar({
           boxSizing: "border-box",
           overflowX: "hidden",
           bgcolor: "background.paper",
-          borderRight: "1px solid #E7ECF2",
+          borderRight: "1px solid",
+          borderColor: "divider",
           transition: (theme) =>
             theme.transitions.create("width", {
               easing: theme.transitions.easing.sharp,

@@ -22,7 +22,7 @@ import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
 import type { ItineraryActivityType } from "@/types/pages/itineraries/itinerary";
 import { ITINERARY_ACTIVITY_CATEGORIES } from "@/constants/itinerary";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import type { ActivityModalState } from "@/hooks/itineraries/useItineraryForm";
 import { validateItineraryActivity } from "@/schemas/itineraries/itinerarySchema";
 
@@ -41,6 +41,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
   activityImageInputRef,
   handleActivityImageUpload,
 }) => {
+  const { resolveSrc, markFailed } = useThemeImageFallback();
   const activityErrors = validateItineraryActivity(activityModal);
 
   return (
@@ -91,7 +92,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
         <Typography
           variant="h6"
           component="h2"
-          sx={{ fontWeight: 700, color: "#0F172A" }}
+          sx={{ fontWeight: 700, color: "text.primary" }}
         >
           {activityModal.activityIndex !== null
             ? "Chỉnh sửa hoạt động"
@@ -295,7 +296,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
             variant="caption"
             sx={{
               fontWeight: 600,
-              color: "#475569",
+              color: "text.secondary",
               mb: 1,
               display: "block",
             }}
@@ -306,11 +307,9 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
             {activityModal.image && (
               <Box
                 component="img"
-                src={activityModal.image}
+                src={resolveSrc(activityModal.image)}
                 alt="Ảnh hoạt động"
-                onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                  e.currentTarget.src = DEFAULT_NO_IMAGE;
-                }}
+                onError={() => markFailed(activityModal.image)}
                 sx={{
                   width: 64,
                   height: 52,
@@ -371,7 +370,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
           fullWidth
           sx={{
             textTransform: "none",
-            color: "#64748B",
+            color: "text.secondary",
             width: { xs: "100%", sm: "auto" },
             minHeight: 42,
           }}

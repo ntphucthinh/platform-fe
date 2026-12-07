@@ -60,9 +60,10 @@ export const UserForm: React.FC<UserFormProps> = ({
       elevation={0}
       sx={{
         p: { xs: 2, sm: 3.5 },
-        bgcolor: "#FFFFFF",
+        bgcolor: "background.paper",
         borderRadius: "12px",
-        border: "1px solid #E5E7EB",
+        border: "1px solid",
+        borderColor: "divider",
         maxWidth: 720,
         width: "100%",
       }}
@@ -168,7 +169,8 @@ export const UserForm: React.FC<UserFormProps> = ({
             justifyContent: "flex-end",
             gap: 1.5,
             pt: 1,
-            borderTop: "1px solid #F1F5F9",
+            borderTop: "1px solid",
+            borderColor: "divider",
             flexDirection: { xs: "column-reverse", sm: "row" },
           }}
         >
@@ -181,15 +183,15 @@ export const UserForm: React.FC<UserFormProps> = ({
               sx={{
                 borderRadius: "8px",
                 px: 2.5,
-                color: "#475569",
-                borderColor: "#CBD5E1",
+                color: "text.secondary",
+                borderColor: "divider",
                 textTransform: "none",
                 fontWeight: 600,
                 width: { xs: "100%", sm: "auto" },
                 minHeight: 42,
                 "&:hover": {
-                  borderColor: "#94A3B8",
-                  bgcolor: "#F8FAFC",
+                  borderColor: "text.disabled",
+                  bgcolor: "action.hover",
                 },
               }}
             >

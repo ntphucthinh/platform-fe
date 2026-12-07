@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   Box,
   Typography,
@@ -10,6 +10,7 @@ import {
   Chip,
   Tooltip,
 } from "@mui/material";
+import { alpha, type Theme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import AddIcon from "@mui/icons-material/Add";
@@ -35,7 +36,7 @@ import {
   formatDateRangeVietnamese,
   calculateCalendarDuration,
 } from "@/utils/travelMemoryUtils";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
 interface RecentlyUpdatedItem {
   id: string;
@@ -50,6 +51,7 @@ interface RecentlyUpdatedItem {
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const { resolveSrc, markFailed } = useThemeImageFallback();
 
   // 1. Data States
   const { data: homestays } = useHomestayList();
@@ -60,7 +62,10 @@ export function DashboardPage() {
 
   // 2. Derived Metrics
   const totalPhotosCount = useMemo(() => {
-    return memories.reduce((acc, memory) => acc + countTotalPhotos(memory.days), 0);
+    return memories.reduce(
+      (acc, memory) => acc + countTotalPhotos(memory.days),
+      0,
+    );
   }, [memories]);
 
   // 4. Latest 3-4 Travel Memories (sorted by startDate descending)
@@ -100,7 +105,11 @@ export function DashboardPage() {
     itineraries.forEach((it) => {
       const timeStr = it.updatedAt;
       if (timeStr) {
-        const parsed = dayjs(timeStr, ["DD/MM/YYYY", "YYYY-MM-DD", "YYYY-MM-DDTHH:mm:ss.SSSZ"]);
+        const parsed = dayjs(timeStr, [
+          "DD/MM/YYYY",
+          "YYYY-MM-DD",
+          "YYYY-MM-DDTHH:mm:ss.SSSZ",
+        ]);
         items.push({
           id: `it-${it.id}`,
           title: it.title,
@@ -142,7 +151,10 @@ export function DashboardPage() {
       value: homestays.length,
       subtitle: "Chỗ nghỉ đang quản lý",
       icon: <HomeWorkOutlinedIcon sx={{ fontSize: 28, color: "#0284C7" }} />,
-      iconBg: "#E0F2FE",
+      iconBg: (theme: Theme) =>
+        theme.palette.mode === "dark"
+          ? alpha(theme.palette.info.main, 0.16)
+          : "#E0F2FE",
       actionUrl: "/admin/homestay",
     },
     {
@@ -150,37 +162,60 @@ export function DashboardPage() {
       value: itineraries.length,
       subtitle: "Kế hoạch du lịch đã lập",
       icon: <ExploreOutlinedIcon sx={{ fontSize: 28, color: "#059669" }} />,
-      iconBg: "#ECFDF5",
+      iconBg: (theme: Theme) =>
+        theme.palette.mode === "dark"
+          ? alpha(theme.palette.success.main, 0.16)
+          : "#ECFDF5",
       actionUrl: "/admin/itineraries",
     },
     {
       title: "Kỷ niệm chuyến đi",
       value: totalMemories > 0 ? totalMemories : memories.length,
       subtitle: "Hành trình đã lưu lại",
-      icon: <CollectionsBookmarkOutlinedIcon sx={{ fontSize: 28, color: "#1976D2" }} />,
-      iconBg: "#EFF6FF",
+      icon: (
+        <CollectionsBookmarkOutlinedIcon
+          sx={{ fontSize: 28, color: "primary.main" }}
+        />
+      ),
+      iconBg: (theme: Theme) =>
+        theme.palette.mode === "dark"
+          ? alpha(theme.palette.primary.main, 0.16)
+          : "#EFF6FF",
       actionUrl: "/admin/travel-memories",
     },
     {
       title: "Ảnh kỷ niệm",
       value: totalPhotosCount,
       subtitle: "Khoảnh khắc được lưu giữ",
-      icon: <PhotoLibraryOutlinedIcon sx={{ fontSize: 28, color: "#D97706" }} />,
-      iconBg: "#FFFBEB",
+      icon: (
+        <PhotoLibraryOutlinedIcon sx={{ fontSize: 28, color: "#D97706" }} />
+      ),
+      iconBg: (theme: Theme) =>
+        theme.palette.mode === "dark"
+          ? alpha(theme.palette.warning.main, 0.16)
+          : "#FFFBEB",
       actionUrl: "/admin/travel-memories",
     },
   ];
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5 }, pb: { xs: 3, sm: 4 } }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: { xs: 2, sm: 2.5 },
+        pb: { xs: 3, sm: 4 },
+      }}
+    >
       <HeaderTitle>Dashboard</HeaderTitle>
 
       {/* SECTION A: Welcome Header */}
       <Box
         sx={{
-          bgcolor: "#FFFFFF",
+          bgcolor: "background.paper",
           borderRadius: "16px",
-          border: "1px solid #E2E8F0",
+          border: "1px solid",
+          borderColor: "divider",
           p: { xs: 2.5, sm: 3.5 },
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
@@ -194,7 +229,7 @@ export function DashboardPage() {
             variant="h4"
             sx={{
               fontWeight: 700,
-              color: "#0F172A",
+              color: "text.primary",
               fontSize: { xs: "1.5rem", sm: "1.75rem" },
               mb: 0.75,
               letterSpacing: "-0.02em",
@@ -204,7 +239,10 @@ export function DashboardPage() {
           </Typography>
           <Typography
             variant="body1"
-            sx={{ color: "#64748B", fontSize: { xs: "0.95rem", sm: "1rem" } }}
+            sx={{
+              color: "text.secondary",
+              fontSize: { xs: "0.95rem", sm: "1rem" },
+            }}
           >
             Cùng lưu giữ những hành trình và khoảnh khắc đáng nhớ.
           </Typography>
@@ -223,18 +261,20 @@ export function DashboardPage() {
           <Button
             variant="outlined"
             startIcon={<AddHomeWorkOutlinedIcon />}
-            onClick={() => navigate("/admin/homestay", { state: { openCreate: true } })}
+            onClick={() =>
+              navigate("/admin/homestay", { state: { openCreate: true } })
+            }
             sx={{
               borderRadius: "8px",
-              borderColor: "#CBD5E1",
-              color: "#334155",
+              borderColor: "divider",
+              color: "text.primary",
               fontWeight: 600,
               textTransform: "none",
               px: 2,
               height: 40,
               "&:hover": {
-                bgcolor: "#F8FAFC",
-                borderColor: "#94A3B8",
+                bgcolor: "action.hover",
+                borderColor: "text.disabled",
               },
             }}
           >
@@ -247,15 +287,15 @@ export function DashboardPage() {
             onClick={() => navigate("/admin/itineraries/create")}
             sx={{
               borderRadius: "8px",
-              borderColor: "#CBD5E1",
-              color: "#334155",
+              borderColor: "divider",
+              color: "text.primary",
               fontWeight: 600,
               textTransform: "none",
               px: 2,
               height: 40,
               "&:hover": {
-                bgcolor: "#F8FAFC",
-                borderColor: "#94A3B8",
+                bgcolor: "action.hover",
+                borderColor: "text.disabled",
               },
             }}
           >
@@ -327,7 +367,11 @@ export function DashboardPage() {
               >
                 <Typography
                   variant="subtitle2"
-                  sx={{ fontWeight: 600, color: "text.secondary", fontSize: "0.9rem" }}
+                  sx={{
+                    fontWeight: 600,
+                    color: "text.secondary",
+                    fontSize: "0.9rem",
+                  }}
                 >
                   {card.title}
                 </Typography>
@@ -400,7 +444,9 @@ export function DashboardPage() {
               fullWidth
               variant="text"
               startIcon={<AddHomeWorkOutlinedIcon sx={{ color: "#0284C7" }} />}
-              onClick={() => navigate("/admin/homestay", { state: { openCreate: true } })}
+              onClick={() =>
+                navigate("/admin/homestay", { state: { openCreate: true } })
+              }
               sx={{
                 justifyContent: "flex-start",
                 bgcolor: "background.paper",
@@ -480,7 +526,11 @@ export function DashboardPage() {
             <Button
               fullWidth
               variant="text"
-              startIcon={<CollectionsBookmarkOutlinedIcon sx={{ color: "primary.main" }} />}
+              startIcon={
+                <CollectionsBookmarkOutlinedIcon
+                  sx={{ color: "primary.main" }}
+                />
+              }
               onClick={() => navigate("/admin/travel-memories")}
               sx={{
                 justifyContent: "flex-start",
@@ -521,7 +571,7 @@ export function DashboardPage() {
               variant="h5"
               sx={{
                 fontWeight: 700,
-                color: "#0F172A",
+                color: "text.primary",
                 fontSize: { xs: "1.25rem", sm: "1.45rem" },
               }}
             >
@@ -529,7 +579,7 @@ export function DashboardPage() {
             </Typography>
             <Typography
               variant="body2"
-              sx={{ color: "#64748B", mt: 0.25 }}
+              sx={{ color: "text.secondary", mt: 0.25 }}
             >
               Những chuyến đi đã lưu lại trong thời gian gần đây.
             </Typography>
@@ -544,7 +594,10 @@ export function DashboardPage() {
               textTransform: "none",
               color: "primary.main",
               p: 0,
-              "&:hover": { bgcolor: "transparent", textDecoration: "underline" },
+              "&:hover": {
+                bgcolor: "transparent",
+                textDecoration: "underline",
+              },
             }}
           >
             Xem tất cả
@@ -555,9 +608,10 @@ export function DashboardPage() {
           <Card
             elevation={0}
             sx={{
-              bgcolor: "#FFFFFF",
+              bgcolor: "background.paper",
               borderRadius: "14px",
-              border: "1px dashed #CBD5E1",
+              border: "1px dashed",
+              borderColor: "divider",
               p: 5,
               textAlign: "center",
             }}
@@ -567,8 +621,8 @@ export function DashboardPage() {
                 width: 56,
                 height: 56,
                 borderRadius: "50%",
-                bgcolor: "#F1F5F9",
-                color: "#64748B",
+                bgcolor: "action.hover",
+                color: "text.secondary",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -580,21 +634,31 @@ export function DashboardPage() {
             </Box>
             <Typography
               variant="h6"
-              sx={{ fontWeight: 600, color: "#1E293B", mb: 0.5 }}
+              sx={{ fontWeight: 600, color: "text.primary", mb: 0.5 }}
             >
               Chưa có kỷ niệm chuyến đi nào
             </Typography>
             <Typography
               variant="body2"
-              sx={{ color: "#64748B", maxWidth: 440, mx: "auto", mb: 2.5 }}
+              sx={{
+                color: "text.secondary",
+                maxWidth: 440,
+                mx: "auto",
+                mb: 2.5,
+              }}
             >
-              Hãy tạo kỷ niệm đầu tiên để lưu lại hình ảnh và khoảnh khắc đáng nhớ cùng gia đình.
+              Hãy tạo kỷ niệm đầu tiên để lưu lại hình ảnh và khoảnh khắc đáng
+              nhớ cùng gia đình.
             </Typography>
             <Button
               variant="contained"
               startIcon={<AddIcon />}
               onClick={() => navigate("/admin/travel-memories/create")}
-              sx={{ borderRadius: "8px", textTransform: "none", fontWeight: 600 }}
+              sx={{
+                borderRadius: "8px",
+                textTransform: "none",
+                fontWeight: 600,
+              }}
             >
               Tạo kỷ niệm đầu tiên
             </Button>
@@ -621,7 +685,9 @@ export function DashboardPage() {
                     elevation={0}
                     role="button"
                     tabIndex={0}
-                    onClick={() => navigate(`/admin/travel-memories/${memory.id}`)}
+                    onClick={() =>
+                      navigate(`/admin/travel-memories/${memory.id}`)
+                    }
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
@@ -652,16 +718,16 @@ export function DashboardPage() {
                     }}
                   >
                     {/* Cover Image & Badges */}
-                    <Box sx={{ position: "relative", width: "100%", pt: "56.25%" }}>
+                    <Box
+                      sx={{ position: "relative", width: "100%", pt: "56.25%" }}
+                    >
                       <CardMedia
                         component="img"
                         loading="lazy"
                         decoding="async"
-                        image={memory.coverImage || DEFAULT_NO_IMAGE}
+                        image={resolveSrc(memory.coverImage)}
                         alt={memory.title}
-                        onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                          e.currentTarget.src = DEFAULT_NO_IMAGE;
-                        }}
+                        onError={() => markFailed(memory.coverImage)}
                         sx={{
                           position: "absolute",
                           top: 0,
@@ -683,7 +749,10 @@ export function DashboardPage() {
                         <Chip
                           icon={
                             <PhotoCameraBackOutlinedIcon
-                              sx={{ fontSize: "0.95rem !important", color: "#FFFFFF !important" }}
+                              sx={{
+                                fontSize: "0.95rem !important",
+                                color: "#FFFFFF !important",
+                              }}
                             />
                           }
                           label={`${photoCount} ảnh`}
@@ -702,12 +771,19 @@ export function DashboardPage() {
                     </Box>
 
                     {/* Content */}
-                    <CardContent sx={{ p: 2.25, flexGrow: 1, display: "flex", flexDirection: "column" }}>
+                    <CardContent
+                      sx={{
+                        p: 2.25,
+                        flexGrow: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                      }}
+                    >
                       <Typography
                         variant="h6"
                         sx={{
                           fontWeight: 700,
-                          color: "#0F172A",
+                          color: "text.primary",
                           fontSize: "1.05rem",
                           mb: 1,
                           overflow: "hidden",
@@ -718,13 +794,32 @@ export function DashboardPage() {
                         {memory.title}
                       </Typography>
 
-                      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, mb: 1.5 }}>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                          <LocationOnOutlinedIcon sx={{ fontSize: 16, color: "#64748B", flexShrink: 0 }} />
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 0.75,
+                          mb: 1.5,
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.75,
+                          }}
+                        >
+                          <LocationOnOutlinedIcon
+                            sx={{
+                              fontSize: 16,
+                              color: "text.secondary",
+                              flexShrink: 0,
+                            }}
+                          />
                           <Typography
                             variant="body2"
                             sx={{
-                              color: "#475569",
+                              color: "text.secondary",
                               fontSize: "0.85rem",
                               overflow: "hidden",
                               textOverflow: "ellipsis",
@@ -735,13 +830,29 @@ export function DashboardPage() {
                           </Typography>
                         </Box>
 
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                          <CalendarMonthOutlinedIcon sx={{ fontSize: 16, color: "#64748B", flexShrink: 0 }} />
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.75,
+                          }}
+                        >
+                          <CalendarMonthOutlinedIcon
+                            sx={{
+                              fontSize: 16,
+                              color: "text.secondary",
+                              flexShrink: 0,
+                            }}
+                          />
                           <Typography
                             variant="body2"
-                            sx={{ color: "#64748B", fontSize: "0.825rem" }}
+                            sx={{
+                              color: "text.secondary",
+                              fontSize: "0.825rem",
+                            }}
                           >
-                            {dateRange || "Chưa đặt ngày"} {durationLabel ? `• ${durationLabel}` : ""}
+                            {dateRange || "Chưa đặt ngày"}{" "}
+                            {durationLabel ? `• ${durationLabel}` : ""}
                           </Typography>
                         </Box>
                       </Box>
@@ -750,7 +861,7 @@ export function DashboardPage() {
                         <Typography
                           variant="body2"
                           sx={{
-                            color: "#64748B",
+                            color: "text.secondary",
                             fontSize: "0.825rem",
                             display: "-webkit-box",
                             WebkitLineClamp: 2,
@@ -767,7 +878,8 @@ export function DashboardPage() {
                       <Box
                         sx={{
                           pt: 1.25,
-                          borderTop: "1px solid #F1F5F9",
+                          borderTop: "1px solid",
+                          borderColor: "divider",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
@@ -776,9 +888,16 @@ export function DashboardPage() {
                       >
                         <Typography
                           variant="caption"
-                          sx={{ color: "primary.main", fontWeight: 600, display: "flex", alignItems: "center", gap: 0.5 }}
+                          sx={{
+                            color: "primary.main",
+                            fontWeight: 600,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                          }}
                         >
-                          Xem chi tiết <ArrowForwardIcon sx={{ fontSize: 14 }} />
+                          Xem chi tiết{" "}
+                          <ArrowForwardIcon sx={{ fontSize: 14 }} />
                         </Typography>
                       </Box>
                     </CardContent>
@@ -796,8 +915,9 @@ export function DashboardPage() {
           elevation={0}
           sx={{
             borderRadius: "14px",
-            border: "1px solid #E2E8F0",
-            bgcolor: "#FFFFFF",
+            border: "1px solid",
+            borderColor: "divider",
+            bgcolor: "background.paper",
             p: { xs: 2.25, sm: 3 },
           }}
         >
@@ -814,13 +934,16 @@ export function DashboardPage() {
                 variant="h6"
                 sx={{
                   fontWeight: 700,
-                  color: "#0F172A",
+                  color: "text.primary",
                   fontSize: { xs: "1.1rem", sm: "1.2rem" },
                 }}
               >
                 Cập nhật gần đây
               </Typography>
-              <Typography variant="body2" sx={{ color: "#64748B", mt: 0.25 }}>
+              <Typography
+                variant="body2"
+                sx={{ color: "text.secondary", mt: 0.25 }}
+              >
                 Các mục homestay, lịch trình và kỷ niệm được chỉnh sửa gần nhất.
               </Typography>
             </Box>
@@ -851,8 +974,9 @@ export function DashboardPage() {
                   cursor: "pointer",
                   borderBottom:
                     index < recentlyUpdatedItems.length - 1
-                      ? "1px solid #F1F5F9"
+                      ? "1px solid"
                       : "none",
+                  borderColor: "divider",
                   transition: "background-color 0.15s ease",
                   "&:hover": {
                     bgcolor: "background.default",
@@ -919,7 +1043,10 @@ export function DashboardPage() {
                     }}
                   >
                     <AccessTimeOutlinedIcon sx={{ fontSize: 15 }} />
-                    <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                    <Typography
+                      variant="caption"
+                      sx={{ color: "text.secondary" }}
+                    >
                       {item.dateDisplay}
                     </Typography>
                   </Box>

@@ -13,6 +13,7 @@ import {
   ListItem,
   ListItemText,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import PhotoCameraBackOutlinedIcon from "@mui/icons-material/PhotoCameraBackOutlined";
 import type { IRemovedDatePhotoSummary } from "@/types/pages/travel-memories/travelMemory";
@@ -71,17 +72,17 @@ export const TravelMemoryDateConfirmDialog: React.FC<
       <DialogTitle component="div" sx={{ pb: 1, px: { xs: 2, sm: 3 } }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box
-            sx={{
+            sx={(theme) => ({
               width: 44,
               height: 44,
               borderRadius: "12px",
-              bgcolor: "#FEF2F2",
+              bgcolor: alpha(theme.palette.error.main, 0.1),
               color: "error.main",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               flexShrink: 0,
-            }}
+            })}
           >
             <WarningAmberRoundedIcon sx={{ fontSize: 26 }} />
           </Box>
@@ -181,12 +182,15 @@ export const TravelMemoryDateConfirmDialog: React.FC<
                   }
                   label={`${item.photoCount} ảnh`}
                   size="small"
-                  sx={{
-                    bgcolor: "#FEE2E2",
-                    color: "error.dark",
+                  sx={(theme) => ({
+                    bgcolor: alpha(theme.palette.error.main, 0.12),
+                    color:
+                      theme.palette.mode === "dark"
+                        ? theme.palette.error.light
+                        : theme.palette.error.dark,
                     fontWeight: 600,
                     fontSize: "0.75rem",
-                  }}
+                  })}
                 />
               </ListItem>
             ))}
@@ -217,7 +221,8 @@ export const TravelMemoryDateConfirmDialog: React.FC<
             width: { xs: "100%", sm: "auto" },
             px: 2,
             "&:focus-visible": {
-              outline: "2px solid #1976D2",
+              outline: "2px solid",
+              outlineColor: "primary.main",
               outlineOffset: 2,
             },
           }}
@@ -238,7 +243,8 @@ export const TravelMemoryDateConfirmDialog: React.FC<
             width: { xs: "100%", sm: "auto" },
             px: 2,
             "&:focus-visible": {
-              outline: "2px solid #DC2626",
+              outline: "2px solid",
+              outlineColor: "error.main",
               outlineOffset: 2,
             },
           }}

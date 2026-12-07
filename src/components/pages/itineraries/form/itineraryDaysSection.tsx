@@ -9,6 +9,7 @@ import {
   Tooltip,
   TextField,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -26,7 +27,7 @@ import {
   formatMinutesToDuration,
 } from "@/utils/itineraryUtils";
 import { getItineraryDayTitleError } from "@/schemas/itineraries/itinerarySchema";
-import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
 export interface ItineraryDaysSectionProps {
   days: IItineraryDay[];
@@ -69,13 +70,16 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
   handleOpenEditActivity,
   handleDeleteActivity,
 }) => {
+  const { resolveSrc, markFailed } = useThemeImageFallback();
+
   return (
     <Card
       elevation={0}
       sx={{
         borderRadius: "16px",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: 1,
+        borderColor: "divider",
+        bgcolor: "background.paper",
         p: { xs: 2.5, sm: 3.5 },
         display: "flex",
         flexDirection: "column",
@@ -92,13 +96,13 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: "#0F172A" }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: "text.primary" }}>
             2. Chi tiết lịch trình theo từng ngày
           </Typography>
           <Typography
             variant="caption"
             sx={{
-              color: "#64748B",
+              color: "text.secondary",
               mt: 0.25,
               fontWeight: 500,
               fontSize: "0.8rem",
@@ -137,7 +141,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
           scrollbarWidth: "thin",
           "&::-webkit-scrollbar": { height: 6 },
           "&::-webkit-scrollbar-thumb": {
-            bgcolor: "#CBD5E1",
+            bgcolor: "divider",
             borderRadius: "3px",
           },
         }}
@@ -147,27 +151,29 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
           return (
             <Box
               key={day.id || day.dayNumber}
-              sx={{
+              sx={(theme) => ({
                 display: "inline-flex",
                 alignItems: "center",
                 flexShrink: 0,
                 borderRadius: "12px",
                 border: "1px solid",
-                borderColor: isActive ? "primary.main" : "#E2E8F0",
-                bgcolor: isActive ? "#EFF6FF" : "#F8FAFC",
+                borderColor: isActive ? "primary.main" : "divider",
+                bgcolor: isActive
+                  ? alpha(theme.palette.primary.main, 0.1)
+                  : "background.default",
                 transition: "all 0.15s ease-in-out",
                 overflow: "hidden",
                 height: 40,
                 boxShadow: isActive
-                  ? "0 2px 6px rgba(37, 99, 235, 0.12)"
+                  ? `0 2px 6px ${alpha(theme.palette.primary.main, 0.18)}`
                   : "none",
-              }}
+              })}
             >
               <Box
                 component="button"
                 type="button"
                 onClick={() => setActiveDayIndex(dayIndex)}
-                sx={{
+                sx={(theme) => ({
                   border: "none",
                   bgcolor: "transparent",
                   cursor: "pointer",
@@ -176,23 +182,25 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                   gap: 1,
                   px: 1.5,
                   height: "100%",
-                  color: isActive ? "primary.main" : "#334155",
+                  color: isActive ? "primary.main" : "text.primary",
                   fontWeight: isActive ? 700 : 500,
                   fontSize: "0.875rem",
                   whiteSpace: "nowrap",
                   outline: "none",
                   "&:hover": {
-                    bgcolor: isActive ? "#EFF6FF" : "#F1F5F9",
+                    bgcolor: isActive
+                      ? alpha(theme.palette.primary.main, 0.12)
+                      : "action.hover",
                   },
-                }}
+                })}
               >
                 <Box
                   sx={{
                     width: 20,
                     height: 20,
                     borderRadius: "50%",
-                    bgcolor: isActive ? "primary.main" : "#CBD5E1",
-                    color: "#FFFFFF",
+                    bgcolor: isActive ? "primary.main" : "divider",
+                    color: isActive ? "primary.contrastText" : "text.secondary",
                     fontSize: "0.72rem",
                     fontWeight: 700,
                     display: "flex",
@@ -207,16 +215,18 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 <Chip
                   label={day.activities?.length || 0}
                   size="small"
-                  sx={{
+                  sx={(theme) => ({
                     height: 18,
                     fontSize: "0.68rem",
                     fontWeight: 700,
-                    bgcolor: isActive ? "#DBEAFE" : "#E2E8F0",
-                    color: isActive ? "primary.dark" : "#64748B",
+                    bgcolor: isActive
+                      ? alpha(theme.palette.primary.main, 0.16)
+                      : "action.hover",
+                    color: isActive ? "primary.main" : "text.secondary",
                     borderRadius: "6px",
                     px: 0.25,
                     pointerEvents: "none",
-                  }}
+                  })}
                 />
               </Box>
 
@@ -228,17 +238,17 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                       e.stopPropagation();
                       setDayToDelete(dayIndex);
                     }}
-                    sx={{
+                    sx={(theme) => ({
                       mr: 0.75,
                       p: 0.5,
-                      color: "#94A3B8",
+                      color: "text.disabled",
                       borderRadius: "6px",
                       transition: "all 0.15s ease",
                       "&:hover": {
                         color: "error.main",
-                        bgcolor: "#FEE2E2",
+                        bgcolor: alpha(theme.palette.error.main, 0.12),
                       },
-                    }}
+                    })}
                   >
                     <DeleteOutlinedIcon sx={{ fontSize: 16 }} />
                   </IconButton>
@@ -253,23 +263,23 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
           size="small"
           startIcon={<AddIcon fontSize="small" />}
           onClick={handleAddDay}
-          sx={{
+          sx={(theme) => ({
             flexShrink: 0,
             borderRadius: "12px",
             borderStyle: "dashed",
-            borderColor: "#CBD5E1",
+            borderColor: "divider",
             textTransform: "none",
             fontWeight: 600,
             height: 40,
             px: 1.75,
-            color: "#475569",
-            bgcolor: "#F8FAFC",
+            color: "text.secondary",
+            bgcolor: "background.default",
             "&:hover": {
               borderColor: "primary.main",
-              bgcolor: "#EFF6FF",
+              bgcolor: alpha(theme.palette.primary.main, 0.08),
               color: "primary.main",
             },
-          }}
+          })}
         >
           Ngày mới
         </Button>
@@ -281,8 +291,9 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
           key={currentActiveDay.id || currentActiveDay.dayNumber}
           sx={{
             borderRadius: "14px",
-            border: "1px solid #E2E8F0",
-            bgcolor: "#FFFFFF",
+            border: 1,
+            borderColor: "divider",
+            bgcolor: "background.paper",
             overflow: "hidden",
             animation: "fadeInDay 0.2s ease-out",
             "@keyframes fadeInDay": {
@@ -294,9 +305,10 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
           {/* Day Header Banner */}
           <Box
             sx={{
-              bgcolor: "#F8FAFC",
+              bgcolor: "background.default",
               p: { xs: 2, sm: 2.5 },
-              borderBottom: "1px solid #E2E8F0",
+              borderBottom: 1,
+              borderColor: "divider",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -306,18 +318,18 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
           >
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
               <Box
-                sx={{
+                sx={(theme) => ({
                   width: 34,
                   height: 34,
                   borderRadius: "50%",
-                  bgcolor: "#DBEAFE",
-                  color: "#1D4ED8",
+                  bgcolor: alpha(theme.palette.primary.main, 0.14),
+                  color: "primary.main",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontWeight: 800,
                   fontSize: "0.95rem",
-                }}
+                })}
               >
                 {currentActiveDay.dayNumber}
               </Box>
@@ -325,7 +337,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 variant="subtitle1"
                 sx={{
                   fontWeight: 700,
-                  color: "#0F172A",
+                  color: "text.primary",
                   fontSize: "1.05rem",
                 }}
               >
@@ -334,12 +346,12 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
               <Chip
                 label={`${currentActiveDay.activities.length} hoạt động`}
                 size="small"
-                sx={{
-                  bgcolor: "#EFF6FF",
-                  color: "#1D4ED8",
+                sx={(theme) => ({
+                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                  color: "primary.main",
                   fontWeight: 600,
                   fontSize: "0.75rem",
-                }}
+                })}
               />
             </Box>
 
@@ -365,11 +377,11 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                     size="small"
                     color="error"
                     onClick={() => setDayToDelete(safeActiveDayIndex)}
-                    sx={{
-                      border: "1px solid #FECDD3",
-                      bgcolor: "#FFF1F2",
-                      "&:hover": { bgcolor: "#FFE4E6" },
-                    }}
+                    sx={(theme) => ({
+                      border: `1px solid ${alpha(theme.palette.error.main, 0.35)}`,
+                      bgcolor: alpha(theme.palette.error.main, 0.08),
+                      "&:hover": { bgcolor: alpha(theme.palette.error.main, 0.16) },
+                    })}
                   >
                     <DeleteOutlinedIcon fontSize="small" />
                   </IconButton>
@@ -452,7 +464,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
             <Box sx={{ mb: 3 }}>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, color: "#475569", mb: 1 }}
+                sx={{ fontWeight: 600, color: "text.secondary", mb: 1 }}
               >
                 Hình ảnh đại diện cho ngày (Tùy chọn)
               </Typography>
@@ -460,29 +472,29 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 sx={{
                   p: 2,
                   borderRadius: "10px",
-                  border: "1px dashed #CBD5E1",
+                  border: "1px dashed",
+                  borderColor: "divider",
                   display: "flex",
                   flexDirection: { xs: "column", sm: "row" },
                   alignItems: { xs: "flex-start", sm: "center" },
                   gap: 2,
-                  bgcolor: "#F8FAFC",
+                  bgcolor: "background.default",
                 }}
               >
                 {hasDayImage && (
                   <Box
                     component="img"
-                    src={currentActiveDay.coverImage}
+                    src={resolveSrc(currentActiveDay.coverImage)}
                     alt={currentActiveDay.title || "Ảnh ngày"}
-                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                      e.currentTarget.src = DEFAULT_NO_IMAGE;
-                    }}
+                    onError={() => markFailed(currentActiveDay.coverImage)}
                     sx={{
                       width: { xs: "100%", sm: 140 },
                       height: 95,
                       borderRadius: "8px",
                       objectFit: "cover",
-                      border: "1px solid #E2E8F0",
-                      bgcolor: "#E2E8F0",
+                      border: 1,
+                      borderColor: "divider",
+                      bgcolor: "action.hover",
                       flexShrink: 0,
                     }}
                   />
@@ -491,7 +503,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 <Box sx={{ flex: 1 }}>
                   <Typography
                     variant="body2"
-                    sx={{ color: "#64748B", fontSize: "0.85rem", mb: 1.5 }}
+                    sx={{ color: "text.secondary", fontSize: "0.85rem", mb: 1.5 }}
                   >
                     {hasDayImage
                       ? "Hình ảnh này sẽ đại diện cho ngày trong phần tóm tắt và xem trước lịch trình."
@@ -554,7 +566,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.75 }}>
               <Typography
                 variant="subtitle2"
-                sx={{ fontWeight: 700, color: "#334155" }}
+                sx={{ fontWeight: 700, color: "text.primary" }}
               >
                 Danh sách hoạt động trong ngày:
               </Typography>
@@ -563,15 +575,16 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 <Box
                   sx={{
                     p: 3,
-                    border: "1px dashed #CBD5E1",
+                    border: "1px dashed",
+                    borderColor: "divider",
                     borderRadius: "10px",
                     textAlign: "center",
-                    bgcolor: "#F8FAFC",
+                    bgcolor: "background.default",
                   }}
                 >
                   <Typography
                     variant="body2"
-                    sx={{ color: "#64748B", mb: 1 }}
+                    sx={{ color: "text.secondary", mb: 1 }}
                   >
                     Chưa có hoạt động nào cho ngày{" "}
                     {currentActiveDay.dayNumber}.
@@ -597,8 +610,9 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                       sx={{
                         p: 2,
                         borderRadius: "12px",
-                        border: "1px solid #E2E8F0",
-                        bgcolor: "#FFFFFF",
+                        border: 1,
+                        borderColor: "divider",
+                        bgcolor: "background.paper",
                         display: "flex",
                         flexDirection: { xs: "column", sm: "row" },
                         alignItems: { xs: "flex-start", sm: "center" },
@@ -606,7 +620,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                         gap: 2,
                         transition: "all 0.15s ease",
                         "&:hover": {
-                          borderColor: "#94A3B8",
+                          borderColor: "text.secondary",
                           boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
                         },
                       }}
@@ -620,8 +634,8 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                             px: 1.25,
                             py: 0.6,
                             borderRadius: "8px",
-                            bgcolor: "#F1F5F9",
-                            color: "#1E293B",
+                            bgcolor: "action.hover",
+                            color: "text.primary",
                             fontWeight: 700,
                             fontSize: "0.85rem",
                             display: "flex",
@@ -649,7 +663,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                               variant="subtitle2"
                               sx={{
                                 fontWeight: 700,
-                                color: "#0F172A",
+                                color: "text.primary",
                                 wordBreak: "break-word",
                               }}
                             >
@@ -694,7 +708,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                                 sx={{
                                   color: act.mapUrl
                                     ? "primary.main"
-                                    : "#64748B",
+                                    : "text.secondary",
                                   display: "flex",
                                   alignItems: "center",
                                   gap: 0.25,
@@ -713,7 +727,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                             {act.duration && (
                               <Typography
                                 variant="caption"
-                                sx={{ color: "#64748B" }}
+                                sx={{ color: "text.secondary" }}
                               >
                                 •{" "}
                                 {formatMinutesToDuration(act.duration) ||
@@ -738,7 +752,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                                 act,
                               )
                             }
-                            sx={{ color: "#475569" }}
+                            sx={{ color: "text.secondary" }}
                           >
                             <EditOutlinedIcon fontSize="small" />
                           </IconButton>
@@ -773,7 +787,8 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 justifyContent: "space-between",
                 mt: 3.5,
                 pt: 2.5,
-                borderTop: "1px solid #F1F5F9",
+                borderTop: 1,
+                borderColor: "divider",
                 flexWrap: "wrap",
                 gap: 1.5,
               }}
@@ -797,7 +812,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
 
               <Typography
                 variant="caption"
-                sx={{ color: "#64748B", fontWeight: 600 }}
+                sx={{ color: "text.secondary", fontWeight: 600 }}
               >
                 Đang xem: Ngày {safeActiveDayIndex + 1} / {days.length} ngày
               </Typography>
@@ -846,11 +861,12 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
             p: 4,
             textAlign: "center",
             borderRadius: "12px",
-            border: "1px dashed #CBD5E1",
-            bgcolor: "#F8FAFC",
+            border: "1px dashed",
+            borderColor: "divider",
+            bgcolor: "background.default",
           }}
         >
-          <Typography variant="body1" sx={{ color: "#64748B", mb: 2 }}>
+          <Typography variant="body1" sx={{ color: "text.secondary", mb: 2 }}>
             Chưa có ngày nào trong lịch trình.
           </Typography>
           <Button

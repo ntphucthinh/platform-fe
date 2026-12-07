@@ -1,8 +1,9 @@
 import React from 'react'
 import { Box, Typography, Card } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import type { IItineraryDay } from '@/types/pages/itineraries/itinerary'
 import { ItineraryActivityCard } from '@/components/pages/itineraries/preview/itineraryActivityCard'
-import { DEFAULT_NO_IMAGE } from '@/constants/homestay'
+import { isDefaultNoImage } from '@/constants/homestay'
 
 interface ItineraryTimelineProps {
   day: IItineraryDay
@@ -14,11 +15,7 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
     (a.time || '').localeCompare(b.time || ''),
   )
 
-  const hasCoverImage = Boolean(
-    day.coverImage &&
-      day.coverImage.trim() !== '' &&
-      day.coverImage !== DEFAULT_NO_IMAGE,
-  )
+  const hasCoverImage = !isDefaultNoImage(day.coverImage)
 
   return (
     <Box
@@ -34,8 +31,9 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
         sx={{
           p: { xs: 2, sm: 2.5 },
           borderRadius: '12px',
-          bgcolor: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          bgcolor: 'background.paper',
+          border: 1,
+          borderColor: 'divider',
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
           display: 'flex',
           alignItems: 'center',
@@ -48,19 +46,19 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, minWidth: 0, flex: 1 }}>
           {/* Day number circle badge */}
           <Box
-            sx={{
+            sx={(theme) => ({
               width: 38,
               height: 38,
               borderRadius: '50%',
-              bgcolor: '#DBEAFE',
-              color: '#1D4ED8',
+              bgcolor: alpha(theme.palette.primary.main, 0.14),
+              color: 'primary.main',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 800,
               fontSize: '1rem',
               flexShrink: 0,
-            }}
+            })}
           >
             {day.dayNumber}
           </Box>
@@ -71,7 +69,7 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
               component="h2"
               sx={{
                 fontWeight: 700,
-                color: '#0F172A',
+                color: 'text.primary',
                 fontSize: { xs: '0.95rem', sm: '1.05rem' },
                 lineHeight: 1.3,
               }}
@@ -81,7 +79,7 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
             {(day.subtitle || day.summary) && (
               <Typography
                 variant="body2"
-                sx={{ color: '#64748B', fontSize: '0.8rem', mt: 0.25 }}
+                sx={{ color: 'text.secondary', fontSize: '0.8rem', mt: 0.25 }}
               >
                 {day.subtitle || day.summary}
               </Typography>
@@ -102,7 +100,8 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
               height: { xs: 50, sm: 65 },
               borderRadius: '8px',
               objectFit: 'cover',
-              border: '1px solid #E2E8F0',
+              border: 1,
+              borderColor: 'divider',
               flexShrink: 0,
             }}
           />
@@ -117,12 +116,13 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
               py: 5,
               px: 3,
               textAlign: 'center',
-              bgcolor: '#F8FAFC',
+              bgcolor: 'background.default',
               borderRadius: '12px',
-              border: '1px dashed #CBD5E1',
+              border: '1px dashed',
+              borderColor: 'divider',
             }}
           >
-            <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 500 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
               Chưa có hoạt động nào được thêm cho ngày này.
             </Typography>
           </Box>
@@ -142,7 +142,7 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
                 top: 0,
                 bottom: 0,
                 width: '2px',
-                bgcolor: '#93C5FD',
+                bgcolor: (theme) => alpha(theme.palette.primary.main, 0.4),
                 zIndex: 0,
               }}
             />

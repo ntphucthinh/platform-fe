@@ -8,6 +8,7 @@ import {
   Divider,
   type PaperProps,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import { LocationFormDialog } from "@/components/pages/travel-map/locationFormDialog";
 import { useCreateTravelLocation } from "@/hooks/travel-map/useCreateTravelLocation";
@@ -142,18 +143,19 @@ export const TravelLocationSelect: React.FC<TravelLocationSelectProps> = ({
           sx={{
             borderRadius: "8px",
             mt: 0.5,
-            border: "1px solid #E2E8F0",
+            border: "1px solid",
+            borderColor: "divider",
             boxShadow:
               "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
             ...((paperProps.sx as object) || {}),
           }}
         >
           {paperProps.children}
-          <Divider sx={{ my: 0, borderColor: "#E2E8F0" }} />
+          <Divider sx={{ my: 0, borderColor: "divider" }} />
           <Box
             sx={{
               p: 1,
-              backgroundColor: "#F8FAFC",
+              backgroundColor: "background.default",
               borderBottomLeftRadius: "8px",
               borderBottomRightRadius: "8px",
             }}
@@ -173,13 +175,13 @@ export const TravelLocationSelect: React.FC<TravelLocationSelectProps> = ({
                 fontWeight: 600,
                 fontSize: "0.875rem",
                 color: "primary.main",
-                backgroundColor: "#FFFFFF",
-                borderColor: "#CBD5E1",
+                backgroundColor: "background.paper",
+                borderColor: "divider",
                 borderRadius: "8px",
                 py: 0.75,
                 transition: "all 0.15s ease-in-out",
                 "&:hover": {
-                  backgroundColor: "#EFF6FF",
+                  backgroundColor: (theme) => alpha(theme.palette.primary.main, 0.08),
                   borderColor: "primary.main",
                   color: "primary.dark",
                 },

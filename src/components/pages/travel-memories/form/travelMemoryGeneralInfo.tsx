@@ -6,6 +6,7 @@ import {
   TextField,
   Box,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import dayjs from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -56,17 +57,18 @@ export const TravelMemoryGeneralInfo: React.FC<TravelMemoryGeneralInfoProps> = (
       sx={{
         p: { xs: 2.5, sm: 3 },
         borderRadius: "14px",
-        border: "1px solid #E2E8F0",
-        bgcolor: "#FFFFFF",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
       }}
     >
       <Typography
         variant="h6"
-        sx={{ fontWeight: 700, color: "#172033", mb: 0.5 }}
+        sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
       >
         Thông tin chuyến đi
       </Typography>
-      <Typography variant="body2" sx={{ color: "#64748B", mb: 3 }}>
+      <Typography variant="body2" sx={{ color: "text.secondary", mb: 3 }}>
         Nhập các thông tin cơ bản về hành trình đã trải qua.
       </Typography>
 
@@ -207,7 +209,7 @@ export const TravelMemoryGeneralInfo: React.FC<TravelMemoryGeneralInfoProps> = (
             >
               <Typography
                 sx={{
-                  color: "#94A3B8",
+                  color: "text.disabled",
                   fontWeight: 600,
                   fontSize: "1.25rem",
                   lineHeight: 1,
@@ -289,23 +291,23 @@ export const TravelMemoryGeneralInfo: React.FC<TravelMemoryGeneralInfoProps> = (
 
             {/* Duration Badge */}
             <Box
-              sx={{
+              sx={(theme) => ({
                 gridColumn: { xs: "1", sm: "1 / -1", lg: "auto" },
                 height: "50px",
                 px: 2,
                 py: 0.5,
                 borderRadius: "8px",
                 bgcolor: dateRangeValidation.isValid
-                  ? "#EFF6FF"
+                  ? alpha(theme.palette.primary.main, 0.08)
                   : !startDate || !endDate
-                  ? "background.default"
-                  : "#FEF2F2",
+                  ? theme.palette.background.default
+                  : alpha(theme.palette.error.main, 0.08),
                 border: "1px solid",
                 borderColor: dateRangeValidation.isValid
-                  ? "#BFDBFE"
+                  ? alpha(theme.palette.primary.main, 0.3)
                   : !startDate || !endDate
-                  ? "divider"
-                  : "#FECACA",
+                  ? theme.palette.divider
+                  : alpha(theme.palette.error.main, 0.3),
                 display: "flex",
                 alignItems: "center",
                 gap: 1.5,
@@ -314,7 +316,7 @@ export const TravelMemoryGeneralInfo: React.FC<TravelMemoryGeneralInfoProps> = (
                 width: { xs: "100%", sm: "fit-content", lg: "auto" },
                 transition:
                   "background-color 0.2s ease, border-color 0.2s ease",
-              }}
+              })}
             >
               <CalendarMonthOutlinedIcon
                 sx={{
@@ -347,10 +349,10 @@ export const TravelMemoryGeneralInfo: React.FC<TravelMemoryGeneralInfoProps> = (
                     fontSize: "0.875rem",
                     lineHeight: 1.25,
                     color: dateRangeValidation.isValid
-                      ? "#1E40AF"
+                      ? "primary.main"
                       : !startDate || !endDate
-                      ? "#64748B"
-                      : "#DC2626",
+                      ? "text.secondary"
+                      : "error.main",
                   }}
                 >
                   {!startDate || !endDate

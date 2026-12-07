@@ -3,7 +3,8 @@ import { Box, CardMedia, Paper, IconButton, Tooltip } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
-import { DEFAULT_NO_IMAGE, isVideoMedia } from "@/constants/homestay";
+import { isDefaultNoImage, isVideoMedia } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import { ImageLightbox } from "./imageLightbox";
 
 export interface HomestayGalleryProps {
@@ -17,19 +18,20 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
   images,
   title,
 }) => {
+  const { defaultNoImage, resolveSrc, markFailed, isFallback } =
+    useThemeImageFallback();
   const validImages = (images || []).filter(
-    (img) => Boolean(img) && img.trim() !== "" && img !== DEFAULT_NO_IMAGE,
+    (img) => Boolean(img) && img.trim() !== "" && !isDefaultNoImage(img),
   );
-  const fallbackImage = mainImage || validImages[0] || DEFAULT_NO_IMAGE;
+  const fallbackImage = mainImage || validImages[0] || defaultNoImage;
 
   // Deduplicate and prepare image list
   const allImages =
     validImages.length > 0 ? Array.from(new Set(validImages)) : [fallbackImage];
 
   // True when gallery has no real images — only showing the placeholder
-  const isNoImage = allImages.length === 1 && allImages[0] === DEFAULT_NO_IMAGE;
+  const isNoImage = allImages.length === 1 && isDefaultNoImage(allImages[0]);
 
-  const [failedUrls, setFailedUrls] = useState<Set<string>>(() => new Set());
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
   const mainImageFrameRef = useRef<HTMLDivElement | null>(null);
@@ -44,23 +46,10 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
     setPrevKey(currentKey);
     const coverIdx = allImages.indexOf(mainImage);
     setSelectedIndex(coverIdx >= 0 ? coverIdx : 0);
-    setFailedUrls(new Set());
   }
 
-  const handleImageError = (url: string) => {
-    setFailedUrls((prev) => {
-      if (prev.has(url)) return prev;
-      const next = new Set(prev);
-      next.add(url);
-      return next;
-    });
-  };
-
-  const isImageBroken = (url: string) =>
-    !url || url === DEFAULT_NO_IMAGE || failedUrls.has(url);
-
   const allImagesFailed =
-    allImages.length === 0 || allImages.every((url) => isImageBroken(url));
+    allImages.length === 0 || allImages.every((url) => isFallback(url));
   const hasNoValidImages = isNoImage || allImagesFailed;
   const showMultipleControls = !hasNoValidImages && allImages.length > 1;
 
@@ -252,14 +241,18 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
-        sx={{
+        sx={(theme) => ({
           borderRadius: "10px",
           overflow: "hidden",
-          border: "1px solid #E2E8F0",
+          border: "1px solid",
+          borderColor: "divider",
           position: "relative",
           pt: { xs: "64%", sm: "54%", md: "52%" },
-          bgcolor: "#F8FAFC",
-          boxShadow: "0 10px 30px -10px rgba(15, 23, 42, 0.08)",
+          bgcolor: "background.default",
+          boxShadow:
+            theme.palette.mode === "dark"
+              ? "0 10px 30px -10px rgba(0, 0, 0, 0.45)"
+              : "0 10px 30px -10px rgba(15, 23, 42, 0.08)",
           userSelect: "none",
           touchAction: "pan-y",
           cursor: hasNoValidImages
@@ -271,9 +264,11 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
             : "pointer",
           outline: "none",
           "&:focus-visible": {
-            boxShadow: hasNoValidImages ? "none" : "0 0 0 3px #2563EB",
+            boxShadow: hasNoValidImages
+              ? "none"
+              : `0 0 0 3px ${theme.palette.primary.main}`,
           },
-        }}
+        })}
       >
         {/* Fullscreen Expand Button — hidden when no real images */}
         {!hasNoValidImages && (
@@ -330,9 +325,8 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
           }}
         >
           {allImages.map((imgUrl, idx) => {
-            const isBroken = isImageBroken(imgUrl);
+            const isBroken = isFallback(imgUrl);
             const isPlaceholder = hasNoValidImages || isBroken;
-            const currentSrc = isBroken ? DEFAULT_NO_IMAGE : imgUrl;
 
             return (
               <Box
@@ -363,14 +357,10 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
                 ) : (
                   <CardMedia
                     component="img"
-                    image={currentSrc}
+                    image={resolveSrc(imgUrl)}
                     alt={`${title} - image ${idx + 1}`}
                     draggable={false}
-                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                      e.currentTarget.src = DEFAULT_NO_IMAGE;
-                      e.currentTarget.style.objectFit = "contain";
-                      handleImageError(imgUrl);
-                    }}
+                    onError={() => markFailed(imgUrl)}
                     sx={{
                       width: "100%",
                       height: "100%",
@@ -486,12 +476,13 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
             sx={{
               width: 36,
               height: 36,
-              bgcolor: "#FFFFFF",
-              border: "1px solid #CBD5E1",
-              color: "#334155",
+              bgcolor: "background.paper",
+              border: "1px solid",
+              borderColor: "divider",
+              color: "text.primary",
               flexShrink: 0,
               boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-              "&:hover": { bgcolor: "#F1F5F9", borderColor: "#94A3B8" },
+              "&:hover": { bgcolor: "action.hover", borderColor: "text.disabled" },
             }}
           >
             <ChevronLeftIcon sx={{ fontSize: 22 }} />
@@ -518,9 +509,8 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
           >
             {allImages.map((imgUrl, index) => {
               const isSelected = index === safeIndex;
-              const isBroken = isImageBroken(imgUrl);
+              const isBroken = isFallback(imgUrl);
               const isPlaceholder = hasNoValidImages || isBroken;
-              const thumbSrc = isBroken ? DEFAULT_NO_IMAGE : imgUrl;
 
               return (
                 <Paper
@@ -539,16 +529,16 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
                     cursor: "pointer",
                     position: "relative",
                     border: "2.5px solid",
-                    borderColor: isSelected ? "#2563EB" : "transparent",
+                    borderColor: isSelected ? "primary.main" : "transparent",
                     boxShadow: isSelected
                       ? "0 0 0 2px rgba(37, 99, 235, 0.3), 0 4px 10px rgba(37, 99, 235, 0.2)"
                       : "0 2px 6px rgba(0,0,0,0.05)",
                     opacity: isSelected ? 1 : 0.65,
-                    bgcolor: isPlaceholder ? "#F8FAFC" : undefined,
+                    bgcolor: isPlaceholder ? "background.default" : undefined,
                     transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
                     "&:hover": {
                       opacity: 1,
-                      borderColor: isSelected ? "#2563EB" : "#CBD5E1",
+                      borderColor: isSelected ? "primary.main" : "divider",
                       transform: "translateY(-2px)",
                     },
                   }}
@@ -587,13 +577,9 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
                   ) : (
                     <CardMedia
                       component="img"
-                      image={thumbSrc}
+                      image={resolveSrc(imgUrl)}
                       alt={`${title} thumbnail ${index + 1}`}
-                      onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                        e.currentTarget.src = DEFAULT_NO_IMAGE;
-                        e.currentTarget.style.objectFit = "contain";
-                        handleImageError(imgUrl);
-                      }}
+                      onError={() => markFailed(imgUrl)}
                       sx={{
                         width: "100%",
                         height: "100%",
@@ -613,12 +599,13 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
             sx={{
               width: 36,
               height: 36,
-              bgcolor: "#FFFFFF",
-              border: "1px solid #CBD5E1",
-              color: "#334155",
+              bgcolor: "background.paper",
+              border: "1px solid",
+              borderColor: "divider",
+              color: "text.primary",
               flexShrink: 0,
               boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-              "&:hover": { bgcolor: "#F1F5F9", borderColor: "#94A3B8" },
+              "&:hover": { bgcolor: "action.hover", borderColor: "text.disabled" },
             }}
           >
             <ChevronRightIcon sx={{ fontSize: 22 }} />
