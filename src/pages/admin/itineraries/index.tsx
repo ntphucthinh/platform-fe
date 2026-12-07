@@ -361,9 +361,16 @@ export const ItineraryListPage: React.FC = () => {
               minWidth: 220,
               flex: { xs: "1 1 100%", sm: "0 1 280px" },
               "& .MuiOutlinedInput-root": {
-                height: 40,
+                height: "40px !important",
+                minHeight: "40px !important",
+                maxHeight: "40px !important",
+                boxSizing: "border-box",
                 borderRadius: "8px",
                 bgcolor: "background.default",
+                fontSize: "0.875rem",
+              },
+              "& .MuiOutlinedInput-input": {
+                py: "0 !important",
                 fontSize: "0.875rem",
               },
             }}
@@ -375,10 +382,16 @@ export const ItineraryListPage: React.FC = () => {
             sx={{
               minWidth: { xs: "100%", sm: 180 },
               "& .MuiOutlinedInput-root": {
-                height: 40,
+                height: "40px !important",
+                minHeight: "40px !important",
+                maxHeight: "40px !important",
+                boxSizing: "border-box",
                 borderRadius: "8px",
                 bgcolor: "background.default",
                 fontSize: "0.875rem",
+              },
+              "& .MuiInputLabel-root:not(.MuiInputLabel-shrink)": {
+                transform: "translate(14px, 10px) scale(1)",
               },
             }}
           >
@@ -438,15 +451,21 @@ export const ItineraryListPage: React.FC = () => {
             startIcon={<AddIcon />}
             onClick={handleCreate}
             sx={{
+              width: { xs: "100%", sm: "auto" },
               height: 40,
+              minHeight: 40,
+              maxHeight: 40,
+              px: 2,
               borderRadius: "8px",
               textTransform: "none",
               fontWeight: 600,
-              fontSize: "0.875rem",
-              px: 2.25,
-              boxShadow: "none",
+              fontSize: "0.85rem",
               whiteSpace: "nowrap",
-              flex: { xs: 1, sm: "initial" },
+              flexShrink: 0,
+              boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
+              "&:hover": {
+                boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
+              },
             }}
           >
             Tạo lịch trình

@@ -97,10 +97,12 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
             width: { xs: "100%", sm: 220, md: 230 },
             flexShrink: 0,
             "& .MuiOutlinedInput-root": {
-              height: 40,
+              height: "40px !important",
+              minHeight: "40px !important",
+              maxHeight: "40px !important",
               boxSizing: "border-box",
               borderRadius: "8px",
-              bgcolor: "action.hover",
+              bgcolor: "background.default",
               fontSize: "0.875rem",
               "& fieldset": {
                 borderColor: "divider",
@@ -495,15 +497,21 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
           startIcon={<AddLocationAltOutlinedIcon sx={{ fontSize: 19 }} />}
           onClick={onOpenCreate}
           sx={{
+            width: { xs: "100%", sm: "auto" },
             height: 40,
+            minHeight: 40,
+            maxHeight: 40,
+            px: 2,
             borderRadius: "8px",
             textTransform: "none",
             fontWeight: 600,
-            fontSize: "0.875rem",
-            px: 2,
-            boxShadow: "none",
+            fontSize: "0.85rem",
             whiteSpace: "nowrap",
-            flex: { xs: 1, sm: "initial" },
+            flexShrink: 0,
+            boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
+            "&:hover": {
+              boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
+            },
           }}
         >
           Thêm địa điểm

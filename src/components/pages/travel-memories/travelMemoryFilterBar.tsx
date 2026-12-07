@@ -85,23 +85,59 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
           slotProps={{
             field: { clearable: true },
             actionBar: { actions: ["clear", "accept"] },
+            openPickerButton: {
+              size: "small",
+              sx: {
+                p: 0,
+                width: 28,
+                height: 28,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                "& .MuiSvgIcon-root": { fontSize: 18 },
+              },
+            },
             textField: {
               size: "small",
               sx: {
-                width: { xs: "100%", sm: 110 },
-                "& .MuiOutlinedInput-root": {
-                  height: 40,
-                  boxSizing: "border-box",
-                  borderRadius: "8px",
-                  bgcolor: "background.default",
-                  fontSize: "0.875rem",
-                  "& fieldset": { borderColor: "divider" },
-                  "&:hover fieldset": { borderColor: "primary.main" },
-                  "&.Mui-focused fieldset": { borderColor: "primary.main" },
-                  "& .MuiOutlinedInput-input": {
+                width: { xs: "100%", sm: 120 },
+                height: 40,
+                minHeight: 40,
+                maxHeight: 40,
+                boxSizing: "border-box",
+                "& .MuiPickersOutlinedInput-root, & .MuiPickersOutlinedInput-root:not(.MuiPickersInputBase-multiline), & .MuiPickersInputBase-root, & .MuiOutlinedInput-root, & .MuiOutlinedInput-root:not(.MuiInputBase-multiline), & .MuiInputBase-root":
+                  {
+                    height: "40px !important",
+                    minHeight: "40px !important",
+                    maxHeight: "40px !important",
+                    boxSizing: "border-box",
+                    borderRadius: "8px",
+                    bgcolor: "background.default",
+                    fontSize: "0.875rem",
+                    display: "flex !important",
+                    alignItems: "center !important",
+                  },
+                "& .MuiPickersInputBase-sectionsContainer, & .MuiPickersSectionList-root":
+                  {
+                    display: "flex !important",
+                    alignItems: "center !important",
+                    height: "100% !important",
                     py: "0 !important",
+                  },
+                "& .MuiPickersSectionList-section, & .MuiPickersSectionList-sectionContent, & .MuiPickersSectionList-sectionSeparator":
+                  {
+                    display: "inline-flex !important",
+                    alignItems: "center !important",
+                    height: "100% !important",
+                    lineHeight: "1 !important",
                     fontSize: "0.875rem",
                   },
+                "& .MuiInputAdornment-root, & .MuiInputAdornment-positionEnd": {
+                  height: "100% !important",
+                  maxHeight: "none !important",
+                  m: "0 !important",
+                  display: "flex !important",
+                  alignItems: "center !important",
                 },
               },
             },
@@ -126,7 +162,9 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
             width: { xs: "100%", sm: 220, md: 230 },
             flexShrink: 0,
             "& .MuiOutlinedInput-root": {
-              height: 40,
+              height: "40px !important",
+              minHeight: "40px !important",
+              maxHeight: "40px !important",
               boxSizing: "border-box",
               borderRadius: "8px",
               bgcolor: "background.default",
@@ -282,7 +320,9 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
             width: { xs: "100%", sm: 220, md: 230 },
             flexShrink: 0,
             "& .MuiOutlinedInput-root": {
-              height: 40,
+              height: "40px !important",
+              minHeight: "40px !important",
+              maxHeight: "40px !important",
               boxSizing: "border-box",
               borderRadius: "8px",
               bgcolor: "background.default",
@@ -393,16 +433,21 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
           startIcon={<AddIcon sx={{ fontSize: 19 }} />}
           onClick={onCreateNew}
           sx={{
+            width: { xs: "100%", sm: "auto" },
             height: 40,
+            minHeight: 40,
+            maxHeight: 40,
+            px: 2,
             borderRadius: "8px",
             textTransform: "none",
             fontWeight: 600,
-            fontSize: "0.875rem",
-            px: 2,
-            boxShadow: "none",
+            fontSize: "0.85rem",
             whiteSpace: "nowrap",
-            flex: { xs: 1, sm: "initial" },
-            width: { xs: "100%", sm: "auto" },
+            flexShrink: 0,
+            boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
+            "&:hover": {
+              boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
+            },
           }}
         >
           Thêm chuyến đi
