@@ -9,26 +9,25 @@ import {
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import AddIcon from "@mui/icons-material/Add";
 import { DeleteConfirmDialog } from "@/components/common/deleteConfirmDialog";
 import { FinanceCategoryIcon } from "@/components/pages/finance/common/financeCategoryIcon";
+import { FinanceMonthToolbar } from "@/components/pages/finance/common/financeMonthToolbar";
 import { FinanceTransactionDialog } from "@/components/pages/finance/transaction/financeTransactionDialog";
 import { useCustomOpenNotification } from "@/hooks/common/useCustomOpenNotification";
 import { useCreateFinanceTransaction } from "@/hooks/finance/useCreateFinanceTransaction";
 import { useDeleteFinanceTransaction } from "@/hooks/finance/useDeleteFinanceTransaction";
+import { useFinanceTransactionList } from "@/hooks/finance/useFinanceTransactionList";
 import { useUpdateFinanceTransaction } from "@/hooks/finance/useUpdateFinanceTransaction";
-import { formatCompactVnd, formatVndCurrency } from "@/utils/financeUtils";
 import {
-  TransactionCategory,
-  TransactionType,
-  TRANSACTION_CATEGORY_OPTIONS,
-} from "@/constants/finance";
+  formatCompactVnd,
+  formatVndCurrency,
+  getTransactionCategory,
+} from "@/utils/financeUtils";
+import { TransactionType } from "@/constants/finance";
 import type {
   IFinanceQuickFormData,
   IFinanceTransaction,
@@ -45,96 +44,23 @@ const WEEKDAY_LABELS = [
 ];
 
 export interface FinanceTransactionsTabProps {
-  transactions: IFinanceTransaction[];
-  monthlyTotalExpense: number;
   selectedMonth: string;
   activeMemberId: number | null;
   onChangeMonth: (delta: number) => void;
   onSelectMonth: (month: string) => void;
-  getTransactionCategory(
-    category: TransactionCategory,
-  ): (typeof TRANSACTION_CATEGORY_OPTIONS)[number];
-  onTransactionMutated?: () => void | Promise<void>;
-  externalCategoryFilter?: TransactionCategory | null;
-  onClearExternalCategoryFilter?: () => void;
 }
 
-const pickerRootSx = {
-  flex: 1,
-  minWidth: 0,
-  maxWidth: { xs: "100%", sm: 220 },
-  height: 40,
-  minHeight: 40,
-  maxHeight: 40,
-  boxSizing: "border-box",
-  "& .MuiPickersOutlinedInput-root, & .MuiPickersOutlinedInput-root:not(.MuiPickersInputBase-multiline), & .MuiPickersInputBase-root, & .MuiOutlinedInput-root, & .MuiOutlinedInput-root:not(.MuiInputBase-multiline), & .MuiInputBase-root":
-    {
-      height: "40px !important",
-      minHeight: "40px !important",
-      maxHeight: "40px !important",
-      boxSizing: "border-box",
-      borderRadius: "8px",
-      bgcolor: "background.default",
-      pl: { xs: 1, sm: 1.25 },
-      pr: { xs: 0.5, sm: 0.75 },
-      display: "flex !important",
-      alignItems: "center !important",
-    },
-  "& .MuiPickersInputBase-sectionsContainer, & .MuiPickersSectionList-root": {
-    display: "flex !important",
-    alignItems: "center !important",
-    justifyContent: "flex-start !important",
-    height: "100% !important",
-    py: "0 !important",
-  },
-  "& .MuiPickersSectionList-section, & .MuiPickersSectionList-sectionContent, & .MuiPickersSectionList-sectionSeparator":
-    {
-      display: "inline-flex !important",
-      alignItems: "center !important",
-      height: "100% !important",
-      lineHeight: "1 !important",
-      fontWeight: 700,
-      color: "primary.main",
-      fontSize: { xs: "0.8125rem", sm: "0.875rem" },
-      fontVariantNumeric: "tabular-nums",
-    },
-  "& .MuiInputAdornment-root, & .MuiInputAdornment-positionEnd": {
-    height: "100% !important",
-    maxHeight: "none !important",
-    m: "0 !important",
-    display: "flex !important",
-    alignItems: "center !important",
-  },
-};
-
-const pickerSlotProps = {
-  openPickerButton: {
-    size: "small" as const,
-    sx: {
-      p: 0,
-      width: 28,
-      height: 28,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      "& .MuiSvgIcon-root": { fontSize: 18 },
-    },
-  },
-  textField: {
-    size: "small" as const,
-    sx: pickerRootSx,
-  },
-};
-
 export const FinanceTransactionsTab: React.FC<FinanceTransactionsTabProps> = ({
-  transactions,
   selectedMonth,
   activeMemberId,
   onChangeMonth,
   onSelectMonth,
-  getTransactionCategory,
-  onTransactionMutated,
 }) => {
+  const { transactions, refetch: refetchTransactions } =
+    useFinanceTransactionList({
+      yearMonth: selectedMonth,
+      memberId: activeMemberId,
+    });
   const [activeDateOverride, setActiveDateOverride] = useState<string | null>(
     null,
   );
@@ -180,13 +106,14 @@ export const FinanceTransactionsTab: React.FC<FinanceTransactionsTabProps> = ({
     if (txMonth && txMonth !== selectedMonth) {
       onSelectMonth(txMonth);
     } else {
-      await onTransactionMutated?.();
+      await refetchTransactions();
     }
 
     const label =
       formData.type === TransactionType.Expense ? "khoản chi" : "khoản thu";
+    const noteSuffix = formData.note.trim() ? `: ${formData.note.trim()}` : "";
     showSuccess(
-      `Đã ghi nhận ${label}: ${formData.note.trim()} (${formatVndCurrency(
+      `Đã ghi nhận ${label}${noteSuffix} (${formatVndCurrency(
         Number(formData.amount),
       )})`,
     );
@@ -203,7 +130,7 @@ export const FinanceTransactionsTab: React.FC<FinanceTransactionsTabProps> = ({
       handleShowError(res.error || "Không thể xóa giao dịch.");
       return;
     }
-    await onTransactionMutated?.();
+    await refetchTransactions();
     showSuccess("Đã xóa giao dịch khỏi sổ chi tiêu.");
   };
 
@@ -234,7 +161,7 @@ export const FinanceTransactionsTab: React.FC<FinanceTransactionsTabProps> = ({
     if (txMonth && txMonth !== selectedMonth) {
       onSelectMonth(txMonth);
     } else {
-      await onTransactionMutated?.();
+      await refetchTransactions();
     }
 
     showSuccess("Đã cập nhật giao dịch thành công.");
@@ -365,130 +292,39 @@ export const FinanceTransactionsTab: React.FC<FinanceTransactionsTabProps> = ({
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
       {/* Streamlined Single-Row Month Toolbar */}
-      <Card
-        elevation={0}
-        sx={{
-          p: { xs: 1.5, sm: 2 },
-          borderRadius: "12px",
-          border: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
-          boxShadow:
-            "0 1px 3px 0 rgba(23, 32, 51, 0.04), 0 1px 2px -1px rgba(23, 32, 51, 0.02)",
-          display: "flex",
-          flexDirection: { xs: "column", sm: "row" },
-          alignItems: { xs: "stretch", sm: "center" },
-          justifyContent: "space-between",
-          gap: { xs: 1.25, sm: 2 },
-        }}
-      >
-        {/* Left: Month Navigator (< Tháng MM/YYYY >) */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 0.75,
-            width: { xs: "100%", sm: "auto" },
-            minWidth: 0,
-          }}
-        >
-          <Tooltip title="Tháng trước">
-            <IconButton
-              size="small"
-              onClick={() => onChangeMonth(-1)}
-              sx={{
-                width: 40,
-                height: 40,
-                minWidth: 40,
-                minHeight: 40,
-                maxHeight: 40,
-                boxSizing: "border-box",
-                borderRadius: "8px",
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.default",
-                p: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-                "&:hover": { bgcolor: "action.hover" },
-              }}
-            >
-              <ChevronLeftIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-
-          <DatePicker
-            views={["year", "month"]}
-            openTo="month"
-            format="[Tháng] MM/YYYY"
-            value={dayjs(`${selectedMonth}-01`)}
-            onChange={(newVal) => {
-              if (newVal && newVal.isValid()) {
-                onSelectMonth(newVal.format("YYYY-MM"));
-              }
+      <FinanceMonthToolbar
+        selectedMonth={selectedMonth}
+        onChangeMonth={onChangeMonth}
+        onSelectMonth={onSelectMonth}
+        action={
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AddIcon />}
+            onClick={() => setIsAddDialogOpen(true)}
+            sx={{
+              display: { xs: "none", sm: "inline-flex" },
+              width: "auto",
+              height: 40,
+              minHeight: 40,
+              maxHeight: 40,
+              px: 2,
+              borderRadius: "8px",
+              fontWeight: 600,
+              fontSize: "0.85rem",
+              textTransform: "none",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
+              "&:hover": {
+                boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
+              },
             }}
-            sx={pickerRootSx}
-            slotProps={pickerSlotProps}
-          />
-
-          <Tooltip title="Tháng sau">
-            <IconButton
-              size="small"
-              onClick={() => onChangeMonth(1)}
-              sx={{
-                width: 40,
-                height: 40,
-                minWidth: 40,
-                minHeight: 40,
-                maxHeight: 40,
-                boxSizing: "border-box",
-                borderRadius: "8px",
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.default",
-                p: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-                "&:hover": { bgcolor: "action.hover" },
-              }}
-            >
-              <ChevronRightIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        </Box>
-
-        {/* Right: Primary Add CTA */}
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<AddIcon />}
-          onClick={() => setIsAddDialogOpen(true)}
-          sx={{
-            display: { xs: "none", sm: "inline-flex" },
-            width: "auto",
-            height: 40,
-            minHeight: 40,
-            maxHeight: 40,
-            px: 2,
-            borderRadius: "8px",
-            fontWeight: 600,
-            fontSize: "0.85rem",
-            textTransform: "none",
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-            boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
-            "&:hover": {
-              boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
-            },
-          }}
-        >
-          Thêm giao dịch
-        </Button>
-      </Card>
+          >
+            Thêm giao dịch
+          </Button>
+        }
+      />
 
       {/* Main Content Area: Monthly Calendar + Selected Day Detail */}
       <Box

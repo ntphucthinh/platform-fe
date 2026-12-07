@@ -111,25 +111,6 @@ export interface ICategoryBreakdownItem {
   percentageOfTotal: number;
 }
 
-export interface IMonthlyBudgetHistoryItem {
-  month: string;
-  monthlyLimit: number;
-  hasBudget: boolean;
-  spentAmount: number;
-  incomeAmount: number;
-  remainingAmount: number;
-  usagePercentage: number;
-  status: BudgetHealthStatus;
-  transactionCount: number;
-}
-
-export interface IDailyTransactionGroup {
-  date: string;
-  totalExpense: number;
-  totalIncome: number;
-  transactions: IFinanceTransaction[];
-}
-
 export interface IFinanceOverviewBudgetApiData {
   hasBudget: boolean;
   monthlyLimit: number | null;
@@ -172,12 +153,6 @@ export interface IFinanceMonthlySummary extends IFinanceAmountSummary {
   budgetUsagePercentage: number;
   budgetStatus: BudgetHealthStatus;
   averageDailyExpense: number;
-  recommendedDailyAllowance: number;
-  highestExpenseDay: {
-    date: string;
-    amount: number;
-  } | null;
   totalDaysInMonth: number;
-  daysWithExpenseCount: number;
   transactionCount: number;
 }

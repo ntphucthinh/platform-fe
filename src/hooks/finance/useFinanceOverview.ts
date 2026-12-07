@@ -2,12 +2,8 @@ import { useCallback, useMemo } from "react";
 import { useCustom } from "@refinedev/core";
 import dayjs from "dayjs";
 import { AppResource } from "@/constants/resources";
-import {
-  BudgetHealthStatus,
-  TRANSACTION_CATEGORY_OPTIONS,
-  TransactionCategory,
-  TransactionType,
-} from "@/constants/finance";
+import { BudgetHealthStatus } from "@/constants/finance";
+import { getTransactionCategory } from "@/utils/financeUtils";
 import type {
   ICategoryBreakdownItem,
   IFinanceMonthlySummary,
@@ -82,17 +78,6 @@ export function useFinanceOverview(
     return response.data;
   }, [query.data?.data, result?.data]);
 
-  const categoryMap = useMemo(() => {
-    const map = new Map<
-      TransactionCategory,
-      (typeof TRANSACTION_CATEGORY_OPTIONS)[number]
-    >();
-    TRANSACTION_CATEGORY_OPTIONS.forEach((cat) => {
-      map.set(cat.value, cat);
-    });
-    return map;
-  }, []);
-
   const monthlySummary = useMemo<IFinanceMonthlySummary>(() => {
     const targetMonth = apiData?.month || month;
     const totalDaysInMonth = dayjs(`${targetMonth}-01`).isValid()
@@ -128,10 +113,7 @@ export function useFinanceOverview(
       budgetStatus: computeBudgetStatus(hasBudget, budgetUsagePercentage),
       averageDailyExpense:
         totalDaysInMonth > 0 ? totalExpense / totalDaysInMonth : 0,
-      recommendedDailyAllowance: 0,
-      highestExpenseDay: null,
       totalDaysInMonth,
-      daysWithExpenseCount: 0,
       transactionCount,
     };
   }, [apiData, month]);
@@ -142,12 +124,7 @@ export function useFinanceOverview(
 
     return rawList
       .map((item) => {
-        const meta = categoryMap.get(item.category) ?? {
-          value: item.category,
-          label: "Khác",
-          type: TransactionType.Expense,
-          color: "#64748B",
-        };
+        const meta = getTransactionCategory(item.category);
         const percentageOfTotal =
           totalExpense > 0
             ? Math.round((item.totalAmount / totalExpense) * 1000) / 10
@@ -161,7 +138,7 @@ export function useFinanceOverview(
         };
       })
       .sort((a, b) => b.totalAmount - a.totalAmount);
-  }, [apiData, categoryMap, monthlySummary.totalExpense]);
+  }, [apiData, monthlySummary.totalExpense]);
 
   const recentTransactions = useMemo<IFinanceTransaction[]>(() => {
     const rawList = apiData?.recentTransactions ?? [];

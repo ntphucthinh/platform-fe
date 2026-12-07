@@ -1,79 +1,56 @@
 import React, { useState } from "react";
-import {
-  Box,
-  Button,
-  Card,
-  Grid,
-  IconButton,
-  Tooltip,
-  Typography,
-} from "@mui/material";
-import dayjs from "dayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import { Box, Button, Card, Grid, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import PostAddOutlinedIcon from "@mui/icons-material/PostAddOutlined";
+import { FinanceMonthToolbar } from "@/components/pages/finance/common/financeMonthToolbar";
+import { FinanceTransactionForm } from "@/components/pages/finance/common/financeTransactionForm";
 import { FinanceOverviewSummary } from "@/components/pages/finance/overview/financeOverviewSummary";
 import {
   FinanceCategoryBreakdownCard,
   FinanceOverviewBottomRow,
 } from "@/components/pages/finance/overview/financeOverviewInsights";
-import { FinanceTransactionForm } from "@/components/pages/finance/common/financeTransactionForm";
 import { useCustomOpenNotification } from "@/hooks/common/useCustomOpenNotification";
 import { useCreateFinanceTransaction } from "@/hooks/finance/useCreateFinanceTransaction";
-import { formatVndCurrency } from "@/utils/financeUtils";
+import { useFinanceOverview } from "@/hooks/finance/useFinanceOverview";
+import {
+  formatVndCurrency,
+  getDefaultTransactionDate,
+} from "@/utils/financeUtils";
 import { TransactionType } from "@/constants/finance";
-import type {
-  FinanceViewTab,
-  TransactionCategory,
-  TRANSACTION_CATEGORY_OPTIONS,
-} from "@/constants/finance";
-import type {
-  ICategoryBreakdownItem,
-  IFinanceMonthlySummary,
-  IFinanceQuickFormData,
-  IFinanceTransaction,
-} from "@/types/pages/finance/finance";
+import type { FinanceViewTab } from "@/constants/finance";
+import type { IFinanceQuickFormData } from "@/types/pages/finance/finance";
 
 export interface FinanceOverviewTabProps {
-  defaultDate: string;
   selectedMonth: string;
   activeMemberId: number | null;
   onChangeMonth: (delta: number) => void;
   onSelectMonth: (month: string) => void;
-  monthlySummary: IFinanceMonthlySummary;
-  categoryBreakdowns: ICategoryBreakdownItem[];
-  recentTransactions: IFinanceTransaction[];
-  getTransactionCategory(
-    category: TransactionCategory,
-  ): (typeof TRANSACTION_CATEGORY_OPTIONS)[number];
-  onTransactionCreated?: () => void | Promise<void>;
   onNavigateTab: (tab: FinanceViewTab) => void;
-  onDrilldownCategory?: (category: TransactionCategory) => void;
 }
 
 export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
-  defaultDate,
   selectedMonth,
   activeMemberId,
   onChangeMonth,
   onSelectMonth,
-  monthlySummary,
-  categoryBreakdowns,
-  recentTransactions,
-  getTransactionCategory,
-  onTransactionCreated,
   onNavigateTab,
-  onDrilldownCategory,
 }) => {
   const [isQuickLogOpen, setIsQuickLogOpen] = useState(false);
   const { showSuccess, handleShowError } = useCustomOpenNotification();
   const {
-    createFinanceTransaction,
-    isLoading: isCreatingTransaction,
-  } = useCreateFinanceTransaction();
+    monthlySummary,
+    categoryBreakdowns,
+    recentTransactions,
+    refetch: refetchOverview,
+  } = useFinanceOverview({
+    month: selectedMonth,
+    memberId: activeMemberId,
+  });
+  const { createFinanceTransaction, isLoading: isCreatingTransaction } =
+    useCreateFinanceTransaction();
+
+  const defaultDate = getDefaultTransactionDate(selectedMonth);
 
   const handleQuickAddTransaction = async (formData: IFinanceQuickFormData) => {
     const targetMemberId = formData.memberId ?? activeMemberId;
@@ -99,13 +76,14 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
     if (txMonth && txMonth !== selectedMonth) {
       onSelectMonth(txMonth);
     } else {
-      await onTransactionCreated?.();
+      await refetchOverview();
     }
 
     const label =
       formData.type === TransactionType.Expense ? "khoản chi" : "khoản thu";
+    const noteSuffix = formData.note.trim() ? `: ${formData.note.trim()}` : "";
     showSuccess(
-      `Đã ghi nhận ${label}: ${formData.note.trim()} (${formatVndCurrency(
+      `Đã ghi nhận ${label}${noteSuffix} (${formatVndCurrency(
         Number(formData.amount),
       )})`,
     );
@@ -120,216 +98,14 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
         gap: { xs: 1.5, sm: 2.5 },
       }}
     >
-      {/* Tab 1 Month Switcher Header */}
-      <Card
-        elevation={0}
-        sx={{
-          p: { xs: 1.5, sm: 2 },
-          borderRadius: "12px",
-          border: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
-          boxShadow:
-            "0 1px 3px 0 rgba(23, 32, 51, 0.04), 0 1px 2px -1px rgba(23, 32, 51, 0.02)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: { xs: 1.25, sm: 2 },
-        }}
-      >
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 0.75,
-            width: { xs: "100%", sm: "auto" },
-            minWidth: 0,
-          }}
-        >
-            <Tooltip title="Tháng trước">
-              <IconButton
-                size="small"
-                onClick={() => onChangeMonth(-1)}
-                sx={{
-                  width: 40,
-                  height: 40,
-                  minWidth: 40,
-                  minHeight: 40,
-                  maxHeight: 40,
-                  boxSizing: "border-box",
-                  borderRadius: "8px",
-                  border: "1px solid",
-                  borderColor: "divider",
-                  bgcolor: "background.default",
-                  p: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  "&:hover": { bgcolor: "action.hover" },
-                }}
-              >
-                <ChevronLeftIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
+      <FinanceMonthToolbar
+        selectedMonth={selectedMonth}
+        onChangeMonth={onChangeMonth}
+        onSelectMonth={onSelectMonth}
+      />
 
-            <DatePicker
-              views={["year", "month"]}
-              openTo="month"
-              format="[Tháng] MM/YYYY"
-              value={dayjs(`${selectedMonth}-01`)}
-              onChange={(newVal) => {
-                if (newVal && newVal.isValid()) {
-                  onSelectMonth(newVal.format("YYYY-MM"));
-                }
-              }}
-              sx={{
-                flex: 1,
-                minWidth: 0,
-                maxWidth: { xs: 165, sm: 210 },
-                height: 40,
-                minHeight: 40,
-                maxHeight: 40,
-                boxSizing: "border-box",
-                "& .MuiPickersOutlinedInput-root, & .MuiPickersOutlinedInput-root:not(.MuiPickersInputBase-multiline), & .MuiPickersInputBase-root, & .MuiOutlinedInput-root, & .MuiOutlinedInput-root:not(.MuiInputBase-multiline), & .MuiInputBase-root":
-                  {
-                    height: "40px !important",
-                    minHeight: "40px !important",
-                    maxHeight: "40px !important",
-                    boxSizing: "border-box",
-                    borderRadius: "8px",
-                    bgcolor: "background.default",
-                    pl: { xs: 1, sm: 1.25 },
-                    pr: { xs: 0.5, sm: 0.75 },
-                    display: "flex !important",
-                    alignItems: "center !important",
-                  },
-                "& .MuiPickersInputBase-sectionsContainer, & .MuiPickersSectionList-root":
-                  {
-                    display: "flex !important",
-                    alignItems: "center !important",
-                    justifyContent: "flex-start !important",
-                    height: "100% !important",
-                    py: "0 !important",
-                  },
-                "& .MuiPickersSectionList-section, & .MuiPickersSectionList-sectionContent, & .MuiPickersSectionList-sectionSeparator":
-                  {
-                    display: "inline-flex !important",
-                    alignItems: "center !important",
-                    height: "100% !important",
-                    lineHeight: "1 !important",
-                    fontWeight: 700,
-                    color: "primary.main",
-                    fontSize: { xs: "0.8125rem", sm: "0.875rem" },
-                    fontVariantNumeric: "tabular-nums",
-                  },
-                "& .MuiInputAdornment-root, & .MuiInputAdornment-positionEnd": {
-                  height: "100% !important",
-                  maxHeight: "none !important",
-                  m: "0 !important",
-                  display: "flex !important",
-                  alignItems: "center !important",
-                },
-              }}
-              slotProps={{
-                openPickerButton: {
-                  size: "small",
-                  sx: {
-                    p: 0,
-                    width: 28,
-                    height: 28,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    "& .MuiSvgIcon-root": { fontSize: 18 },
-                  },
-                },
-                textField: {
-                  size: "small",
-                  sx: {
-                    flex: 1,
-                    minWidth: 0,
-                    maxWidth: { xs: "100%", sm: 220 },
-                    height: 40,
-                    minHeight: 40,
-                    maxHeight: 40,
-                    boxSizing: "border-box",
-                    "& .MuiPickersOutlinedInput-root, & .MuiPickersOutlinedInput-root:not(.MuiPickersInputBase-multiline), & .MuiPickersInputBase-root, & .MuiOutlinedInput-root, & .MuiOutlinedInput-root:not(.MuiInputBase-multiline), & .MuiInputBase-root":
-                      {
-                        height: "40px !important",
-                        minHeight: "40px !important",
-                        maxHeight: "40px !important",
-                        boxSizing: "border-box",
-                        borderRadius: "8px",
-                        bgcolor: "background.default",
-                        pl: { xs: 1, sm: 1.25 },
-                        pr: { xs: 0.5, sm: 0.75 },
-                        display: "flex !important",
-                        alignItems: "center !important",
-                      },
-                    "& .MuiPickersInputBase-sectionsContainer, & .MuiPickersSectionList-root":
-                      {
-                        display: "flex !important",
-                        alignItems: "center !important",
-                        justifyContent: "flex-start !important",
-                        height: "100% !important",
-                        py: "0 !important",
-                      },
-                    "& .MuiPickersSectionList-section, & .MuiPickersSectionList-sectionContent, & .MuiPickersSectionList-sectionSeparator":
-                      {
-                        display: "inline-flex !important",
-                        alignItems: "center !important",
-                        height: "100% !important",
-                        lineHeight: "1 !important",
-                        fontWeight: 700,
-                        color: "primary.main",
-                        fontSize: { xs: "0.8125rem", sm: "0.875rem" },
-                        fontVariantNumeric: "tabular-nums",
-                      },
-                    "& .MuiInputAdornment-root, & .MuiInputAdornment-positionEnd":
-                      {
-                        height: "100% !important",
-                        maxHeight: "none !important",
-                        m: "0 !important",
-                        display: "flex !important",
-                        alignItems: "center !important",
-                      },
-                  },
-                },
-              }}
-            />
-
-              <Tooltip title="Tháng sau">
-              <IconButton
-                size="small"
-                onClick={() => onChangeMonth(1)}
-                sx={{
-                  width: 40,
-                  height: 40,
-                  minWidth: 40,
-                  minHeight: 40,
-                  maxHeight: 40,
-                  boxSizing: "border-box",
-                  borderRadius: "8px",
-                  border: "1px solid",
-                  borderColor: "divider",
-                  bgcolor: "background.default",
-                  p: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  "&:hover": { bgcolor: "action.hover" },
-                }}
-              >
-                <ChevronRightIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-        </Box>
-      </Card>
-
-      {/* SECTION: 4 KPI Financial Summary Strip */}
       <FinanceOverviewSummary monthlySummary={monthlySummary} />
 
-      {/* ROW 1: Quick Log (7 cols) + Category Breakdown (5 cols) */}
       <Grid
         container
         spacing={{ xs: 1.5, sm: 2.5 }}
@@ -452,21 +228,17 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
           </Card>
         </Grid>
 
-        {/* Right: Category Breakdown */}
         <Grid size={{ xs: 12, lg: 5 }}>
           <FinanceCategoryBreakdownCard
             totalExpense={monthlySummary.totalExpense}
             categoryBreakdowns={categoryBreakdowns}
-            onDrilldownCategory={onDrilldownCategory}
           />
         </Grid>
       </Grid>
 
-      {/* ROW 2: Overall Monthly Budget Status + Recent Transactions */}
       <FinanceOverviewBottomRow
         monthlySummary={monthlySummary}
         recentTransactions={recentTransactions}
-        getTransactionCategory={getTransactionCategory}
         onNavigateTab={onNavigateTab}
       />
     </Box>

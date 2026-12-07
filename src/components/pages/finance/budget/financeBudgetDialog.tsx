@@ -23,10 +23,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { QUICK_BUDGET_PRESETS } from "@/constants/finance";
 import { monthlyBudgetSchema } from "@/schemas/finance/financeSchema";
 import { formatCompactVnd } from "@/utils/financeUtils";
-import type {
-  IMonthlyBudgetFormData,
-  IMonthlyBudgetHistoryItem,
-} from "@/types/pages/finance/finance";
+import type { IMonthlyBudgetFormData } from "@/types/pages/finance/finance";
 
 export interface FinanceBudgetDialogProps {
   open: boolean;
@@ -34,7 +31,6 @@ export interface FinanceBudgetDialogProps {
   mode: "add" | "edit";
   selectedMonth: string;
   initialData: IMonthlyBudgetFormData;
-  monthlyBudgetHistory: IMonthlyBudgetHistoryItem[];
   onSubmit: (data: IMonthlyBudgetFormData) => void;
 }
 
@@ -43,7 +39,6 @@ interface FinanceBudgetDialogFormProps {
   mode: "add" | "edit";
   selectedMonth: string;
   initialData: IMonthlyBudgetFormData;
-  monthlyBudgetHistory: IMonthlyBudgetHistoryItem[];
   onSubmit: (data: IMonthlyBudgetFormData) => void;
 }
 
@@ -52,13 +47,11 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
   mode,
   selectedMonth,
   initialData,
-  monthlyBudgetHistory,
   onSubmit,
 }) => {
   const [activePreset, setActivePreset] = useState<number>(
     initialData.monthlyLimit || 15000000,
   );
-  const [dialogMode, setDialogMode] = useState<"add" | "edit">(mode);
   const [currentMonthVal, setCurrentMonthVal] = useState<string>(
     initialData.month || selectedMonth,
   );
@@ -77,18 +70,9 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
   });
 
   const handleMonthChange = (newMonth: string) => {
-    if (dialogMode === "edit") return;
+    if (mode === "edit") return;
     setCurrentMonthVal(newMonth);
     setValue("month", newMonth, { shouldValidate: true });
-    // Check if the newly selected month already has a budget
-    const existing = monthlyBudgetHistory.find((item) => item.month === newMonth);
-    if (existing) {
-      setDialogMode("edit");
-      setValue("monthlyLimit", existing.monthlyLimit, { shouldValidate: true });
-      setActivePreset(existing.monthlyLimit);
-    } else {
-      setDialogMode("add");
-    }
   };
 
   const handleSelectPreset = (amount: number) => {
@@ -98,7 +82,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
 
   const handleFormSubmit = (data: IMonthlyBudgetFormData) => {
     onSubmit(
-      dialogMode === "edit"
+      mode === "edit"
         ? { ...data, month: initialData.month || selectedMonth }
         : data,
     );
@@ -137,7 +121,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
       >
         <Box sx={{ pr: 1 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            {dialogMode === "add" ? (
+            {mode === "add" ? (
               <AddIcon color="primary" sx={{ fontSize: 20 }} />
             ) : (
               <EditOutlinedIcon color="primary" sx={{ fontSize: 20 }} />
@@ -152,7 +136,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
                 lineHeight: 1.3,
               }}
             >
-              {dialogMode === "add" ? "Thêm ngân sách" : "Sửa ngân sách"}
+              {mode === "add" ? "Thêm ngân sách" : "Sửa ngân sách"}
             </Typography>
           </Box>
           <Typography
@@ -163,7 +147,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
               mt: 0.35,
             }}
           >
-            {dialogMode === "add"
+            {mode === "add"
               ? `Thiết lập hạn mức chi tiêu mới cho ${formattedMonth}`
               : `Cập nhật hạn mức chi tiêu áp dụng cho ${formattedMonth}`}
           </Typography>
@@ -209,16 +193,16 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
               display: "block",
             }}
           >
-            {dialogMode === "edit" ? "Tháng áp dụng" : "Tháng áp dụng *"}
+            {mode === "edit" ? "Tháng áp dụng" : "Tháng áp dụng *"}
           </Typography>
           <DatePicker
             views={["year", "month"]}
             openTo="month"
             format="[Tháng] MM/YYYY"
-            readOnly={dialogMode === "edit"}
+            readOnly={mode === "edit"}
             value={dayjs(`${currentMonthVal}-01`)}
             onChange={(newVal) => {
-              if (dialogMode === "edit") return;
+              if (mode === "edit") return;
               if (newVal && newVal.isValid()) {
                 handleMonthChange(newVal.format("YYYY-MM"));
               }
@@ -230,7 +214,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
                 error: Boolean(errors.month),
                 helperText: errors.month?.message,
                 sx: {
-                  pointerEvents: dialogMode === "edit" ? "none" : "auto",
+                  pointerEvents: mode === "edit" ? "none" : "auto",
                   "& .MuiOutlinedInput-root": {
                     borderRadius: "8px",
                     bgcolor: "background.default",
@@ -461,7 +445,6 @@ export const FinanceBudgetDialog: React.FC<FinanceBudgetDialogProps> = (props) =
           mode={props.mode}
           selectedMonth={props.selectedMonth}
           initialData={props.initialData}
-          monthlyBudgetHistory={props.monthlyBudgetHistory}
           onSubmit={props.onSubmit}
         />
       )}

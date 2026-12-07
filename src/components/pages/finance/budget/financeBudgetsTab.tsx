@@ -6,13 +6,11 @@ import {
   Card,
   Chip,
   Grid,
-  IconButton,
   LinearProgress,
   Tooltip,
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -24,30 +22,21 @@ import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import MonetizationOnOutlinedIcon from "@mui/icons-material/MonetizationOnOutlined";
 import PercentOutlinedIcon from "@mui/icons-material/PercentOutlined";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { formatVndCurrency } from "@/utils/financeUtils";
 import { FinanceBudgetDialog } from "@/components/pages/finance/budget/financeBudgetDialog";
+import { FinanceMonthToolbar } from "@/components/pages/finance/common/financeMonthToolbar";
 import { BudgetHealthStatus } from "@/constants/finance";
+import { useCustomOpenNotification } from "@/hooks/common/useCustomOpenNotification";
 import { useCreateFinanceBudget } from "@/hooks/finance/useCreateFinanceBudget";
 import { useUpdateFinanceBudget } from "@/hooks/finance/useUpdateFinanceBudget";
 import { useDeleteFinanceBudget } from "@/hooks/finance/useDeleteFinanceBudget";
 import { useFinanceBudget } from "@/hooks/finance/useFinanceBudget";
-import type {
-  IFinanceMonthlySummary,
-  IMonthlyBudget,
-  IMonthlyBudgetFormData,
-  IMonthlyBudgetHistoryItem,
-} from "@/types/pages/finance/finance";
+import type { IMonthlyBudgetFormData } from "@/types/pages/finance/finance";
 
 export interface FinanceBudgetsTabProps {
   selectedMonth: string;
   activeMemberId: number | null;
   onChangeMonth: (delta: number) => void;
-  currentMonthBudget: IMonthlyBudget;
-  monthlySummary: IFinanceMonthlySummary;
-  monthlyBudgetHistory: IMonthlyBudgetHistoryItem[];
-  onSaveMonthlyBudget: (data: IMonthlyBudgetFormData) => void;
   onSelectMonth: (month: string) => void;
 }
 
@@ -103,14 +92,11 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
   selectedMonth,
   activeMemberId,
   onChangeMonth,
-  currentMonthBudget,
-  monthlySummary,
-  monthlyBudgetHistory,
-  onSaveMonthlyBudget,
   onSelectMonth,
 }) => {
+  const { showSuccess } = useCustomOpenNotification();
   const {
-    budget: apiBudget,
+    budget: activeBudget,
     summary: apiSummary,
     isLoading: isLoadingBudget,
     error: budgetFetchError,
@@ -119,8 +105,6 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
     month: selectedMonth,
     memberId: activeMemberId,
   });
-
-  const activeBudget = apiBudget.hasBudget ? apiBudget : currentMonthBudget;
 
   // Budget dialog states
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
@@ -188,7 +172,14 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
       }
 
       await refetchBudget();
-      onSaveMonthlyBudget(data);
+      const monthLabel = dayjs(`${data.month}-01`).isValid()
+        ? `Tháng ${dayjs(`${data.month}-01`).format("MM/YYYY")}`
+        : data.month;
+      showSuccess(
+        `Đã lưu hạn mức chung ${monthLabel}: ${formatVndCurrency(
+          data.monthlyLimit,
+        )}.`,
+      );
       onSelectMonth(data.month);
     },
     [
@@ -196,9 +187,9 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
       activeMemberId,
       budgetModalMode,
       createFinanceBudget,
-      onSaveMonthlyBudget,
       onSelectMonth,
       refetchBudget,
+      showSuccess,
       updateFinanceBudget,
     ],
   );
@@ -216,19 +207,14 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
     }
 
     await refetchBudget();
-    onSaveMonthlyBudget({
-      memberId,
-      month: selectedMonth,
-      monthlyLimit: 0,
-    });
+    showSuccess("Đã xóa ngân sách của tháng.");
   }, [
     activeBudget.id,
     activeBudget.memberId,
     activeMemberId,
     deleteFinanceBudget,
-    onSaveMonthlyBudget,
     refetchBudget,
-    selectedMonth,
+    showSuccess,
   ]);
 
   const totalExpense = apiSummary.totalExpense;
@@ -256,7 +242,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
   const selectedDate = dayjs(`${selectedMonth}-01`);
   const totalDaysInMonth = selectedDate.isValid()
     ? selectedDate.daysInMonth()
-    : monthlySummary.totalDaysInMonth || 30;
+    : 30;
 
   const estimatedDailyCap =
     totalDaysInMonth > 0 ? Math.round(monthlyLimit / totalDaysInMonth) : 0;
@@ -266,278 +252,76 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      {/* Unified Top Month Toolbar */}
-      <Card
-        elevation={0}
-        sx={{
-          p: { xs: 1.5, sm: 2 },
-          borderRadius: "12px",
-          border: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
-          boxShadow:
-            "0 1px 3px 0 rgba(23, 32, 51, 0.04), 0 1px 2px -1px rgba(23, 32, 51, 0.02)",
-          display: "flex",
-          flexDirection: { xs: "column", sm: "row" },
-          alignItems: { xs: "stretch", sm: "center" },
-          justifyContent: "space-between",
-          gap: { xs: 1.25, sm: 2 },
-        }}
-      >
-        {/* Left: Month Navigator (< Tháng MM/YYYY >) */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 0.75,
-            width: { xs: "100%", sm: "auto" },
-            minWidth: 0,
-          }}
-        >
-          <Tooltip title="Tháng trước">
-            <IconButton
-              size="small"
-              onClick={() => onChangeMonth(-1)}
-              sx={{
-                width: 40,
-                height: 40,
-                minWidth: 40,
-                minHeight: 40,
-                maxHeight: 40,
-                boxSizing: "border-box",
-                borderRadius: "8px",
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.default",
-                p: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-                "&:hover": { bgcolor: "action.hover" },
-              }}
-            >
-              <ChevronLeftIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-
-          <DatePicker
-            views={["year", "month"]}
-            openTo="month"
-            format="[Tháng] MM/YYYY"
-            value={dayjs(`${selectedMonth}-01`)}
-            onChange={(newVal) => {
-              if (newVal && newVal.isValid()) {
-                onSelectMonth(newVal.format("YYYY-MM"));
-              }
-            }}
+      <FinanceMonthToolbar
+        selectedMonth={selectedMonth}
+        onChangeMonth={onChangeMonth}
+        onSelectMonth={onSelectMonth}
+        action={
+          <Box
             sx={{
-              flex: 1,
-              minWidth: 0,
-              maxWidth: { xs: "100%", sm: 220 },
-              height: 40,
-              minHeight: 40,
-              maxHeight: 40,
-              boxSizing: "border-box",
-              "& .MuiPickersOutlinedInput-root, & .MuiPickersOutlinedInput-root:not(.MuiPickersInputBase-multiline), & .MuiPickersInputBase-root, & .MuiOutlinedInput-root, & .MuiOutlinedInput-root:not(.MuiInputBase-multiline), & .MuiInputBase-root":
-                {
-                  height: "40px !important",
-                  minHeight: "40px !important",
-                  maxHeight: "40px !important",
-                  boxSizing: "border-box",
-                  borderRadius: "8px",
-                  bgcolor: "background.default",
-                  pl: { xs: 1, sm: 1.25 },
-                  pr: { xs: 0.5, sm: 0.75 },
-                  display: "flex !important",
-                  alignItems: "center !important",
-                },
-              "& .MuiPickersInputBase-sectionsContainer, & .MuiPickersSectionList-root":
-                {
-                  display: "flex !important",
-                  alignItems: "center !important",
-                  justifyContent: "flex-start !important",
-                  height: "100% !important",
-                  py: "0 !important",
-                },
-              "& .MuiPickersSectionList-section, & .MuiPickersSectionList-sectionContent, & .MuiPickersSectionList-sectionSeparator":
-                {
-                  display: "inline-flex !important",
-                  alignItems: "center !important",
-                  height: "100% !important",
-                  lineHeight: "1 !important",
-                  fontWeight: 700,
-                  color: "primary.main",
-                  fontSize: { xs: "0.8125rem", sm: "0.875rem" },
-                  fontVariantNumeric: "tabular-nums",
-                },
-              "& .MuiInputAdornment-root, & .MuiInputAdornment-positionEnd": {
-                height: "100% !important",
-                maxHeight: "none !important",
-                m: "0 !important",
-                display: "flex !important",
-                alignItems: "center !important",
-              },
-            }}
-            slotProps={{
-              openPickerButton: {
-                size: "small",
-                sx: {
-                  p: 0,
-                  width: 28,
-                  height: 28,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  "& .MuiSvgIcon-root": { fontSize: 18 },
-                },
-              },
-              textField: {
-                size: "small",
-                sx: {
-                  flex: 1,
-                  minWidth: 0,
-                  maxWidth: { xs: "100%", sm: 220 },
-                  height: 40,
-                  minHeight: 40,
-                  maxHeight: 40,
-                  boxSizing: "border-box",
-                  "& .MuiPickersOutlinedInput-root, & .MuiPickersOutlinedInput-root:not(.MuiPickersInputBase-multiline), & .MuiPickersInputBase-root, & .MuiOutlinedInput-root, & .MuiOutlinedInput-root:not(.MuiInputBase-multiline), & .MuiInputBase-root":
-                    {
-                      height: "40px !important",
-                      minHeight: "40px !important",
-                      maxHeight: "40px !important",
-                      boxSizing: "border-box",
-                      borderRadius: "8px",
-                      bgcolor: "background.default",
-                      pl: { xs: 1, sm: 1.25 },
-                      pr: { xs: 0.5, sm: 0.75 },
-                      display: "flex !important",
-                      alignItems: "center !important",
-                    },
-                  "& .MuiPickersInputBase-sectionsContainer, & .MuiPickersSectionList-root":
-                    {
-                      display: "flex !important",
-                      alignItems: "center !important",
-                      justifyContent: "flex-start !important",
-                      height: "100% !important",
-                      py: "0 !important",
-                    },
-                  "& .MuiPickersSectionList-section, & .MuiPickersSectionList-sectionContent, & .MuiPickersSectionList-sectionSeparator":
-                    {
-                      display: "inline-flex !important",
-                      alignItems: "center !important",
-                      height: "100% !important",
-                      lineHeight: "1 !important",
-                      fontWeight: 700,
-                      color: "primary.main",
-                      fontSize: { xs: "0.8125rem", sm: "0.875rem" },
-                      fontVariantNumeric: "tabular-nums",
-                    },
-                  "& .MuiInputAdornment-root, & .MuiInputAdornment-positionEnd":
-                    {
-                      height: "100% !important",
-                      maxHeight: "none !important",
-                      m: "0 !important",
-                      display: "flex !important",
-                      alignItems: "center !important",
-                    },
-                },
-              },
-            }}
-          />
-
-          <Tooltip title="Tháng sau">
-            <IconButton
-              size="small"
-              onClick={() => onChangeMonth(1)}
-              sx={{
-                width: 40,
-                height: 40,
-                minWidth: 40,
-                minHeight: 40,
-                maxHeight: 40,
-                boxSizing: "border-box",
-                borderRadius: "8px",
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.default",
-                p: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-                "&:hover": { bgcolor: "action.hover" },
-              }}
-            >
-              <ChevronRightIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        </Box>
-
-        {/* Right: Primary Add / Edit / Delete Budget CTA */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            width: { xs: "100%", sm: "auto" },
-            flexShrink: 0,
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            disabled={isMutating || isLoadingBudget}
-            startIcon={hasBudget ? <EditOutlinedIcon /> : <AddIcon />}
-            onClick={
-              hasBudget ? handleOpenEditBudgetModal : handleOpenAddBudgetModal
-            }
-            sx={{
-              flex: { xs: 7, sm: "none" },
-              height: 40,
-              minHeight: 40,
-              maxHeight: 40,
-              px: { xs: 1.5, sm: 2 },
-              borderRadius: "8px",
-              fontWeight: 600,
-              fontSize: "0.85rem",
-              textTransform: "none",
-              whiteSpace: "nowrap",
-              boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
-              "&:hover": {
-                boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
-              },
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              width: { xs: "100%", sm: "auto" },
+              flexShrink: 0,
             }}
           >
-            {hasBudget ? "Sửa ngân sách" : "Thêm ngân sách"}
-          </Button>
-          {hasBudget && activeBudget.id && (
-            <Tooltip title="Xóa ngân sách">
-              <Button
-                variant="contained"
-                color="error"
-                aria-label="Xóa ngân sách"
-                disabled={isMutating || isLoadingBudget}
-                onClick={handleDeleteBudget}
-                sx={{
-                  flex: { xs: 3, sm: "none" },
-                  minWidth: { xs: 0, sm: 40 },
-                  width: { sm: 40 },
-                  height: 40,
-                  minHeight: 40,
-                  maxHeight: 40,
-                  px: 0,
-                  borderRadius: "8px",
-                  boxShadow: "none",
-                }}
-              >
-                <DeleteOutlineIcon fontSize="small" />
-              </Button>
-            </Tooltip>
-          )}
-        </Box>
-      </Card>
+            <Button
+              variant="contained"
+              color="primary"
+              disabled={isMutating || isLoadingBudget}
+              startIcon={hasBudget ? <EditOutlinedIcon /> : <AddIcon />}
+              onClick={
+                hasBudget
+                  ? handleOpenEditBudgetModal
+                  : handleOpenAddBudgetModal
+              }
+              sx={{
+                flex: { xs: 7, sm: "none" },
+                height: 40,
+                minHeight: 40,
+                maxHeight: 40,
+                px: { xs: 1.5, sm: 2 },
+                borderRadius: "8px",
+                fontWeight: 600,
+                fontSize: "0.85rem",
+                textTransform: "none",
+                whiteSpace: "nowrap",
+                boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
+                "&:hover": {
+                  boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
+                },
+              }}
+            >
+              {hasBudget ? "Sửa ngân sách" : "Thêm ngân sách"}
+            </Button>
+            {hasBudget && activeBudget.id && (
+              <Tooltip title="Xóa ngân sách">
+                <Button
+                  variant="contained"
+                  color="error"
+                  aria-label="Xóa ngân sách"
+                  disabled={isMutating || isLoadingBudget}
+                  onClick={handleDeleteBudget}
+                  sx={{
+                    flex: { xs: 3, sm: "none" },
+                    minWidth: { xs: 0, sm: 40 },
+                    width: { sm: 40 },
+                    height: 40,
+                    minHeight: 40,
+                    maxHeight: 40,
+                    px: 0,
+                    borderRadius: "8px",
+                    boxShadow: "none",
+                  }}
+                >
+                  <DeleteOutlineIcon fontSize="small" />
+                </Button>
+              </Tooltip>
+            )}
+          </Box>
+        }
+      />
 
       {(actionError || budgetFetchError) && (
         <Alert severity="error" onClose={() => setActionError(null)}>
@@ -1069,7 +853,6 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
         mode={budgetModalMode}
         selectedMonth={selectedMonth}
         initialData={modalInitialData}
-        monthlyBudgetHistory={monthlyBudgetHistory}
         onSubmit={handleBudgetModalSubmit}
       />
     </Box>

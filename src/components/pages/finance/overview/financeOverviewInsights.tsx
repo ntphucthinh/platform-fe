@@ -32,11 +32,12 @@ import { FinanceCategoryIcon } from "@/components/pages/finance/common/financeCa
 import {
   TransactionType,
   FinanceViewTab,
-  TransactionCategory,
-  TRANSACTION_CATEGORY_OPTIONS,
   BudgetHealthStatus,
 } from "@/constants/finance";
-import { formatVndCurrency } from "@/utils/financeUtils";
+import {
+  formatVndCurrency,
+  getTransactionCategory,
+} from "@/utils/financeUtils";
 import type {
   ICategoryBreakdownItem,
   IFinanceMonthlySummary,
@@ -60,9 +61,6 @@ const overviewCardSx = {
 export interface FinanceCategoryBreakdownCardProps {
   totalExpense: number;
   categoryBreakdowns: ICategoryBreakdownItem[];
-  onNavigateTab?: (tab: FinanceViewTab) => void;
-  onSelectCategoryForQuickLog?: (category: TransactionCategory) => void;
-  onDrilldownCategory?: (category: TransactionCategory) => void;
 }
 
 export const FinanceCategoryBreakdownCard: React.FC<
@@ -418,9 +416,6 @@ export const FinanceCategoryBreakdownCard: React.FC<
 export interface FinanceOverviewBottomRowProps {
   monthlySummary: IFinanceMonthlySummary;
   recentTransactions: IFinanceTransaction[];
-  getTransactionCategory(
-    category: TransactionCategory,
-  ): (typeof TRANSACTION_CATEGORY_OPTIONS)[number];
   onNavigateTab: (tab: FinanceViewTab) => void;
 }
 
@@ -429,7 +424,6 @@ export const FinanceOverviewBottomRow: React.FC<
 > = ({
   monthlySummary,
   recentTransactions,
-  getTransactionCategory,
   onNavigateTab,
 }) => {
   const parsedMonth = dayjs(`${monthlySummary.month}-01`);
