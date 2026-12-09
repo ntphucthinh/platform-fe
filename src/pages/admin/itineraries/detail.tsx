@@ -9,8 +9,11 @@ import {
 } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import { useNavigate, useParams } from 'react-router-dom'
 import { HeaderTitle } from '@/components/ui/header/headerTitle'
+import { useCustomOpenNotification } from '@/hooks/common/useCustomOpenNotification'
+import { useExportItinerary } from '@/hooks/itineraries/useExportItinerary'
 import { useItineraryDetail } from '@/hooks/itineraries/useItineraryDetail'
 import type { IItineraryDay } from '@/types/pages/itineraries/itinerary'
 import { ItineraryHero } from '@/components/pages/itineraries/preview/itineraryHero'
@@ -30,6 +33,8 @@ export const ItineraryDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { data: itinerary, isLoading } = useItineraryDetail(id)
+  const { exportItinerary, isLoading: isExporting } = useExportItinerary()
+  const { showSuccess, handleShowError } = useCustomOpenNotification()
 
   const [activeTab, setActiveTab] = useState<ItineraryTabKey>('overview')
   const contentRef = useRef<HTMLDivElement>(null)
@@ -130,6 +135,15 @@ export const ItineraryDetailPage: React.FC = () => {
     navigate(`/admin/itineraries/${itinerary.id}/edit`)
   }
 
+  const handleExportClick = async () => {
+    const result = await exportItinerary(itinerary.id, itinerary.title)
+    if (result.success) {
+      showSuccess('Xuất lịch trình thành công')
+    } else {
+      handleShowError(result.rawError ?? result.error, 'Xuất lịch trình thất bại')
+    }
+  }
+
   const durationLabel =
     itinerary.duration ||
     `${itinerary.durationDays || (itinerary.days?.length ?? 1)} ngày ${
@@ -221,6 +235,29 @@ export const ItineraryDetailPage: React.FC = () => {
             alignSelf: { xs: 'stretch', sm: 'auto' },
           }}
         >
+          <Button
+            variant="outlined"
+            color="primary"
+            startIcon={
+              isExporting ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : (
+                <FileDownloadOutlinedIcon />
+              )
+            }
+            disabled={isExporting}
+            onClick={handleExportClick}
+            sx={{
+              flex: { xs: 1, sm: 'none' },
+              fontWeight: 600,
+              borderRadius: '8px',
+              textTransform: 'none',
+              px: 2.5,
+              minHeight: 40,
+            }}
+          >
+            {isExporting ? 'Đang xuất...' : 'Xuất lịch trình'}
+          </Button>
           <Button
             variant="contained"
             color="primary"

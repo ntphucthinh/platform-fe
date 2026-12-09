@@ -20,6 +20,7 @@ export enum AppResource {
   // Itinerary
   Itinerary = "itineraries",
   ItineraryID = "itineraries/:id",
+  ItineraryExport = "itineraries/:id/export",
 
   // Finance
   FinanceOverview = "finance/overview",

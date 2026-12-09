@@ -5,9 +5,13 @@ import {
   Typography,
   Button,
   Chip,
+  CircularProgress,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import CloseIcon from "@mui/icons-material/Close";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import { useCustomOpenNotification } from "@/hooks/common/useCustomOpenNotification";
+import { useExportItinerary } from "@/hooks/itineraries/useExportItinerary";
 import type { ITravelItinerary } from "@/types/pages/itineraries/itinerary";
 import { ItineraryHero } from "./itineraryHero";
 import { ItineraryInfoPanel } from "./itineraryInfoPanel";
@@ -33,6 +37,8 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
   itinerary,
 }) => {
   const [activeTab, setActiveTab] = useState<ItineraryTabKey>("overview");
+  const { exportItinerary, isLoading: isExporting } = useExportItinerary();
+  const { showSuccess, handleShowError } = useCustomOpenNotification();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const prevTabRef = useRef<ItineraryTabKey>(activeTab);
@@ -82,6 +88,21 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
     const dayNumber = parseInt(match[1], 10);
     return days.find((d) => d.dayNumber === dayNumber) || null;
   })();
+
+  const canExport = Boolean(itinerary.id && Number(itinerary.id) > 0);
+
+  const handleExportClick = async () => {
+    if (!canExport) return;
+    const result = await exportItinerary(itinerary.id, itinerary.title);
+    if (result.success) {
+      showSuccess("Xuất lịch trình thành công");
+    } else {
+      handleShowError(
+        result.rawError ?? result.error,
+        "Xuất lịch trình thất bại",
+      );
+    }
+  };
 
   return (
     <Dialog
@@ -147,20 +168,44 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
             />
           </Box>
 
-          <Button
-            variant="outlined"
-            startIcon={<CloseIcon />}
-            onClick={onClose}
-            sx={{
-              borderRadius: "8px",
-              textTransform: "none",
-              fontWeight: 600,
-              borderColor: "divider",
-              color: "text.primary",
-            }}
-          >
-            Đóng xem trước
-          </Button>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            {canExport && (
+              <Button
+                variant="outlined"
+                color="primary"
+                startIcon={
+                  isExporting ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : (
+                    <FileDownloadOutlinedIcon />
+                  )
+                }
+                disabled={isExporting}
+                onClick={handleExportClick}
+                sx={{
+                  borderRadius: "8px",
+                  textTransform: "none",
+                  fontWeight: 600,
+                }}
+              >
+                {isExporting ? "Đang xuất..." : "Xuất lịch trình"}
+              </Button>
+            )}
+            <Button
+              variant="outlined"
+              startIcon={<CloseIcon />}
+              onClick={onClose}
+              sx={{
+                borderRadius: "8px",
+                textTransform: "none",
+                fontWeight: 600,
+                borderColor: "divider",
+                color: "text.primary",
+              }}
+            >
+              Đóng xem trước
+            </Button>
+          </Box>
         </Box>
 
         {/* Preview Content Body */}
