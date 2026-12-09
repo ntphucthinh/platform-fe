@@ -9,6 +9,7 @@ import {
   Button,
   Chip,
   Tooltip,
+  CircularProgress,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
@@ -16,6 +17,7 @@ import AttractionsOutlinedIcon from "@mui/icons-material/AttractionsOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import type { IItineraryListItem } from "@/types/pages/itineraries/itinerary";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
@@ -24,6 +26,8 @@ export interface ItineraryCardProps {
   onView: (item: IItineraryListItem) => void;
   onEdit: (item: IItineraryListItem) => void;
   onDelete: (item: IItineraryListItem) => void;
+  onExport?: (item: IItineraryListItem) => void;
+  isExporting?: boolean;
 }
 
 export const ItineraryCard: React.FC<ItineraryCardProps> = ({
@@ -31,6 +35,8 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
   onView,
   onEdit,
   onDelete,
+  onExport,
+  isExporting = false,
 }) => {
   const { resolveSrc, markFailed } = useThemeImageFallback();
 
@@ -214,14 +220,16 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
 
       {/* Action Footer */}
       <CardActions
+        disableSpacing
         sx={{
           px: { xs: 1, sm: 1.75 },
-          py: { xs: 0.85, sm: 1.25 },
+          py: { xs: 1, sm: 1.25 },
           borderTop: "1px solid",
           borderColor: "divider",
+          flexDirection: { xs: "column", sm: "row" },
           justifyContent: "space-between",
-          alignItems: "center",
-          gap: 0.5,
+          alignItems: "stretch",
+          gap: { xs: 0.75, sm: 0.5 },
         }}
       >
         <Button
@@ -232,20 +240,20 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
             <VisibilityOutlinedIcon
               sx={{
                 fontSize: "14px !important",
-                display: { xs: "none", sm: "inline-flex" },
               }}
             />
           }
           onClick={() => onView(item)}
           sx={{
-            flex: 1,
+            flex: { xs: "none", sm: 1 },
+            width: { xs: "100%", sm: "auto" },
             minWidth: 0,
-            borderRadius: "6px",
+            borderRadius: "8px",
             textTransform: "none",
             fontWeight: 600,
-            fontSize: { xs: "0.72rem", sm: "0.78rem" },
-            px: { xs: 0.5, sm: 1.25 },
-            height: { xs: 30, sm: 34 },
+            fontSize: { xs: "0.76rem", sm: "0.78rem" },
+            px: { xs: 1, sm: 1.25 },
+            height: { xs: 32, sm: 34 },
             whiteSpace: "nowrap",
             "&:focus-visible": {
               outline: "2px solid",
@@ -262,7 +270,48 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
           </Box>
         </Button>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.5,
+            flexShrink: 0,
+            width: { xs: "100%", sm: "auto" },
+          }}
+        >
+          {onExport && (
+            <Tooltip title="Xuất lịch trình">
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                disabled={isExporting}
+                onClick={() => onExport(item)}
+                aria-label={`Xuất lịch trình ${item.title}`}
+                sx={(theme) => ({
+                  flex: { xs: 1, sm: "none" },
+                  minWidth: { xs: 0, sm: 34 },
+                  width: { xs: "auto", sm: 34 },
+                  height: { xs: 32, sm: 34 },
+                  p: 0,
+                  borderRadius: "8px",
+                  borderColor: alpha(theme.palette.primary.main, 0.4),
+                  "&:focus-visible": {
+                    outline: "2px solid",
+                    outlineColor: "primary.main",
+                    outlineOffset: 2,
+                  },
+                })}
+              >
+                {isExporting ? (
+                  <CircularProgress size={14} color="inherit" />
+                ) : (
+                  <FileDownloadOutlinedIcon sx={{ fontSize: { xs: 16, sm: 17 } }} />
+                )}
+              </Button>
+            </Tooltip>
+          )}
+
           <Tooltip title="Chỉnh sửa lịch trình">
             <Button
               variant="outlined"
@@ -270,11 +319,12 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
               onClick={() => onEdit(item)}
               aria-label={`Chỉnh sửa ${item.title}`}
               sx={{
-                minWidth: { xs: 28, sm: 34 },
-                width: { xs: 28, sm: 34 },
-                height: { xs: 28, sm: 34 },
+                flex: { xs: 1, sm: "none" },
+                minWidth: { xs: 0, sm: 34 },
+                width: { xs: "auto", sm: 34 },
+                height: { xs: 32, sm: 34 },
                 p: 0,
-                borderRadius: "6px",
+                borderRadius: "8px",
                 borderColor: "divider",
                 color: "text.secondary",
                 "&:hover": {
@@ -289,7 +339,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
                 },
               }}
             >
-              <EditOutlinedIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />
+              <EditOutlinedIcon sx={{ fontSize: { xs: 15, sm: 16 } }} />
             </Button>
           </Tooltip>
 
@@ -301,11 +351,12 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
               onClick={() => onDelete(item)}
               aria-label={`Xóa ${item.title}`}
               sx={(theme) => ({
-                minWidth: { xs: 28, sm: 34 },
-                width: { xs: 28, sm: 34 },
-                height: { xs: 28, sm: 34 },
+                flex: { xs: 1, sm: "none" },
+                minWidth: { xs: 0, sm: 34 },
+                width: { xs: "auto", sm: 34 },
+                height: { xs: 32, sm: 34 },
                 p: 0,
-                borderRadius: "6px",
+                borderRadius: "8px",
                 borderColor: alpha(theme.palette.error.main, 0.4),
                 color: "error.main",
                 "&:hover": {
@@ -318,7 +369,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
                 },
               })}
             >
-              <DeleteOutlinedIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />
+              <DeleteOutlinedIcon sx={{ fontSize: { xs: 15, sm: 16 } }} />
             </Button>
           </Tooltip>
         </Box>

@@ -11,6 +11,7 @@ import {
   Avatar,
   Chip,
   Autocomplete,
+  CircularProgress,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
@@ -20,12 +21,14 @@ import AddIcon from "@mui/icons-material/Add";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import FilterAltOffIcon from "@mui/icons-material/FilterAltOff";
 import { useNavigate } from "react-router-dom";
 import { HeaderTitle } from "@/components/ui/header/headerTitle";
 import { tableSx } from "@/components/ui/table/tableStyles";
 import { useItineraryList } from "@/hooks/itineraries/useItineraryList";
 import { useDeleteItinerary } from "@/hooks/itineraries/useDeleteItinerary";
+import { useExportItinerary } from "@/hooks/itineraries/useExportItinerary";
 import { useTravelLocationSelection } from "@/hooks/selections/useTravelLocationSelection";
 import type { IItineraryListItem } from "@/types/pages/itineraries/itinerary";
 import { DeleteConfirmDialog } from "@/components/common/deleteConfirmDialog";
@@ -80,14 +83,16 @@ export const ItineraryListPage: React.FC = () => {
     locationId: locationIdParam,
   });
   const { deleteItinerary, isLoading: isDeleting } = useDeleteItinerary();
+  const { exportItinerary } = useExportItinerary();
   const { travelLocationsSelections } = useTravelLocationSelection();
 
   const { showSuccess, handleShowError } = useCustomOpenNotification();
 
-  // Delete modal state
+  // Delete & export states
   const [itemToDelete, setItemToDelete] = useState<IItineraryListItem | null>(
     null,
   );
+  const [exportingId, setExportingId] = useState<number | null>(null);
 
   // Filtered dataset: API handles filtering by locationId; name search is temporarily not handled
   const filteredItineraries = itineraries;
@@ -119,6 +124,24 @@ export const ItineraryListPage: React.FC = () => {
 
   const handlePreview = (item: IItineraryListItem) => {
     navigate(`/admin/itineraries/${item.id}/detail`);
+  };
+
+  const handleExport = async (item: IItineraryListItem) => {
+    if (exportingId !== null) return;
+    setExportingId(item.id);
+    try {
+      const result = await exportItinerary(item.id, item.title);
+      if (result.success) {
+        showSuccess("Xuất lịch trình thành công.");
+      } else {
+        handleShowError(
+          result.rawError ?? result.error,
+          "Xuất lịch trình thất bại.",
+        );
+      }
+    } finally {
+      setExportingId(null);
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -243,72 +266,99 @@ export const ItineraryListPage: React.FC = () => {
     {
       field: "actions",
       headerName: "Thao tác",
-      width: 150,
+      width: 184,
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
       align: "center",
       headerAlign: "center",
-      renderCell: ({ row }) => (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-          <Tooltip title="Chi tiết lịch trình">
-            <Button
-              variant="outlined"
-              color="primary"
-              aria-label="Chi tiết lịch trình"
-              onClick={() => handlePreview(row)}
-              sx={(theme) => ({
-                minWidth: 0,
-                width: { xs: 36, sm: 34 },
-                height: { xs: 36, sm: 34 },
-                p: 0,
-                borderRadius: "8px",
-                borderColor: alpha(theme.palette.primary.main, 0.4),
-              })}
-            >
-              <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
-            </Button>
-          </Tooltip>
+      renderCell: ({ row }) => {
+        const isRowExporting = exportingId === row.id;
+        return (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+            <Tooltip title="Chi tiết lịch trình">
+              <Button
+                variant="outlined"
+                color="primary"
+                aria-label="Chi tiết lịch trình"
+                onClick={() => handlePreview(row)}
+                sx={(theme) => ({
+                  minWidth: 0,
+                  width: { xs: 36, sm: 34 },
+                  height: { xs: 36, sm: 34 },
+                  p: 0,
+                  borderRadius: "8px",
+                  borderColor: alpha(theme.palette.primary.main, 0.4),
+                })}
+              >
+                <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
+              </Button>
+            </Tooltip>
 
-          <Tooltip title="Chỉnh sửa lịch trình">
-            <Button
-              variant="contained"
-              color="primary"
-              aria-label="Chỉnh sửa lịch trình"
-              onClick={() => handleEdit(row)}
-              sx={{
-                minWidth: 0,
-                width: { xs: 36, sm: 34 },
-                height: { xs: 36, sm: 34 },
-                p: 0,
-                borderRadius: "8px",
-                boxShadow: "none",
-              }}
-            >
-              <EditOutlinedIcon sx={{ fontSize: 17 }} />
-            </Button>
-          </Tooltip>
+            <Tooltip title="Xuất lịch trình">
+              <Button
+                variant="outlined"
+                color="primary"
+                aria-label={`Xuất lịch trình ${row.title}`}
+                disabled={exportingId !== null}
+                onClick={() => handleExport(row)}
+                sx={(theme) => ({
+                  minWidth: 0,
+                  width: { xs: 36, sm: 34 },
+                  height: { xs: 36, sm: 34 },
+                  p: 0,
+                  borderRadius: "8px",
+                  borderColor: alpha(theme.palette.primary.main, 0.4),
+                })}
+              >
+                {isRowExporting ? (
+                  <CircularProgress size={15} color="inherit" />
+                ) : (
+                  <FileDownloadOutlinedIcon sx={{ fontSize: 17 }} />
+                )}
+              </Button>
+            </Tooltip>
 
-          <Tooltip title="Xóa lịch trình">
-            <Button
-              variant="contained"
-              color="error"
-              aria-label="Xóa lịch trình"
-              onClick={() => setItemToDelete(row)}
-              sx={{
-                minWidth: 0,
-                width: { xs: 36, sm: 34 },
-                height: { xs: 36, sm: 34 },
-                p: 0,
-                borderRadius: "8px",
-                boxShadow: "none",
-              }}
-            >
-              <DeleteOutlinedIcon sx={{ fontSize: 17 }} />
-            </Button>
-          </Tooltip>
-        </Box>
-      ),
+            <Tooltip title="Chỉnh sửa lịch trình">
+              <Button
+                variant="contained"
+                color="primary"
+                aria-label="Chỉnh sửa lịch trình"
+                onClick={() => handleEdit(row)}
+                sx={{
+                  minWidth: 0,
+                  width: { xs: 36, sm: 34 },
+                  height: { xs: 36, sm: 34 },
+                  p: 0,
+                  borderRadius: "8px",
+                  boxShadow: "none",
+                }}
+              >
+                <EditOutlinedIcon sx={{ fontSize: 17 }} />
+              </Button>
+            </Tooltip>
+
+            <Tooltip title="Xóa lịch trình">
+              <Button
+                variant="contained"
+                color="error"
+                aria-label="Xóa lịch trình"
+                onClick={() => setItemToDelete(row)}
+                sx={{
+                  minWidth: 0,
+                  width: { xs: 36, sm: 34 },
+                  height: { xs: 36, sm: 34 },
+                  p: 0,
+                  borderRadius: "8px",
+                  boxShadow: "none",
+                }}
+              >
+                <DeleteOutlinedIcon sx={{ fontSize: 17 }} />
+              </Button>
+            </Tooltip>
+          </Box>
+        );
+      },
     },
   ];
 
@@ -593,6 +643,8 @@ export const ItineraryListPage: React.FC = () => {
                   onView={handlePreview}
                   onEdit={handleEdit}
                   onDelete={(it) => setItemToDelete(it)}
+                  onExport={handleExport}
+                  isExporting={exportingId === item.id}
                 />
               ))}
             </Box>
