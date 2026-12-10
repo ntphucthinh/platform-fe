@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useUpdate } from "@refinedev/core";
+import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 import { AppResource } from "@/constants/resources";
 import { useUploadFile } from "@/hooks/common/useUploadFile";
 import { ITINERARY_ACTIVITY_CATEGORIES } from "@/constants/itinerary";
@@ -255,18 +256,7 @@ export function useUpdateItinerary(): UseUpdateItineraryResult {
         return { success: true, error: null };
       } catch (err: unknown) {
         setIsUploading(false);
-        const errObj = err as {
-          message?: string;
-          statusCode?: number;
-          body?: { error?: string; message?: string; msg?: string };
-        };
-        const message =
-          errObj?.body?.error ||
-          errObj?.body?.message ||
-          errObj?.body?.msg ||
-          errObj?.message ||
-          (err instanceof Error ? err.message : null) ||
-          "Lỗi kết nối khi cập nhật lịch trình.";
+        const message = getErrorMessage(err, "Lỗi kết nối khi cập nhật lịch trình.");
         setError(message);
         return { success: false, error: message, rawError: err };
       }

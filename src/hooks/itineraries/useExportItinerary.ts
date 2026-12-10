@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useDataProvider } from "@refinedev/core";
+import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 import { AppResource } from "@/constants/resources";
 
 export interface UseExportItineraryResult {
@@ -150,17 +151,7 @@ export function useExportItinerary(): UseExportItineraryResult {
 
         return { success: true, error: null };
       } catch (err: unknown) {
-        const errObj = err as {
-          message?: string;
-          body?: { error?: string; message?: string; msg?: string };
-        };
-        const message =
-          errObj?.body?.error ||
-          errObj?.body?.message ||
-          errObj?.body?.msg ||
-          errObj?.message ||
-          (err instanceof Error ? err.message : null) ||
-          "Lỗi kết nối khi xuất lịch trình.";
+        const message = getErrorMessage(err, "Lỗi kết nối khi xuất lịch trình.");
 
         setError(message);
         return { success: false, error: message, rawError: err };

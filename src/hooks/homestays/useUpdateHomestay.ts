@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useUpdate } from "@refinedev/core";
+import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 import { AppResource } from "@/constants/resources";
 import type {
   IHomestayFormData,
@@ -153,18 +154,7 @@ export function useUpdateHomestay(): UseUpdateHomestayResult {
         return { data: updatedItem, error: null };
       } catch (err: unknown) {
         setIsUploading(false);
-        const errObj = err as {
-          message?: string;
-          statusCode?: number;
-          body?: { error?: string; message?: string; msg?: string };
-        };
-        const message =
-          errObj?.body?.error ||
-          errObj?.body?.message ||
-          errObj?.body?.msg ||
-          errObj?.message ||
-          (err instanceof Error ? err.message : null) ||
-          "Lỗi khi cập nhật homestay.";
+        const message = getErrorMessage(err, "Lỗi khi cập nhật homestay.");
         setError(message);
         return { data: null, error: message, rawError: err };
       }

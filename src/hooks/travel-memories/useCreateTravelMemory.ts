@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useCreate } from "@refinedev/core";
+import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 import { AppResource } from "@/constants/resources";
 import { useUploadFile } from "@/hooks/common/useUploadFile";
 import type {
@@ -132,18 +133,7 @@ export function useCreateTravelMemory(): UseCreateTravelMemoryResult {
         return { success: true, error: null };
       } catch (err: unknown) {
         setIsUploading(false);
-        const errObj = err as {
-          message?: string;
-          statusCode?: number;
-          body?: { error?: string; message?: string; msg?: string };
-        };
-        const message =
-          errObj?.body?.error ||
-          errObj?.body?.message ||
-          errObj?.body?.msg ||
-          errObj?.message ||
-          (err instanceof Error ? err.message : null) ||
-          "Lỗi kết nối khi tạo mới kỷ niệm chuyến đi.";
+        const message = getErrorMessage(err, "Lỗi kết nối khi tạo mới kỷ niệm chuyến đi.");
         setError(message);
         return { success: false, error: message, rawError: err };
       }
