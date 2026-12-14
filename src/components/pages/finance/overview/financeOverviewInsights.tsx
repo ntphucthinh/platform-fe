@@ -415,7 +415,8 @@ export const FinanceCategoryBreakdownCard: React.FC<
 
 export interface FinanceOverviewBottomRowProps {
   monthlySummary: IFinanceMonthlySummary;
-  recentTransactions: IFinanceTransaction[];
+  recentExpenses: IFinanceTransaction[];
+  recentIncomes: IFinanceTransaction[];
   onNavigateTab: (tab: FinanceViewTab) => void;
 }
 
@@ -423,7 +424,8 @@ export const FinanceOverviewBottomRow: React.FC<
   FinanceOverviewBottomRowProps
 > = ({
   monthlySummary,
-  recentTransactions,
+  recentExpenses,
+  recentIncomes,
   onNavigateTab,
 }) => {
   const parsedMonth = dayjs(`${monthlySummary.month}-01`);
@@ -435,6 +437,194 @@ export const FinanceOverviewBottomRow: React.FC<
     monthlySummary.hasBudget &&
     (monthlySummary.budgetStatus === BudgetHealthStatus.Exceeded ||
       monthlySummary.remainingBudget < 0);
+
+  const visibleExpenses = recentExpenses.slice(0, 5);
+  const visibleIncomes = recentIncomes.slice(0, 5);
+  const totalRecentCount = recentExpenses.length + recentIncomes.length;
+  const displayedRecentCount = visibleExpenses.length + visibleIncomes.length;
+
+  const renderRecentTransactionColumn = (
+    items: IFinanceTransaction[],
+    type: TransactionType,
+  ) => {
+    const isExpense = type === TransactionType.Expense;
+    const columnTitle = isExpense ? "Khoản chi gần đây" : "Khoản thu gần đây";
+    const emptyText = isExpense
+      ? "Chưa có khoản chi nào trong tháng này."
+      : "Chưa có khoản thu nào trong tháng này.";
+
+    return (
+      <Box
+        sx={{
+          height: "100%",
+          borderRadius: "12px",
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
+          px: { xs: 1.5, sm: 2 },
+          py: { xs: 1.25, sm: 1.5 },
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            pb: 1,
+            mb: 0.5,
+            borderBottom: "1px solid",
+            borderColor: "divider",
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.85 }}>
+            <Box
+              sx={(theme) => ({
+                width: 8,
+                height: 8,
+                borderRadius: "4px",
+                bgcolor: isExpense
+                  ? theme.palette.error.main
+                  : theme.palette.success.main,
+                flexShrink: 0,
+              })}
+            />
+            <Typography
+              variant="subtitle2"
+              sx={{
+                fontWeight: 700,
+                fontSize: "0.825rem",
+                color: "text.primary",
+              }}
+            >
+              {columnTitle}
+            </Typography>
+          </Box>
+          <Typography
+            variant="caption"
+            sx={{
+              color: "text.secondary",
+              fontWeight: 600,
+              fontSize: "0.75rem",
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {items.length} giao dịch
+          </Typography>
+        </Box>
+
+        {items.length === 0 ? (
+          <Box
+            sx={{
+              flex: 1,
+              py: 4,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+            }}
+          >
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              {emptyText}
+            </Typography>
+          </Box>
+        ) : (
+          <Box sx={{ display: "flex", flexDirection: "column" }}>
+            {items.map((tx, idx) => {
+              const cat = getTransactionCategory(tx.category);
+              const formattedDate = dayjs(tx.date).isValid()
+                ? dayjs(tx.date).format("DD/MM/YYYY")
+                : tx.date;
+              const titleText = tx.note?.trim() ? tx.note : cat.label;
+
+              return (
+                <Box
+                  key={`${type}-${tx.id}-${idx}`}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1.5,
+                    py: 1.25,
+                    borderBottom:
+                      idx < items.length - 1 ? "1px solid" : "none",
+                    borderColor: "divider",
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.25,
+                      minWidth: 0,
+                    }}
+                  >
+                    <FinanceCategoryIcon
+                      category={cat.value}
+                      color={cat.color}
+                      size="medium"
+                    />
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontWeight: 700,
+                          color: "text.primary",
+                          fontSize: { xs: "0.84rem", sm: "0.875rem" },
+                          lineHeight: 1.3,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {titleText}
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "text.secondary",
+                          fontSize: "0.75rem",
+                          lineHeight: 1.35,
+                          mt: 0.2,
+                          display: "block",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {cat.label} • {formattedDate}
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  <Typography
+                    variant="body2"
+                    sx={(theme) => ({
+                      fontWeight: 700,
+                      fontSize: { xs: "0.85rem", sm: "0.925rem" },
+                      color: isExpense
+                        ? theme.palette.error.main
+                        : theme.palette.mode === "dark"
+                          ? theme.palette.success.light
+                          : theme.palette.success.dark,
+                      fontVariantNumeric: "tabular-nums",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    })}
+                  >
+                    {isExpense ? "-" : "+"}
+                    {formatVndCurrency(tx.amount)}
+                  </Typography>
+                </Box>
+              );
+            })}
+          </Box>
+        )}
+      </Box>
+    );
+  };
 
   return (
     <Grid container spacing={2.5} sx={{ alignItems: "flex-start" }}>
@@ -993,9 +1183,9 @@ export const FinanceOverviewBottomRow: React.FC<
                       fontVariantNumeric: "tabular-nums",
                     }}
                   >
-                    Hiển thị {Math.min(recentTransactions.length, 5)} /{" "}
-                    {monthlySummary.transactionCount || recentTransactions.length}{" "}
-                    giao dịch trong tháng
+                    Hiển thị {displayedRecentCount} /{" "}
+                    {monthlySummary.transactionCount || totalRecentCount} giao
+                    dịch trong tháng
                   </Typography>
                 </Box>
               </Box>
@@ -1015,7 +1205,7 @@ export const FinanceOverviewBottomRow: React.FC<
               />
             </Box>
 
-            {recentTransactions.length === 0 ? (
+            {totalRecentCount === 0 ? (
               <Box
                 sx={{
                   py: 5,
@@ -1031,108 +1221,24 @@ export const FinanceOverviewBottomRow: React.FC<
                 </Typography>
               </Box>
             ) : (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-                {recentTransactions.slice(0, 5).map((tx) => {
-                  const cat = getTransactionCategory(tx.category);
-                  const isExpense = tx.type === TransactionType.Expense;
-                  return (
-                    <Box
-                      key={tx.id}
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 1.5,
-                        px: 1.25,
-                        py: 1.1,
-                        borderRadius: "8px",
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1.25,
-                          minWidth: 0,
-                        }}
-                      >
-                        <FinanceCategoryIcon
-                          category={cat.value}
-                          color={cat.color}
-                          size="medium"
-                        />
-                        <Box sx={{ minWidth: 0 }}>
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              fontWeight: 600,
-                              color: "text.primary",
-                              fontSize: "0.85rem",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {tx.note?.trim() ? tx.note : cat.label}
-                          </Typography>
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 0.75,
-                              mt: 0.2,
-                            }}
-                          >
-                            {tx.note?.trim() && (
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  color: cat.color,
-                                  fontWeight: 600,
-                                  fontSize: "0.725rem",
-                                }}
-                              >
-                                {cat.label}
-                              </Typography>
-                            )}
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                color: "text.secondary",
-                                fontSize: "0.725rem",
-                                fontVariantNumeric: "tabular-nums",
-                              }}
-                            >
-                              {tx.note?.trim() ? "• " : ""}
-                              {dayjs(tx.date).isValid()
-                                ? dayjs(tx.date).format("DD/MM/YYYY")
-                                : tx.date}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </Box>
-
-                      <Typography
-                        variant="body2"
-                        sx={(theme) => ({
-                          fontWeight: 700,
-                          fontSize: "0.875rem",
-                          color: isExpense
-                            ? theme.palette.error.main
-                            : theme.palette.mode === "dark"
-                              ? theme.palette.success.light
-                              : theme.palette.success.dark,
-                          fontVariantNumeric: "tabular-nums",
-                          flexShrink: 0,
-                        })}
-                      >
-                        {isExpense ? "-" : "+"}
-                        {formatVndCurrency(tx.amount)}
-                      </Typography>
-                    </Box>
-                  );
-                })}
-              </Box>
+              <Grid
+                container
+                spacing={{ xs: 1.5, md: 2 }}
+                sx={{ alignItems: "stretch" }}
+              >
+                <Grid size={{ xs: 12, md: 6 }}>
+                  {renderRecentTransactionColumn(
+                    visibleExpenses,
+                    TransactionType.Expense,
+                  )}
+                </Grid>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  {renderRecentTransactionColumn(
+                    visibleIncomes,
+                    TransactionType.Income,
+                  )}
+                </Grid>
+              </Grid>
             )}
           </Box>
         </Card>

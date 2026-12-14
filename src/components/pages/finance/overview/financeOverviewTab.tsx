@@ -41,7 +41,8 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
   const {
     monthlySummary,
     categoryBreakdowns,
-    recentTransactions,
+    recentExpenses,
+    recentIncomes,
     refetch: refetchOverview,
   } = useFinanceOverview({
     month: selectedMonth,
@@ -238,7 +239,8 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
 
       <FinanceOverviewBottomRow
         monthlySummary={monthlySummary}
-        recentTransactions={recentTransactions}
+        recentExpenses={recentExpenses}
+        recentIncomes={recentIncomes}
         onNavigateTab={onNavigateTab}
       />
     </Box>

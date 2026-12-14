@@ -38,7 +38,8 @@ export interface UseFinanceOverviewOptions {
 export interface UseFinanceOverviewResult {
   monthlySummary: IFinanceMonthlySummary;
   categoryBreakdowns: ICategoryBreakdownItem[];
-  recentTransactions: IFinanceTransaction[];
+  recentExpenses: IFinanceTransaction[];
+  recentIncomes: IFinanceTransaction[];
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
@@ -183,12 +184,26 @@ export function useFinanceOverview(
     });
   }, [apiData, monthlySummary.totalExpense]);
 
-  const recentTransactions = useMemo<IFinanceTransaction[]>(() => {
-    const rawList = apiData?.recentTransactions ?? [];
+  const recentExpenses = useMemo<IFinanceTransaction[]>(() => {
+    const rawList = apiData?.recentExpense ?? [];
     return rawList.map((tx, idx) => ({
-      id: tx.id ?? idx + 1,
+      id: idx + 1,
       memberId: memberId ?? undefined,
-      type: tx.type,
+      type: tx.type || TransactionType.Expense,
+      amount: tx.amount,
+      category: tx.category,
+      note: tx.note ?? "",
+      date: tx.date,
+      createdAt: tx.createdAt,
+    }));
+  }, [apiData, memberId]);
+
+  const recentIncomes = useMemo<IFinanceTransaction[]>(() => {
+    const rawList = apiData?.recentIncome ?? [];
+    return rawList.map((tx, idx) => ({
+      id: idx + 1001,
+      memberId: memberId ?? undefined,
+      type: tx.type || TransactionType.Income,
       amount: tx.amount,
       category: tx.category,
       note: tx.note ?? "",
@@ -206,7 +221,8 @@ export function useFinanceOverview(
   return {
     monthlySummary,
     categoryBreakdowns,
-    recentTransactions,
+    recentExpenses,
+    recentIncomes,
     isLoading: query.isLoading,
     error: query.error
       ? getErrorMessage(query.error, DEFAULT_ERROR_MESSAGE)

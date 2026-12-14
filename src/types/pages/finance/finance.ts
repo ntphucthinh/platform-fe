@@ -5,11 +5,12 @@ import type {
   BudgetHealthStatus,
 } from "@/constants/finance";
 
-export interface IFinanceTransactionFields {
-  type: TransactionType;
-  amount: number;
-  category: TransactionCategory;
-  note: string;
+// ============================================================================
+// Shared / Base Contracts
+// ============================================================================
+
+export interface IFinanceApiResponse<TData> {
+  data: TData;
 }
 
 export interface IFinanceAmountSummary {
@@ -17,9 +18,21 @@ export interface IFinanceAmountSummary {
   totalIncome: number;
 }
 
-export interface IFinanceApiResponse<TData> {
-  data: TData;
+export interface IFinanceCategoryStats {
+  totalAmount: number;
+  transactionCount: number;
 }
+
+export interface IFinanceTransactionFields {
+  type: TransactionType;
+  amount: number;
+  category: TransactionCategory;
+  note: string;
+}
+
+// ============================================================================
+// Members
+// ============================================================================
 
 export interface IFinanceMember {
   id: number;
@@ -27,21 +40,41 @@ export interface IFinanceMember {
   createdAt?: string;
 }
 
-export interface IFinanceTransaction extends IFinanceTransactionFields {
+// ============================================================================
+// Transactions
+// ============================================================================
+
+export interface IFinanceTransactionApiItem extends IFinanceTransactionFields {
   id: number;
-  memberId?: number;
+}
+
+export interface IFinanceOverviewRecentTransactionApiItem
+  extends IFinanceTransactionFields {
   date: string;
   createdAt: string;
+}
+
+export interface IFinanceTransaction
+  extends IFinanceOverviewRecentTransactionApiItem {
+  id: number;
+  memberId?: number;
+}
+
+export interface ICreateFinanceTransactionPayload
+  extends IFinanceTransactionFields {
+  memberId: number;
+  transactionDate: string;
+}
+
+export interface IFinanceQuickFormData extends IFinanceTransactionFields {
+  memberId?: number;
+  date: string;
 }
 
 export interface IFinanceCalendarDaySummary {
   expenseAmount: number;
   incomeAmount: number;
   transactionCount: number;
-}
-
-export interface IFinanceTransactionApiItem extends IFinanceTransactionFields {
-  id: number;
 }
 
 export interface IFinanceCalendarDayData {
@@ -58,23 +91,18 @@ export interface IFinanceTransactionsApiData {
 export type IFinanceTransactionsApiResponse =
   IFinanceApiResponse<IFinanceTransactionsApiData>;
 
-export interface ICreateFinanceTransactionPayload
-  extends IFinanceTransactionFields {
+// ============================================================================
+// Budgets
+// ============================================================================
+
+export interface IUpdateFinanceBudgetPayload {
   memberId: number;
-  transactionDate: string;
-}
-
-export interface IFinanceQuickFormData extends IFinanceTransactionFields {
-  memberId?: number;
-  date: string;
-}
-
-export interface IMonthlyBudget {
-  id?: number;
-  memberId?: number;
-  month: string;
   monthlyLimit: number;
-  hasBudget?: boolean;
+}
+
+export interface ICreateFinanceBudgetPayload
+  extends IUpdateFinanceBudgetPayload {
+  month: string;
 }
 
 export interface IMonthlyBudgetFormData {
@@ -83,32 +111,33 @@ export interface IMonthlyBudgetFormData {
   monthlyLimit: number;
 }
 
-export interface ICreateFinanceBudgetPayload {
-  memberId: number;
-  month: string;
-  monthlyLimit: number;
+export interface IMonthlyBudget extends IMonthlyBudgetFormData {
+  id?: number;
+  hasBudget?: boolean;
 }
 
-export interface IUpdateFinanceBudgetPayload {
-  memberId: number;
-  monthlyLimit: number;
+export interface IFinanceBudgetRecord extends IUpdateFinanceBudgetPayload {
+  id: number;
 }
 
 export interface IFinanceBudgetApiData {
-  budget: {
-    id: number;
-    memberId: number;
-    monthlyLimit: number;
-  } | null;
+  budget: IFinanceBudgetRecord | null;
   month: string;
   summary: IFinanceAmountSummary;
 }
 
-export interface ICategoryBreakdownItem {
+// ============================================================================
+// Overview
+// ============================================================================
+
+export interface ICategoryBreakdownItem extends IFinanceCategoryStats {
   category: (typeof TRANSACTION_CATEGORY_OPTIONS)[number];
-  totalAmount: number;
-  transactionCount: number;
   percentageOfTotal: number;
+}
+
+export interface IFinanceOverviewCategoryBreakdownApiItem
+  extends IFinanceCategoryStats {
+  category: TransactionCategory;
 }
 
 export interface IFinanceOverviewBudgetApiData {
@@ -116,19 +145,6 @@ export interface IFinanceOverviewBudgetApiData {
   monthlyLimit: number | null;
   remainingAmount: number | null;
   spentAmount: number;
-}
-
-export interface IFinanceOverviewCategoryBreakdownApiItem {
-  category: TransactionCategory;
-  totalAmount: number;
-  transactionCount: number;
-}
-
-export interface IFinanceOverviewRecentTransactionApiItem
-  extends IFinanceTransactionFields {
-  id?: number;
-  createdAt: string;
-  date: string;
 }
 
 export interface IFinanceOverviewSummaryApiData extends IFinanceAmountSummary {
@@ -140,13 +156,13 @@ export interface IFinanceOverviewApiData {
   budget: IFinanceOverviewBudgetApiData;
   categoryBreakdown: IFinanceOverviewCategoryBreakdownApiItem[];
   month: string;
-  recentTransactions: IFinanceOverviewRecentTransactionApiItem[];
+  recentExpense: IFinanceOverviewRecentTransactionApiItem[];
+  recentIncome: IFinanceOverviewRecentTransactionApiItem[];
   summary: IFinanceOverviewSummaryApiData;
 }
 
-export interface IFinanceMonthlySummary extends IFinanceAmountSummary {
+export interface IFinanceMonthlySummary extends IFinanceOverviewSummaryApiData {
   month: string;
-  netBalance: number;
   hasBudget: boolean;
   monthlyBudgetLimit: number;
   remainingBudget: number;
@@ -154,5 +170,4 @@ export interface IFinanceMonthlySummary extends IFinanceAmountSummary {
   budgetStatus: BudgetHealthStatus;
   averageDailyExpense: number;
   totalDaysInMonth: number;
-  transactionCount: number;
 }
