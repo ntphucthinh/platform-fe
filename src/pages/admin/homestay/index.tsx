@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { alpha } from "@mui/material/styles";
 import { useLocation } from "react-router-dom";
 import { useCustomOpenNotification } from "@/hooks/common/useCustomOpenNotification";
@@ -30,8 +30,6 @@ import type {
   IHomestayItem,
 } from "@/types/pages/homestay/homestay";
 import { DeleteConfirmDialog } from "@/components/common/deleteConfirmDialog";
-import { HomestayFormDialog } from "@/components/pages/homestay/homestayFormDialog";
-import { HomestayDetailDialog } from "@/components/pages/homestay/homestayDetailDialog";
 import { AdminHomestayCard } from "@/components/pages/homestay/adminHomestayCard";
 import { CardPagination } from "@/components/ui/pagination/cardPagination";
 import { useHomestayList } from "@/hooks/homestays/useHomestayList";
@@ -40,6 +38,13 @@ import { useUpdateHomestay } from "@/hooks/homestays/useUpdateHomestay";
 import { useDeleteHomestay } from "@/hooks/homestays/useDeleteHomestay";
 import { formatRoomPrice } from "@/constants/homestay";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
+
+const HomestayFormDialog = React.lazy(
+  () => import("@/components/pages/homestay/homestayFormDialog"),
+);
+const HomestayDetailDialog = React.lazy(
+  () => import("@/components/pages/homestay/homestayDetailDialog"),
+);
 
 function CustomNoRowsOverlay() {
   return (
@@ -106,29 +111,33 @@ export const AdminHomestayPage: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const { showSuccess, handleShowError } = useCustomOpenNotification();
 
-  // Client-side search filtering
-  const filteredHomestays = homestays.filter((h) => {
-    const term = searchTerm.toLowerCase();
-    const matchesRoom = (h.rooms || []).some((r) => {
-      const formatted = formatRoomPrice(
-        r.priceAmount,
-        r.priceUnit,
-      ).toLowerCase();
+  // Client-side search filtering (memoized)
+  const filteredHomestays = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return homestays;
+
+    return homestays.filter((h) => {
+      const matchesRoom = (h.rooms || []).some((r) => {
+        const formatted = formatRoomPrice(
+          r.priceAmount,
+          r.priceUnit,
+        ).toLowerCase();
+        return (
+          r.name.toLowerCase().includes(term) ||
+          (r.description ?? "").toLowerCase().includes(term) ||
+          (r.priceAmount ? String(r.priceAmount).includes(term) : false) ||
+          formatted.includes(term)
+        );
+      });
+
       return (
-        r.name.toLowerCase().includes(term) ||
-        (r.description ?? "").toLowerCase().includes(term) ||
-        (r.priceAmount ? String(r.priceAmount).includes(term) : false) ||
-        formatted.includes(term)
+        (h.name ?? "").toLowerCase().includes(term) ||
+        (h.address ?? h.location ?? "").toLowerCase().includes(term) ||
+        (h.description ?? "").toLowerCase().includes(term) ||
+        matchesRoom
       );
     });
-
-    return (
-      (h.name ?? "").toLowerCase().includes(term) ||
-      (h.address ?? h.location ?? "").toLowerCase().includes(term) ||
-      (h.description ?? "").toLowerCase().includes(term) ||
-      matchesRoom
-    );
-  });
+  }, [homestays, searchTerm]);
 
   // Open Create Dialog
   const handleOpenCreate = () => {
@@ -663,24 +672,32 @@ export const AdminHomestayPage: React.FC = () => {
         )}
       </Box>
 
-      {/* Modals & Dialogs */}
+      {/* Modals & Dialogs (Lazy-loaded on demand) */}
       {formDialogOpen && (
-        <HomestayFormDialog
-          key={
-            selectedHomestay?.id ? `edit-${selectedHomestay.id}` : "create-new"
-          }
-          open={formDialogOpen}
-          initialData={selectedHomestay}
-          onClose={() => setFormDialogOpen(false)}
-          onSubmit={handleFormSubmit}
-        />
+        <React.Suspense fallback={null}>
+          <HomestayFormDialog
+            key={
+              selectedHomestay?.id
+                ? `edit-${selectedHomestay.id}`
+                : "create-new"
+            }
+            open={formDialogOpen}
+            initialData={selectedHomestay}
+            onClose={() => setFormDialogOpen(false)}
+            onSubmit={handleFormSubmit}
+          />
+        </React.Suspense>
       )}
 
-      <HomestayDetailDialog
-        open={detailDialogOpen}
-        homestay={homestayToView}
-        onClose={() => setDetailDialogOpen(false)}
-      />
+      {detailDialogOpen && (
+        <React.Suspense fallback={null}>
+          <HomestayDetailDialog
+            open={detailDialogOpen}
+            homestay={homestayToView}
+            onClose={() => setDetailDialogOpen(false)}
+          />
+        </React.Suspense>
+      )}
 
       <DeleteConfirmDialog
         open={Boolean(homestayToDelete)}

@@ -269,3 +269,5 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
     </Dialog>
   );
 };
+
+export default HomestayDetailDialog;

@@ -14,7 +14,6 @@ import {
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
-import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
 import MapIcon from "@mui/icons-material/Map";
 import ErrorOutlinedIcon from "@mui/icons-material/ErrorOutlined";
 import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
@@ -22,6 +21,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { PublicHeader } from "@/components/pages/homestay/publicHeader";
 import { PublicFooter } from "@/components/pages/homestay/publicFooter";
 import { HomestayGallery } from "@/components/pages/homestay/homestayGallery";
+import { HomestayPublicInfoCard } from "@/components/pages/homestay/detail/homestayPublicInfoCard";
 import type { HomestayRoom } from "@/types/pages/homestay/homestay";
 import { useHomestayDetail } from "@/hooks/homestays/useHomestayDetail";
 import { formatRoomPrice } from "@/constants/homestay";
@@ -406,218 +406,15 @@ export const HomestayDetailPage: React.FC = () => {
 
           {/* Right Column: Selected Room Information Panel */}
           <Grid size={{ xs: 12, lg: 5 }}>
-            <Paper
-              elevation={0}
-              sx={(theme) => ({
-                p: { xs: 2, sm: 3.5 },
-                borderRadius: "20px",
-                bgcolor: "background.paper",
-                border: "1px solid",
-                borderColor: "divider",
-                position: { lg: "sticky" },
-                top: 96,
-                boxShadow:
-                  theme.palette.mode === "dark"
-                    ? "0 10px 25px -5px rgba(0, 0, 0, 0.45)"
-                    : "0 10px 25px -5px rgba(15, 23, 42, 0.05)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 3,
-              })}
-            >
-              {/* Active Room Title Banner */}
-              <Box>
-                <Typography
-                  variant="caption"
-                  sx={{
-                    color: "text.secondary",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.04em",
-                    display: "block",
-                    mb: 0.5,
-                  }}
-                >
-                  Thông tin phòng đang chọn
-                </Typography>
-                <Typography
-                  variant="h5"
-                  sx={{ fontWeight: 800, color: "text.primary" }}
-                >
-                  {roomName}
-                </Typography>
-              </Box>
-
-              {/* 1. Room Rental Price */}
-              <Box
-                sx={(theme) => ({
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.5,
-                  p: 2.5,
-                  bgcolor: alpha(theme.palette.primary.main, 0.08),
-                  borderRadius: "14px",
-                  border: "1px solid",
-                  borderColor: alpha(theme.palette.primary.main, 0.25),
-                })}
-              >
-                <Box
-                  sx={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: "10px",
-                    bgcolor: "primary.main",
-                    color: "primary.contrastText",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <AttachMoneyIcon sx={{ fontSize: 26 }} />
-                </Box>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: "text.secondary",
-                      fontWeight: 700,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.04em",
-                      display: "block",
-                    }}
-                  >
-                    Giá thuê phòng
-                  </Typography>
-                  <Typography
-                    sx={{
-                      fontWeight: 800,
-                      fontSize: "1.25rem",
-                      color: "primary.main",
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {roomPriceText}
-                  </Typography>
-                </Box>
-              </Box>
-
-              {/* 2. Room Description */}
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                <Typography
-                  variant="subtitle1"
-                  sx={{ fontWeight: 800, color: "text.primary" }}
-                >
-                  Mô tả loại phòng
-                </Typography>
-                {roomDescription && roomDescription.trim() !== "" ? (
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: "text.primary",
-                      lineHeight: 1.75,
-                      whiteSpace: "pre-line",
-                      fontSize: "0.9375rem",
-                    }}
-                  >
-                    {roomDescription}
-                  </Typography>
-                ) : (
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "text.disabled", fontStyle: "italic" }}
-                  >
-                    Chưa có thông tin mô tả chi tiết cho loại phòng này.
-                  </Typography>
-                )}
-              </Box>
-
-              {/* General Homestay Description (if provided and differs from room description) */}
-              {homestay.description &&
-                homestay.description.trim() !== "" &&
-                homestay.description !== roomDescription && (
-                  <Box
-                    sx={{
-                      p: 2,
-                      bgcolor: "background.default",
-                      borderRadius: "12px",
-                      border: "1px solid",
-                      borderColor: "divider",
-                    }}
-                  >
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        fontWeight: 700,
-                        color: "text.primary",
-                        textTransform: "uppercase",
-                        display: "block",
-                        mb: 0.5,
-                      }}
-                    >
-                      Tổng quan về {homestay.name}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        color: "text.secondary",
-                        lineHeight: 1.6,
-                        whiteSpace: "pre-line",
-                        fontSize: "0.85rem",
-                      }}
-                    >
-                      {homestay.description}
-                    </Typography>
-                  </Box>
-                )}
-
-              {/* 3. Google Maps Button (below Description, if mapUrl is available) */}
-              {mapUrl && (
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  startIcon={<MapIcon />}
-                  href={mapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={(theme) => ({
-                    textTransform: "none",
-                    borderRadius: "12px",
-                    fontWeight: 700,
-                    py: 1.4,
-                    fontSize: "0.9375rem",
-                    borderColor: "primary.main",
-                    color: "primary.main",
-                    "&:hover": {
-                      bgcolor: alpha(theme.palette.primary.main, 0.08),
-                      borderColor: "primary.dark",
-                    },
-                  })}
-                >
-                  Xem trên Google Map
-                </Button>
-              )}
-
-              {/* 4. Explore-more Homestays Button */}
-              <Button
-                fullWidth
-                variant="contained"
-                size="large"
-                onClick={() => navigate("/")}
-                sx={(theme) => ({
-                  textTransform: "none",
-                  borderRadius: "12px",
-                  fontWeight: 700,
-                  py: 1.5,
-                  fontSize: "0.9375rem",
-                  bgcolor: "primary.main",
-                  boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.25)}`,
-                  "&:hover": { bgcolor: "primary.dark" },
-                })}
-              >
-                Khám Phá Thêm Homestay
-              </Button>
-            </Paper>
+            <HomestayPublicInfoCard
+              homestayName={homestay.name}
+              homestayDescription={homestay.description}
+              roomName={roomName}
+              roomPriceText={roomPriceText}
+              roomDescription={roomDescription}
+              mapUrl={mapUrl}
+              onExploreMore={() => navigate("/")}
+            />
           </Grid>
         </Grid>
       </Container>

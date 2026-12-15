@@ -5,7 +5,8 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import { isDefaultNoImage, isVideoMedia } from "@/constants/homestay";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
-import { ImageLightbox } from "./imageLightbox";
+
+const ImageLightbox = React.lazy(() => import("./imageLightbox"));
 
 export interface HomestayGalleryProps {
   mainImage: string;
@@ -613,16 +614,20 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
         </Box>
       )}
 
-      {/* 3. Fullscreen Lightbox Modal */}
-      <ImageLightbox
-        isOpen={isLightboxOpen && !hasNoValidImages}
-        images={allImages}
-        currentIndex={safeIndex}
-        title={title}
-        onClose={() => setIsLightboxOpen(false)}
-        onNavigate={(newIndex) => setSelectedIndex(newIndex)}
-        triggerRef={mainImageFrameRef}
-      />
+      {/* 3. Fullscreen Lightbox Modal (Lazy-loaded on demand) */}
+      {isLightboxOpen && !hasNoValidImages && (
+        <React.Suspense fallback={null}>
+          <ImageLightbox
+            isOpen
+            images={allImages}
+            currentIndex={safeIndex}
+            title={title}
+            onClose={() => setIsLightboxOpen(false)}
+            onNavigate={(newIndex) => setSelectedIndex(newIndex)}
+            triggerRef={mainImageFrameRef}
+          />
+        </React.Suspense>
+      )}
     </Box>
   );
 };

@@ -593,3 +593,5 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     document.body
   );
 };
+
+export default ImageLightbox;
