@@ -32,7 +32,7 @@ export interface ActivityModalState {
   activityIndex: number | null;
   time: string;
   title: string;
-  type: ItineraryActivityType;
+  type: ItineraryActivityType | null;
   duration: string;
   location: string;
   mapUrl: string;
@@ -68,10 +68,35 @@ export function useItineraryForm({
       ? initialData.durationNights
       : Math.max(0, initialDaysCount - 1);
 
+  const initialDays: IItineraryDay[] =
+    initialData?.days && initialData.days.length > 0
+      ? initialData.days.map((d) => ({
+          ...d,
+          dayTipsText: d.dayTipsText ?? (d.dayTips || []).join("\n"),
+        }))
+      : [
+          {
+            id: 1,
+            dayNumber: 1,
+            title: "Ngày 1 – Bắt đầu hành trình",
+            subtitle: "",
+            date: "",
+            summary: "",
+            coverImage: "",
+            imagePath: null,
+            imageFile: null,
+            activities: [],
+            dayTips: [],
+            dayTipsText: "",
+          },
+        ];
+
   const {
     register,
     control,
     setValue,
+    getValues,
+    clearErrors,
     handleSubmit: handleFormSubmit,
     formState: { errors, isSubmitting },
   } = useForm<IItineraryFormData>({
@@ -87,6 +112,16 @@ export function useItineraryForm({
       suitableFor: initialData?.suitableFor || "Cặp đôi, nhóm bạn, gia đình",
       description: initialData?.description || "",
       coverImage: initialData?.coverImage || "",
+      coverImageFile: null,
+      coverImagePath: initialData?.coverImagePath ?? null,
+      themes:
+        initialData?.themes && initialData.themes.length > 0
+          ? initialData.themes
+          : [],
+      travelTipsText:
+        initialData?.travelTips?.join("\n") ||
+        "Thời gian di chuyển có thể thay đổi tùy tình hình giao thông.\nNên chuẩn bị trang phục phù hợp với thời tiết điểm đến.\nLịch trình có thể tùy chỉnh linh hoạt theo nhu cầu thực tế.",
+      days: initialDays,
     },
   });
 
@@ -96,6 +131,36 @@ export function useItineraryForm({
   const suitableFor = useWatch({ control, name: "suitableFor" }) ?? "";
   const description = useWatch({ control, name: "description" }) ?? "";
   const coverImage = useWatch({ control, name: "coverImage" }) ?? "";
+  const watchedThemes = useWatch({ control, name: "themes" });
+  const themes = useMemo(() => watchedThemes ?? [], [watchedThemes]);
+  const travelTipsText = useWatch({ control, name: "travelTipsText" }) ?? "";
+  const watchedDays = useWatch({ control, name: "days" });
+  const days = useMemo(() => watchedDays ?? [], [watchedDays]);
+
+  const setThemes = useCallback(
+    (next: string[] | ((prev: string[]) => string[])) => {
+      const current = getValues("themes") ?? [];
+      const resolved = typeof next === "function" ? next(current) : next;
+      setValue("themes", resolved, { shouldDirty: true });
+    },
+    [getValues, setValue],
+  );
+
+  const setTravelTipsText = useCallback(
+    (val: string) => {
+      setValue("travelTipsText", val, { shouldDirty: true });
+    },
+    [setValue],
+  );
+
+  const setDays = useCallback(
+    (next: IItineraryDay[] | ((prev: IItineraryDay[]) => IItineraryDay[])) => {
+      const current = getValues("days") ?? [];
+      const resolved = typeof next === "function" ? next(current) : next;
+      setValue("days", resolved, { shouldDirty: true });
+    },
+    [getValues, setValue],
+  );
 
   // 2. Selected location object for Autocomplete
   const selectedLocation = useMemo(() => {
@@ -128,13 +193,7 @@ export function useItineraryForm({
     return null;
   }, [travelLocationsSelections, locationData, locationId, destination]);
 
-  // 3. Themes state & display
-  const [themes, setThemes] = useState<string[]>(
-    initialData?.themes && initialData.themes.length > 0
-      ? initialData.themes
-      : [],
-  );
-
+  // 3. Themes display state (UI-only expansion toggle)
   const INITIAL_THEMES_COUNT = 10;
   const [isThemesExpanded, setIsThemesExpanded] = useState(false);
 
@@ -188,13 +247,7 @@ export function useItineraryForm({
 
   const canToggleThemes = availableThemeNames.length > INITIAL_THEMES_COUNT;
 
-  // 4. Travel Tips Text
-  const [travelTipsText, setTravelTipsText] = useState(
-    initialData?.travelTips?.join("\n") ||
-      "Thời gian di chuyển có thể thay đổi tùy tình hình giao thông.\nNên chuẩn bị trang phục phù hợp với thời tiết điểm đến.\nLịch trình có thể tùy chỉnh linh hoạt theo nhu cầu thực tế.",
-  );
-
-  // 5. Object URL Memory Management
+  // 4. Object URL Memory Management
   const createdObjectUrlsRef = useRef<Set<string>>(new Set());
 
   const registerObjectUrl = useCallback((url: string) => {
@@ -216,39 +269,7 @@ export function useItineraryForm({
     };
   }, []);
 
-  // 5b. Cover image file & storage path tracking
-  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
-  const [coverImagePath, setCoverImagePath] = useState<string | null>(
-    initialData?.coverImagePath ?? null,
-  );
-
-  // 6. Days state
-  const [days, setDays] = useState<IItineraryDay[]>(() => {
-    if (initialData?.days && initialData.days.length > 0) {
-      return initialData.days.map((d) => ({
-        ...d,
-        dayTipsText: d.dayTipsText ?? (d.dayTips || []).join("\n"),
-      }));
-    }
-    return [
-      {
-        id: Date.now(),
-        dayNumber: 1,
-        title: "Ngày 1 – Bắt đầu hành trình",
-        subtitle: "",
-        date: "",
-        summary: "",
-        coverImage: "",
-        imagePath: null,
-        imageFile: null,
-        activities: [],
-        dayTips: [],
-        dayTipsText: "",
-      },
-    ];
-  });
-
-  // 7. Active Day Index for Tabbed Wizard Authoring
+  // 5. Active Day Index for Tabbed Wizard Authoring
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
   const safeActiveDayIndex = Math.min(
     Math.max(0, activeDayIndex),
@@ -288,7 +309,7 @@ export function useItineraryForm({
     activityIndex: null,
     time: "08:00",
     title: "",
-    type: "Tham quan",
+    type: null,
     duration: "60",
     location: "",
     mapUrl: "",
@@ -307,8 +328,8 @@ export function useItineraryForm({
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
       const previewUrl = registerObjectUrl(URL.createObjectURL(file));
-      setCoverImageFile(file);
-      setCoverImagePath(null);
+      setValue("coverImageFile", file, { shouldDirty: true });
+      setValue("coverImagePath", null, { shouldDirty: true });
       setValue("coverImage", previewUrl, { shouldDirty: true });
     }
     if (coverInputRef.current) {
@@ -447,7 +468,7 @@ export function useItineraryForm({
       activityIndex: null,
       time: "08:00",
       title: "",
-      type: "Tham quan",
+      type: null,
       duration: "60",
       location: "",
       mapUrl: "",
@@ -592,7 +613,8 @@ export function useItineraryForm({
   // 16. Validation & Submit via React Hook Form + Yup
   const handleSave = handleFormSubmit(
     async (values) => {
-      const emptyTitleDayIndex = days.findIndex((d) => !d.title.trim());
+      const formDays = values.days || [];
+      const emptyTitleDayIndex = formDays.findIndex((d) => !d.title.trim());
       if (emptyTitleDayIndex !== -1) {
         setActiveDayIndex(emptyTitleDayIndex);
         return;
@@ -602,15 +624,17 @@ export function useItineraryForm({
         values.locationId ??
         (selectedLocation ? Number(selectedLocation.value) : null);
 
-      const tips = travelTipsText
+      const tips = (values.travelTipsText || "")
         .split("\n")
         .map((t) => t.trim())
         .filter(Boolean);
 
+      const formThemes = values.themes || [];
+
       // Map selected theme names to numeric themeIds
       const resolvedThemeIds: number[] = [];
       const seenThemeIds = new Set<number>();
-      themes.forEach((themeName) => {
+      formThemes.forEach((themeName) => {
         const normalized = themeName.trim().toLowerCase();
         if (!normalized) return;
 
@@ -642,7 +666,7 @@ export function useItineraryForm({
 
       const hasValidCoverImage = !isDefaultNoImage(values.coverImage);
 
-      const finalDays = days.length;
+      const finalDays = formDays.length;
       const finalNights = Math.max(0, finalDays - 1);
 
       const payload: ICreateItineraryInput = {
@@ -654,12 +678,16 @@ export function useItineraryForm({
         duration: `${finalDays} ngày ${finalNights} đêm`,
         description: (values.description || "").trim(),
         coverImage: hasValidCoverImage ? values.coverImage : "",
-        coverImagePath: hasValidCoverImage ? coverImagePath : null,
-        coverImageFile: hasValidCoverImage ? coverImageFile : null,
+        coverImagePath: hasValidCoverImage
+          ? (values.coverImagePath ?? null)
+          : null,
+        coverImageFile: hasValidCoverImage
+          ? (values.coverImageFile ?? null)
+          : null,
         suitableFor: values.suitableFor,
-        themes,
+        themes: formThemes,
         themeIds: resolvedThemeIds,
-        days,
+        days: formDays,
         travelTips: tips,
         featuredImages: initialData?.featuredImages || [
           {
@@ -673,7 +701,13 @@ export function useItineraryForm({
 
       await onSubmit(payload);
     },
-    () => {
+    (formErrors) => {
+      const currentDays = getValues("days") ?? [];
+      const emptyTitleDayIndex = currentDays.findIndex((d) => !d.title.trim());
+      if (emptyTitleDayIndex !== -1 && !formErrors.title) {
+        setActiveDayIndex(emptyTitleDayIndex);
+        return;
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
   );
@@ -715,6 +749,7 @@ export function useItineraryForm({
     register,
     control,
     setValue,
+    clearErrors,
     errors,
     isSubmitting,
     title,

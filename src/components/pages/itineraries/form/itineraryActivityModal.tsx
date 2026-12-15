@@ -1,4 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import type { InferType } from "yup";
 import {
   Dialog,
   DialogTitle,
@@ -15,6 +18,8 @@ import {
   Box,
   Button,
   InputAdornment,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
@@ -24,7 +29,9 @@ import type { ItineraryActivityType } from "@/types/pages/itineraries/itinerary"
 import { ITINERARY_ACTIVITY_CATEGORIES } from "@/constants/itinerary";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import type { ActivityModalState } from "@/hooks/itineraries/useItineraryForm";
-import { validateItineraryActivity } from "@/schemas/itineraries/itinerarySchema";
+import { itineraryActivitySchema } from "@/schemas/itineraries/itinerarySchema";
+
+type IActivityFormValues = InferType<typeof itineraryActivitySchema>;
 
 export interface ItineraryActivityModalProps {
   activityModal: ActivityModalState;
@@ -42,41 +49,99 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
   handleActivityImageUpload,
 }) => {
   const { resolveSrc, markFailed } = useThemeImageFallback();
-  const activityErrors = validateItineraryActivity(activityModal);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+  const {
+    setValue,
+    reset,
+    clearErrors,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<IActivityFormValues>({
+    resolver: yupResolver(itineraryActivitySchema),
+    defaultValues: {
+      title: activityModal.title,
+      time: activityModal.time,
+      type: activityModal.type ?? "",
+      duration: activityModal.duration,
+      location: activityModal.location,
+      mapUrl: activityModal.mapUrl,
+      description: activityModal.description,
+      image: activityModal.image,
+    },
+  });
+
+  useEffect(() => {
+    if (activityModal.open) {
+      reset({
+        title: activityModal.title,
+        time: activityModal.time,
+        type: activityModal.type ?? "",
+        duration: activityModal.duration,
+        location: activityModal.location,
+        mapUrl: activityModal.mapUrl,
+        description: activityModal.description,
+        image: activityModal.image,
+      });
+      clearErrors();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activityModal.open, reset, clearErrors]);
+
+  const handleClose = () => {
+    clearErrors();
+    setActivityModal((prev) => ({ ...prev, open: false }));
+  };
+
+  const handleConfirmClick = handleSubmit(() => {
+    handleSaveActivity();
+  });
 
   return (
     <Dialog
       open={activityModal.open}
-      onClose={() => setActivityModal((prev) => ({ ...prev, open: false }))}
+      onClose={handleClose}
+      fullScreen={isMobile}
       maxWidth="sm"
       fullWidth
-      sx={{
-        "& .MuiDialog-container": {
-          alignItems: "center",
-          justifyContent: "center",
-          px: { xs: 1.5, sm: 2 },
-          py: {
-            xs: "calc(12px + env(safe-area-inset-top, 0px))",
-            sm: 2,
-          },
-        },
-      }}
+      sx={
+        isMobile
+          ? undefined
+          : {
+              "& .MuiDialog-container": {
+                alignItems: "center",
+                justifyContent: "center",
+                px: 2,
+                py: 2,
+              },
+            }
+      }
       slotProps={{
         paper: {
-          sx: {
-            borderRadius: "16px",
-            overflow: "hidden",
-            width: { xs: "100%", sm: "auto" },
-            maxWidth: { xs: "100%", sm: "sm" },
-            m: 0,
-            maxHeight: {
-              xs: "calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))",
-              sm: "calc(100dvh - 48px)",
-              md: "calc(100vh - 64px)",
-            },
-            display: "flex",
-            flexDirection: "column",
-          },
+          sx: isMobile
+            ? {
+                borderRadius: 0,
+                width: "100%",
+                height: "100dvh",
+                maxHeight: "100dvh",
+                m: 0,
+                display: "flex",
+                flexDirection: "column",
+                bgcolor: "background.paper",
+              }
+            : {
+                borderRadius: "14px",
+                overflow: "hidden",
+                maxWidth: "sm",
+                m: 0,
+                maxHeight: {
+                  sm: "calc(100dvh - 48px)",
+                  md: "calc(100vh - 64px)",
+                },
+                display: "flex",
+                flexDirection: "column",
+              },
         },
       }}
     >
@@ -86,13 +151,22 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          pb: 1,
+          px: { xs: 2, sm: 3 },
+          pt: {
+            xs: "calc(12px + env(safe-area-inset-top, 0px))",
+            sm: 2,
+          },
+          pb: { xs: 1.25, sm: 1 },
         }}
       >
         <Typography
           variant="h6"
           component="h2"
-          sx={{ fontWeight: 700, color: "text.primary" }}
+          sx={{
+            fontWeight: 700,
+            color: "text.primary",
+            fontSize: { xs: "1rem", sm: "1.25rem" },
+          }}
         >
           {activityModal.activityIndex !== null
             ? "Chỉnh sửa hoạt động"
@@ -100,8 +174,18 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
         </Typography>
         <IconButton
           size="small"
-          onClick={() =>
-            setActivityModal((prev) => ({ ...prev, open: false }))
+          aria-label="Đóng"
+          onClick={handleClose}
+          sx={
+            isMobile
+              ? {
+                  width: 36,
+                  height: 36,
+                  borderRadius: "8px",
+                  border: "1px solid",
+                  borderColor: "divider",
+                }
+              : undefined
           }
         >
           <CloseIcon fontSize="small" />
@@ -110,25 +194,34 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
 
       <DialogContent
         dividers
-        sx={{ display: "flex", flexDirection: "column", gap: 2.25 }}
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: { xs: 2, sm: 2.25 },
+          px: { xs: 2, sm: 3 },
+          py: { xs: 2, sm: 2.5 },
+        }}
       >
         {/* Row 1: Tên hoạt động (Full width) */}
         <TextField
           label="Tên hoạt động"
           placeholder="Ví dụ: Ăn sáng tại chợ địa phương"
           value={activityModal.title}
-          onChange={(e) =>
-            setActivityModal((prev) => ({ ...prev, title: e.target.value }))
-          }
+          onChange={(e) => {
+            const val = e.target.value;
+            setActivityModal((prev) => ({ ...prev, title: val }));
+            setValue("title", val);
+            if (errors.title) clearErrors("title");
+          }}
           slotProps={{ htmlInput: { maxLength: 200 } }}
           required
           fullWidth
-          error={Boolean(activityErrors.title)}
-          helperText={activityErrors.title}
+          error={Boolean(errors.title)}
+          helperText={errors.title?.message}
         />
 
         {/* Row 2: Danh mục hoạt động (Category - không được null) */}
-        <FormControl fullWidth required error={Boolean(activityErrors.type)}>
+        <FormControl fullWidth required error={Boolean(errors.type)}>
           <InputLabel id="activity-category-select-label">
             Danh mục hoạt động
           </InputLabel>
@@ -136,13 +229,16 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
             labelId="activity-category-select-label"
             id="activity-category-select"
             label="Danh mục hoạt động *"
-            value={activityModal.type || ITINERARY_ACTIVITY_CATEGORIES[1].label}
-            onChange={(e) =>
+            value={activityModal.type ?? ""}
+            onChange={(e) => {
+              const val = e.target.value as ItineraryActivityType;
               setActivityModal((prev) => ({
                 ...prev,
-                type: e.target.value as ItineraryActivityType,
-              }))
-            }
+                type: val,
+              }));
+              setValue("type", val);
+              if (errors.type) clearErrors("type");
+            }}
           >
             {ITINERARY_ACTIVITY_CATEGORIES.map((cat) => (
               <MenuItem key={cat.value} value={cat.label}>
@@ -150,8 +246,8 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
               </MenuItem>
             ))}
           </Select>
-          {activityErrors.type && (
-            <FormHelperText>{activityErrors.type}</FormHelperText>
+          {errors.type?.message && (
+            <FormHelperText>{errors.type.message}</FormHelperText>
           )}
         </FormControl>
 
@@ -159,8 +255,8 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-            gap: 2,
+            gridTemplateColumns: "1fr 1fr",
+            gap: { xs: 1.5, sm: 2 },
           }}
         >
           <TimePicker
@@ -174,13 +270,16 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
                 : null
             }
             onChange={(newValue) => {
+              const formattedTime =
+                newValue && newValue.isValid()
+                  ? newValue.format("HH:mm")
+                  : "";
               setActivityModal((prev) => ({
                 ...prev,
-                time:
-                  newValue && newValue.isValid()
-                    ? newValue.format("HH:mm")
-                    : "",
+                time: formattedTime,
               }));
+              setValue("time", formattedTime);
+              if (errors.time) clearErrors("time");
             }}
             slotProps={{
               actionBar: {
@@ -189,8 +288,8 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
               textField: {
                 required: true,
                 fullWidth: true,
-                error: Boolean(activityErrors.time),
-                helperText: activityErrors.time,
+                error: Boolean(errors.time),
+                helperText: errors.time?.message,
               },
             }}
           />
@@ -240,14 +339,17 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
           label="Link Google Maps (Không bắt buộc)"
           placeholder="Ví dụ: https://maps.app.goo.gl/... hoặc https://google.com/maps/..."
           value={activityModal.mapUrl}
-          onChange={(e) =>
+          onChange={(e) => {
+            const val = e.target.value;
             setActivityModal((prev) => ({
               ...prev,
-              mapUrl: e.target.value,
-            }))
-          }
-          error={Boolean(activityErrors.mapUrl)}
-          helperText={activityErrors.mapUrl}
+              mapUrl: val,
+            }));
+            setValue("mapUrl", val);
+            if (errors.mapUrl) clearErrors("mapUrl");
+          }}
+          error={Boolean(errors.mapUrl)}
+          helperText={errors.mapUrl?.message}
           fullWidth
         />
 
@@ -330,7 +432,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
               size="small"
               startIcon={<CloudUploadOutlinedIcon />}
               onClick={() => activityImageInputRef.current?.click()}
-              sx={{ borderRadius: "6px", textTransform: "none" }}
+              sx={{ borderRadius: "8px", textTransform: "none" }}
             >
               Tải ảnh lên
             </Button>
@@ -358,20 +460,25 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
       <DialogActions
         sx={{
           px: { xs: 2, sm: 3 },
-          py: 2,
-          gap: 1,
-          flexDirection: { xs: "column-reverse", sm: "row" },
+          pt: { xs: 1.5, sm: 2 },
+          pb: {
+            xs: "calc(12px + env(safe-area-inset-bottom, 0px))",
+            sm: 2,
+          },
+          gap: 1.25,
+          flexDirection: "row",
         }}
       >
         <Button
-          onClick={() =>
-            setActivityModal((prev) => ({ ...prev, open: false }))
-          }
-          fullWidth
+          variant={isMobile ? "outlined" : "text"}
+          onClick={handleClose}
           sx={{
             textTransform: "none",
-            color: "text.secondary",
-            width: { xs: "100%", sm: "auto" },
+            fontWeight: 600,
+            borderRadius: "8px",
+            borderColor: "divider",
+            color: isMobile ? "text.primary" : "text.secondary",
+            flex: { xs: 1, sm: "none" },
             minHeight: 42,
           }}
         >
@@ -380,25 +487,18 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
         <Button
           variant="contained"
           color="primary"
-          onClick={handleSaveActivity}
-          disabled={Boolean(
-            activityErrors.title ||
-              activityErrors.time ||
-              activityErrors.type ||
-              activityErrors.mapUrl,
-          )}
-          fullWidth
+          onClick={handleConfirmClick}
           sx={{
             borderRadius: "8px",
             textTransform: "none",
             fontWeight: 600,
             boxShadow: "none",
             px: 2.5,
-            width: { xs: "100%", sm: "auto" },
+            flex: { xs: 1.5, sm: "none" },
             minHeight: 42,
           }}
         >
-          Xác nhận
+          {isMobile ? "Lưu hoạt động" : "Xác nhận"}
         </Button>
       </DialogActions>
     </Dialog>

@@ -24,8 +24,9 @@ export const ItineraryDeleteDayDialog: React.FC<
       onClose={onClose}
       sx={{
         "& .MuiDialog-container": {
-          alignItems: { xs: "flex-end", sm: "center" },
-          px: { xs: 1.5, sm: 2 },
+          alignItems: "center",
+          justifyContent: "center",
+          px: { xs: 2, sm: 2 },
           py: {
             xs: "calc(12px + env(safe-area-inset-top, 0px))",
             sm: 2,
@@ -68,6 +69,7 @@ export const ItineraryDeleteDayDialog: React.FC<
         </Typography>
       </DialogContent>
       <DialogActions
+        disableSpacing
         sx={{
           px: { xs: 2, sm: 2.5 },
           pb: 2,

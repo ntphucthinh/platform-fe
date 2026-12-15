@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Card,
   Typography,
@@ -8,6 +8,7 @@ import {
   IconButton,
   Tooltip,
   TextField,
+  Collapse,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
@@ -18,6 +19,8 @@ import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import type {
   IItineraryDay,
   IItineraryActivity,
@@ -52,6 +55,9 @@ export interface ItineraryDaysSectionProps {
     act: IItineraryActivity,
   ) => void;
   handleDeleteActivity: (dayIndex: number, actIndex: number) => void;
+  isMobile?: boolean;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
 }
 
 export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
@@ -69,8 +75,890 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
   handleOpenAddActivity,
   handleOpenEditActivity,
   handleDeleteActivity,
+  isMobile = false,
+  isExpanded = true,
+  onToggleExpand,
 }) => {
   const { resolveSrc, markFailed } = useThemeImageFallback();
+  const [isMobileDayMetaOpen, setIsMobileDayMetaOpen] = useState(false);
+  const mobileDayStripRef = useRef<HTMLDivElement | null>(null);
+  const mobileDayPillRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const dragStateRef = useRef({
+    isDown: false,
+    startX: 0,
+    scrollLeft: 0,
+    dragged: false,
+  });
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const activePill = mobileDayPillRefs.current[safeActiveDayIndex];
+    if (activePill) {
+      activePill.scrollIntoView({
+        behavior: "smooth",
+        inline: "nearest",
+        block: "nearest",
+      });
+    }
+  }, [isMobile, safeActiveDayIndex, days.length]);
+
+  const handleMobileStripMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const container = mobileDayStripRef.current;
+    if (!container) return;
+    dragStateRef.current = {
+      isDown: true,
+      startX: e.clientX,
+      scrollLeft: container.scrollLeft,
+      dragged: false,
+    };
+  };
+
+  const handleMobileStripMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const container = mobileDayStripRef.current;
+    const state = dragStateRef.current;
+    if (!state.isDown || !container) return;
+    const deltaX = e.clientX - state.startX;
+    if (Math.abs(deltaX) > 5) {
+      state.dragged = true;
+      e.preventDefault();
+      container.scrollLeft = state.scrollLeft - deltaX;
+    }
+  };
+
+  const handleMobileStripMouseUpOrLeave = () => {
+    dragStateRef.current.isDown = false;
+  };
+
+  const handleMobileStripClickCapture = (
+    e: React.MouseEvent<HTMLDivElement>,
+  ) => {
+    if (dragStateRef.current.dragged) {
+      e.stopPropagation();
+      e.preventDefault();
+      dragStateRef.current.dragged = false;
+    }
+  };
+
+  const invalidDayCount = days.filter((d) =>
+    Boolean(getItineraryDayTitleError(d.title)),
+  ).length;
+
+  const handleSelectDayOnMobile = (dayIndex: number) => {
+    setActiveDayIndex(dayIndex);
+    setIsMobileDayMetaOpen(false);
+  };
+
+  if (isMobile) {
+    return (
+      <Card
+        elevation={0}
+        sx={{
+          borderRadius: "12px",
+          border: 1,
+          borderColor: invalidDayCount > 0 ? "error.main" : "divider",
+          bgcolor: "background.paper",
+          overflow: "hidden",
+        }}
+      >
+        {/* Mobile Accordion Header */}
+        <Box
+          component="button"
+          type="button"
+          onClick={onToggleExpand}
+          aria-expanded={isExpanded}
+          sx={{
+            width: "100%",
+            px: 2,
+            py: 1.75,
+            border: "none",
+            bgcolor: "transparent",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1.5,
+            textAlign: "left",
+            cursor: "pointer",
+            "&:active": { bgcolor: "action.hover" },
+          }}
+        >
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Typography
+                variant="subtitle1"
+                sx={{
+                  fontWeight: 700,
+                  color: "text.primary",
+                  fontSize: "0.95rem",
+                  lineHeight: 1.3,
+                }}
+              >
+                2. Lịch trình theo từng ngày
+              </Typography>
+              {invalidDayCount > 0 && (
+                <Chip
+                  label={`${invalidDayCount} lỗi`}
+                  size="small"
+                  color="error"
+                  sx={{
+                    height: 20,
+                    fontSize: "0.72rem",
+                    fontWeight: 700,
+                    borderRadius: "4px",
+                  }}
+                />
+              )}
+            </Box>
+            <Typography
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+                display: "block",
+                mt: 0.25,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {days.length} ngày {Math.max(0, days.length - 1)} đêm
+              {currentActiveDay
+                ? ` · Đang xem Ngày ${currentActiveDay.dayNumber}`
+                : ""}
+            </Typography>
+          </Box>
+          {isExpanded ? (
+            <KeyboardArrowUpIcon
+              sx={{ color: "text.secondary", flexShrink: 0 }}
+            />
+          ) : (
+            <KeyboardArrowDownIcon
+              sx={{ color: "text.secondary", flexShrink: 0 }}
+            />
+          )}
+        </Box>
+
+        <Collapse
+          in={isExpanded}
+          sx={{
+            width: "100%",
+            "& .MuiCollapse-wrapper": {
+              minWidth: 0,
+            },
+            "& .MuiCollapse-wrapperInner": {
+              minWidth: 0,
+              width: "100%",
+            },
+          }}
+        >
+          <Box
+            sx={{
+              px: 2,
+              py: 2,
+              borderTop: "1px solid",
+              borderColor: "divider",
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+              minWidth: 0,
+              width: "100%",
+            }}
+          >
+            {/* Mobile Horizontal Day Pill Strip + Pinned Add Button */}
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 1,
+                width: "100%",
+                minWidth: 0,
+              }}
+            >
+              <Box
+                ref={mobileDayStripRef}
+                onMouseDown={handleMobileStripMouseDown}
+                onMouseMove={handleMobileStripMouseMove}
+                onMouseUp={handleMobileStripMouseUpOrLeave}
+                onMouseLeave={handleMobileStripMouseUpOrLeave}
+                onClickCapture={handleMobileStripClickCapture}
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1,
+                  overflowX: "auto",
+                  overflowY: "hidden",
+                  pb: 0.75,
+                  userSelect: "none",
+                  cursor: "grab",
+                  "&:active": { cursor: "grabbing" },
+                  WebkitOverflowScrolling: "touch",
+                  touchAction: "pan-x pan-y",
+                  scrollbarWidth: "thin",
+                  "&::-webkit-scrollbar": { height: 4 },
+                  "&::-webkit-scrollbar-track": { bgcolor: "transparent" },
+                  "&::-webkit-scrollbar-thumb": {
+                    bgcolor: "divider",
+                    borderRadius: "4px",
+                  },
+                }}
+              >
+                {days.map((day, dayIndex) => {
+                  const isActive = dayIndex === safeActiveDayIndex;
+                  const actCount = day.activities?.length || 0;
+                  return (
+                    <Box
+                      key={day.id || day.dayNumber}
+                      ref={(el: HTMLButtonElement | null) => {
+                        mobileDayPillRefs.current[dayIndex] = el;
+                      }}
+                      component="button"
+                      type="button"
+                      onClick={() => handleSelectDayOnMobile(dayIndex)}
+                      sx={(theme) => ({
+                        flexShrink: 0,
+                        height: 36,
+                        px: 1.5,
+                        borderRadius: "8px",
+                        border: "1px solid",
+                        borderColor: isActive ? "primary.main" : "divider",
+                        bgcolor: isActive ? "primary.main" : "background.paper",
+                        color: isActive
+                          ? "primary.contrastText"
+                          : "text.primary",
+                        fontWeight: 700,
+                        fontSize: "0.8125rem",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.75,
+                        cursor: "pointer",
+                        transition: "background-color 0.15s ease",
+                        "&:active": {
+                          bgcolor: isActive
+                            ? "primary.dark"
+                            : alpha(theme.palette.primary.main, 0.08),
+                        },
+                      })}
+                    >
+                      <span>Ngày {day.dayNumber}</span>
+                      <Box
+                        component="span"
+                        sx={(theme) => ({
+                          px: 0.75,
+                          py: 0.1,
+                          borderRadius: "4px",
+                          fontSize: "0.72rem",
+                          fontWeight: 700,
+                          fontVariantNumeric: "tabular-nums",
+                          bgcolor: isActive
+                            ? alpha(theme.palette.common.white, 0.22)
+                            : "action.hover",
+                          color: isActive
+                            ? "primary.contrastText"
+                            : "text.secondary",
+                        })}
+                      >
+                        {actCount}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </Box>
+
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<AddIcon sx={{ fontSize: 16 }} />}
+                onClick={handleAddDay}
+                sx={(theme) => ({
+                  flexShrink: 0,
+                  height: 36,
+                  px: 1.25,
+                  borderRadius: "8px",
+                  borderStyle: "dashed",
+                  borderColor: "primary.main",
+                  bgcolor: alpha(theme.palette.primary.main, 0.06),
+                  color: "primary.main",
+                  textTransform: "none",
+                  fontWeight: 700,
+                  fontSize: "0.8125rem",
+                  whiteSpace: "nowrap",
+                  "& .MuiButton-startIcon": { mr: 0.4 },
+                })}
+              >
+                Thêm
+              </Button>
+            </Box>
+
+            {currentActiveDay ? (
+              <>
+                {/* Mobile Active Day Header & Collapsible Day Details */}
+                <Box
+                  sx={{
+                    borderRadius: "12px",
+                    border: "1px solid",
+                    borderColor: "divider",
+                    bgcolor: "background.default",
+                    p: 1.5,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 1.25,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1,
+                    }}
+                  >
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontWeight: 700,
+                        color: "primary.main",
+                        fontSize: "0.75rem",
+                        letterSpacing: "0.02em",
+                      }}
+                    >
+                      NGÀY {currentActiveDay.dayNumber}
+                    </Typography>
+
+                    {days.length > 1 && (
+                      <Button
+                        size="small"
+                        variant="text"
+                        color="error"
+                        startIcon={<DeleteOutlinedIcon sx={{ fontSize: 15 }} />}
+                        onClick={() => setDayToDelete(safeActiveDayIndex)}
+                        sx={(theme) => ({
+                          px: 1,
+                          py: 0.25,
+                          minHeight: 28,
+                          minWidth: 0,
+                          borderRadius: "8px",
+                          textTransform: "none",
+                          fontWeight: 600,
+                          fontSize: "0.75rem",
+                          "& .MuiButton-startIcon": { mr: 0.4 },
+                          "&:hover": {
+                            bgcolor: alpha(theme.palette.error.main, 0.08),
+                          },
+                        })}
+                      >
+                        Xóa ngày
+                      </Button>
+                    )}
+                  </Box>
+
+                  <TextField
+                    placeholder="Nhập tiêu đề ngày..."
+                    required
+                    value={currentActiveDay.title}
+                    onChange={(e) =>
+                      handleUpdateDayField(
+                        safeActiveDayIndex,
+                        "title",
+                        e.target.value,
+                      )
+                    }
+                    error={Boolean(
+                      getItineraryDayTitleError(currentActiveDay.title),
+                    )}
+                    helperText={getItineraryDayTitleError(
+                      currentActiveDay.title,
+                    )}
+                    size="small"
+                    fullWidth
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        bgcolor: "background.paper",
+                      },
+                    }}
+                  />
+
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    size="small"
+                    onClick={() => setIsMobileDayMetaOpen((prev) => !prev)}
+                    endIcon={
+                      isMobileDayMetaOpen ? (
+                        <KeyboardArrowUpIcon fontSize="small" />
+                      ) : (
+                        <KeyboardArrowDownIcon fontSize="small" />
+                      )
+                    }
+                    sx={{
+                      justifyContent: "space-between",
+                      px: 1.5,
+                      py: 0.75,
+                      borderRadius: "8px",
+                      borderColor: "divider",
+                      bgcolor: "background.paper",
+                      color: "text.secondary",
+                      textTransform: "none",
+                      fontWeight: 600,
+                      fontSize: "0.78rem",
+                    }}
+                  >
+                    <span>Chi tiết ngày (Tóm tắt, ảnh, lưu ý)</span>
+                  </Button>
+
+                  <Collapse in={isMobileDayMetaOpen}>
+                    <Box
+                      sx={{
+                        pt: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 1.75,
+                      }}
+                    >
+                      <TextField
+                        label="Mô tả / Tóm tắt ngày"
+                        value={currentActiveDay.summary || ""}
+                        onChange={(e) =>
+                          handleUpdateDayField(
+                            safeActiveDayIndex,
+                            "summary",
+                            e.target.value,
+                          )
+                        }
+                        multiline
+                        rows={2}
+                        size="small"
+                        fullWidth
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            bgcolor: "background.paper",
+                          },
+                        }}
+                      />
+
+                      <TextField
+                        label="Lưu ý trong ngày"
+                        placeholder="Mỗi lưu ý một dòng..."
+                        value={
+                          currentActiveDay.dayTipsText !== undefined
+                            ? currentActiveDay.dayTipsText
+                            : (currentActiveDay.dayTips || []).join("\n")
+                        }
+                        onChange={(e) =>
+                          handleUpdateDayField(
+                            safeActiveDayIndex,
+                            "dayTipsText",
+                            e.target.value,
+                          )
+                        }
+                        multiline
+                        rows={2}
+                        size="small"
+                        fullWidth
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            bgcolor: "background.paper",
+                          },
+                        }}
+                      />
+
+                      <Box
+                        sx={{
+                          p: 1.5,
+                          borderRadius: "8px",
+                          border: "1px dashed",
+                          borderColor: "divider",
+                          bgcolor: "background.paper",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 1.25,
+                        }}
+                      >
+                        {hasDayImage && (
+                          <Box
+                            component="img"
+                            src={resolveSrc(currentActiveDay.coverImage)}
+                            alt={currentActiveDay.title || "Ảnh ngày"}
+                            onError={() =>
+                              markFailed(currentActiveDay.coverImage)
+                            }
+                            sx={{
+                              width: "100%",
+                              height: 110,
+                              borderRadius: "8px",
+                              objectFit: "cover",
+                              bgcolor: "action.hover",
+                            }}
+                          />
+                        )}
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 1,
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <Typography
+                            variant="caption"
+                            sx={{ color: "text.secondary", fontWeight: 500 }}
+                          >
+                            Ảnh đại diện của ngày
+                          </Typography>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 1,
+                            }}
+                          >
+                            <input
+                              type="file"
+                              ref={dayImageInputRef}
+                              accept="image/*"
+                              style={{ display: "none" }}
+                              onChange={handleDayImageUpload}
+                            />
+                            <Button
+                              variant="outlined"
+                              size="small"
+                              startIcon={<CloudUploadOutlinedIcon />}
+                              onClick={() => dayImageInputRef.current?.click()}
+                              sx={{
+                                borderRadius: "8px",
+                                textTransform: "none",
+                                fontWeight: 600,
+                              }}
+                            >
+                              {hasDayImage ? "Đổi ảnh" : "Chọn ảnh"}
+                            </Button>
+                            {hasDayImage && (
+                              <Button
+                                variant="text"
+                                size="small"
+                                color="error"
+                                onClick={() =>
+                                  handleUpdateDayField(
+                                    safeActiveDayIndex,
+                                    "coverImage",
+                                    "",
+                                  )
+                                }
+                                sx={{ textTransform: "none" }}
+                              >
+                                Gỡ
+                              </Button>
+                            )}
+                          </Box>
+                        </Box>
+                      </Box>
+                    </Box>
+                  </Collapse>
+                </Box>
+
+                {/* Mobile Activities List */}
+                <Box
+                  sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontWeight: 700,
+                        color: "text.secondary",
+                        letterSpacing: "0.03em",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      Hoạt động trong ngày
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontWeight: 700,
+                        color: "primary.main",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
+                      {currentActiveDay.activities.length} hoạt động
+                    </Typography>
+                  </Box>
+
+                  {currentActiveDay.activities.length === 0 ? (
+                    <Box
+                      sx={{
+                        p: 2.5,
+                        border: "1px dashed",
+                        borderColor: "divider",
+                        borderRadius: "12px",
+                        textAlign: "center",
+                        bgcolor: "background.default",
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontWeight: 600,
+                          color: "text.primary",
+                          mb: 0.5,
+                        }}
+                      >
+                        Chưa có hoạt động nào
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        sx={{ color: "text.secondary", display: "block" }}
+                      >
+                        Bấm &ldquo;Thêm hoạt động&rdquo; bên dưới để bắt đầu
+                        lịch trình Ngày {currentActiveDay.dayNumber}.
+                      </Typography>
+                    </Box>
+                  ) : (
+                    currentActiveDay.activities.map((act, actIndex) => {
+                      const catStyle = getActivityCategoryStyle(
+                        act.category || act.type,
+                      );
+                      return (
+                        <Box
+                          key={act.id || actIndex}
+                          sx={{
+                            p: 1.5,
+                            borderRadius: "12px",
+                            border: "1px solid",
+                            borderColor: "divider",
+                            bgcolor: "background.paper",
+                            display: "flex",
+                            alignItems: "flex-start",
+                            justifyContent: "space-between",
+                            gap: 1.25,
+                          }}
+                        >
+                          <Box sx={{ minWidth: 0, flex: 1 }}>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                flexWrap: "wrap",
+                                mb: 0.5,
+                              }}
+                            >
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  fontWeight: 700,
+                                  color: "text.primary",
+                                  fontSize: "0.78rem",
+                                  fontVariantNumeric: "tabular-nums",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 0.4,
+                                }}
+                              >
+                                <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} />
+                                {act.time}
+                              </Typography>
+
+                              {act.type && (
+                                <Chip
+                                  label={act.type}
+                                  size="small"
+                                  sx={{
+                                    height: 20,
+                                    fontSize: "0.7rem",
+                                    fontWeight: 700,
+                                    borderRadius: "4px",
+                                    bgcolor: catStyle.bg,
+                                    color: catStyle.text,
+                                    border: `1px solid ${catStyle.border}`,
+                                  }}
+                                />
+                              )}
+                            </Box>
+
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight: 700,
+                                color: "text.primary",
+                                fontSize: "0.875rem",
+                                lineHeight: 1.35,
+                                wordBreak: "break-word",
+                              }}
+                            >
+                              {act.title}
+                            </Typography>
+
+                            {(act.location || act.duration) && (
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 0.75,
+                                  mt: 0.5,
+                                  flexWrap: "wrap",
+                                }}
+                              >
+                                {act.location && (
+                                  <Typography
+                                    {...(act.mapUrl
+                                      ? {
+                                          component: "a",
+                                          href: act.mapUrl,
+                                          target: "_blank",
+                                          rel: "noopener noreferrer",
+                                        }
+                                      : {})}
+                                    variant="caption"
+                                    sx={{
+                                      color: act.mapUrl
+                                        ? "primary.main"
+                                        : "text.secondary",
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: 0.25,
+                                      textDecoration: act.mapUrl
+                                        ? "underline"
+                                        : "none",
+                                    }}
+                                  >
+                                    <PlaceOutlinedIcon sx={{ fontSize: 13 }} />
+                                    {act.location}
+                                  </Typography>
+                                )}
+                                {act.duration && (
+                                  <Typography
+                                    variant="caption"
+                                    sx={{ color: "text.secondary" }}
+                                  >
+                                    •{" "}
+                                    {formatMinutesToDuration(act.duration) ||
+                                      act.duration}
+                                  </Typography>
+                                )}
+                              </Box>
+                            )}
+                          </Box>
+
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 0.75,
+                              flexShrink: 0,
+                            }}
+                          >
+                            <IconButton
+                              size="small"
+                              aria-label="Chỉnh sửa hoạt động"
+                              onClick={() =>
+                                handleOpenEditActivity(
+                                  safeActiveDayIndex,
+                                  actIndex,
+                                  act,
+                                )
+                              }
+                              sx={{
+                                width: 36,
+                                height: 36,
+                                borderRadius: "8px",
+                                border: "1px solid",
+                                borderColor: "divider",
+                                color: "text.secondary",
+                              }}
+                            >
+                              <EditOutlinedIcon sx={{ fontSize: 17 }} />
+                            </IconButton>
+
+                            <IconButton
+                              size="small"
+                              color="error"
+                              aria-label="Xóa hoạt động"
+                              onClick={() =>
+                                handleDeleteActivity(
+                                  safeActiveDayIndex,
+                                  actIndex,
+                                )
+                              }
+                              sx={(theme) => ({
+                                width: 36,
+                                height: 36,
+                                borderRadius: "8px",
+                                border: `1px solid ${alpha(
+                                  theme.palette.error.main,
+                                  0.35,
+                                )}`,
+                              })}
+                            >
+                              <DeleteOutlinedIcon sx={{ fontSize: 17 }} />
+                            </IconButton>
+                          </Box>
+                        </Box>
+                      );
+                    })
+                  )}
+
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    color="primary"
+                    startIcon={<AddIcon />}
+                    onClick={() => handleOpenAddActivity(safeActiveDayIndex)}
+                    sx={(theme) => ({
+                      height: 42,
+                      borderRadius: "8px",
+                      borderStyle: "dashed",
+                      bgcolor: alpha(theme.palette.primary.main, 0.06),
+                      textTransform: "none",
+                      fontWeight: 600,
+                      fontSize: "0.85rem",
+                    })}
+                  >
+                    Thêm hoạt động
+                  </Button>
+                </Box>
+              </>
+            ) : (
+              <Box
+                sx={{
+                  p: 3,
+                  textAlign: "center",
+                  borderRadius: "12px",
+                  border: "1px dashed",
+                  borderColor: "divider",
+                  bgcolor: "background.default",
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  sx={{ color: "text.secondary", mb: 1.5 }}
+                >
+                  Chưa có ngày nào trong lịch trình.
+                </Typography>
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<AddIcon />}
+                  onClick={handleAddDay}
+                  sx={{
+                    borderRadius: "8px",
+                    textTransform: "none",
+                    fontWeight: 600,
+                  }}
+                >
+                  Thêm ngày đầu tiên
+                </Button>
+              </Box>
+            )}
+          </Box>
+        </Collapse>
+      </Card>
+    );
+  }
 
   return (
     <Card

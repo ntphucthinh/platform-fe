@@ -1,5 +1,16 @@
-import { type ObjectSchema, object, string, number, ValidationError } from "yup";
-import type { IItineraryFormData } from "@/types/pages/itineraries/itinerary";
+import {
+  type ObjectSchema,
+  object,
+  string,
+  number,
+  array,
+  mixed,
+  ValidationError,
+} from "yup";
+import type {
+  IItineraryDay,
+  IItineraryFormData,
+} from "@/types/pages/itineraries/itinerary";
 
 export const itinerarySchema: ObjectSchema<IItineraryFormData> = object().shape(
   {
@@ -17,6 +28,22 @@ export const itinerarySchema: ObjectSchema<IItineraryFormData> = object().shape(
     suitableFor: string().optional(),
     description: string().optional(),
     coverImage: string().default(""),
+    coverImageFile: mixed<File>().nullable().optional(),
+    coverImagePath: string().nullable().optional(),
+    themes: array().of(string().defined()).default([]),
+    travelTipsText: string().default(""),
+    days: array()
+      .of(
+        mixed<IItineraryDay>()
+          .defined()
+          .test(
+            "day-title-required",
+            "Vui lòng nhập tiêu đề ngày",
+            (day) => Boolean(day?.title?.trim()),
+          ),
+      )
+      .min(1, "Lịch trình phải có ít nhất 1 ngày")
+      .default([]),
   },
 );
 

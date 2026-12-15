@@ -137,6 +137,11 @@ export interface IItineraryFormData {
   suitableFor?: string;
   description?: string;
   coverImage: string;
+  coverImageFile?: File | null;
+  coverImagePath?: string | null;
+  themes: string[];
+  travelTipsText: string;
+  days: IItineraryDay[];
 }
 
 // ---------------------------------------------------------------------------
