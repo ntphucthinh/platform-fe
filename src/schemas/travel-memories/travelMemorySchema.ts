@@ -1,5 +1,8 @@
-import { type ObjectSchema, object, string, number } from "yup";
-import type { ITravelMemoryFormData } from "@/types/pages/travel-memories/travelMemory";
+import { type ObjectSchema, object, string, number, mixed } from "yup";
+import type {
+  ITravelMemoryFormData,
+  ITravelMemoryPhoto,
+} from "@/types/pages/travel-memories/travelMemory";
 import { validateDateRange } from "@/utils/travelMemoryUtils";
 
 export const travelMemorySchema: ObjectSchema<ITravelMemoryFormData> =
@@ -25,4 +28,8 @@ export const travelMemorySchema: ObjectSchema<ITravelMemoryFormData> =
       }),
     description: string().optional(),
     coverImage: string().default(""),
+    coverImageFile: mixed<File>().nullable().optional(),
+    coverImagePath: string().nullable().optional(),
+    photosByDate: mixed<Record<string, ITravelMemoryPhoto[]>>().optional(),
+    descriptionsByDate: mixed<Record<string, string>>().optional(),
   });

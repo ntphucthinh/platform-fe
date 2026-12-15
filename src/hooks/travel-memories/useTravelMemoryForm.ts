@@ -156,11 +156,24 @@ export function useTravelMemoryForm({
     return null;
   }, [initialData]);
 
+  // Initial day maps for React Hook Form defaultValues
+  const initialPhotosByDate: Record<string, ITravelMemoryPhoto[]> = {};
+  const initialDescriptionsByDate: Record<string, string> = {};
+  if (initialData?.days) {
+    initialData.days.forEach((day) => {
+      initialPhotosByDate[day.date] = [...day.photos];
+      if (day.description) {
+        initialDescriptionsByDate[day.date] = day.description;
+      }
+    });
+  }
+
   // React Hook Form + Yup Resolver
   const {
     register,
     control,
     setValue,
+    getValues,
     setError,
     clearErrors,
     handleSubmit: handleFormSubmit,
@@ -175,6 +188,10 @@ export function useTravelMemoryForm({
       endDate: initialData?.endDate || "",
       description: initialData?.description || "",
       coverImage: initialData?.coverImage || "",
+      coverImageFile: null,
+      coverImagePath: initialData?.coverImagePath || null,
+      photosByDate: initialPhotosByDate,
+      descriptionsByDate: initialDescriptionsByDate,
     },
   });
 
@@ -183,39 +200,43 @@ export function useTravelMemoryForm({
   const startDate = useWatch({ control, name: "startDate" }) ?? "";
   const endDate = useWatch({ control, name: "endDate" }) ?? "";
   const coverImage = useWatch({ control, name: "coverImage" }) ?? "";
-
-  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
-  const [coverImagePath, setCoverImagePath] = useState<string | null>(
-    initialData?.coverImagePath || null,
+  const coverImageFile = useWatch({ control, name: "coverImageFile" }) ?? null;
+  const coverImagePath = useWatch({ control, name: "coverImagePath" }) ?? null;
+  const watchedPhotosByDate = useWatch({ control, name: "photosByDate" });
+  const photosByDate = useMemo(
+    () => watchedPhotosByDate ?? {},
+    [watchedPhotosByDate],
+  );
+  const watchedDescriptionsByDate = useWatch({
+    control,
+    name: "descriptionsByDate",
+  });
+  const descriptionsByDate = useMemo(
+    () => watchedDescriptionsByDate ?? {},
+    [watchedDescriptionsByDate],
   );
 
-  // Photo collections mapped strictly by ISO date string: 'YYYY-MM-DD'
-  const [photosByDate, setPhotosByDate] = useState<
-    Record<string, ITravelMemoryPhoto[]>
-  >(() => {
-    const map: Record<string, ITravelMemoryPhoto[]> = {};
-    if (initialData?.days) {
-      initialData.days.forEach((day) => {
-        map[day.date] = [...day.photos];
-      });
-    }
-    return map;
-  });
+  const setPhotosByDate: React.Dispatch<
+    React.SetStateAction<Record<string, ITravelMemoryPhoto[]>>
+  > = useCallback(
+    (next) => {
+      const current = getValues("photosByDate") ?? {};
+      const resolved = typeof next === "function" ? next(current) : next;
+      setValue("photosByDate", resolved, { shouldDirty: true });
+    },
+    [getValues, setValue],
+  );
 
-  // Descriptions per day: key = ISO date, value = text
-  const [descriptionsByDate, setDescriptionsByDate] = useState<
-    Record<string, string>
-  >(() => {
-    const map: Record<string, string> = {};
-    if (initialData?.days) {
-      initialData.days.forEach((day) => {
-        if (day.description) {
-          map[day.date] = day.description;
-        }
-      });
-    }
-    return map;
-  });
+  const setDescriptionsByDate: React.Dispatch<
+    React.SetStateAction<Record<string, string>>
+  > = useCallback(
+    (next) => {
+      const current = getValues("descriptionsByDate") ?? {};
+      const resolved = typeof next === "function" ? next(current) : next;
+      setValue("descriptionsByDate", resolved, { shouldDirty: true });
+    },
+    [getValues, setValue],
+  );
 
   // Batch selection per date: key = ISO date, value = array of selected photo IDs
   const [selectedPhotoIdsByDate, setSelectedPhotoIdsByDate] = useState<
@@ -367,8 +388,8 @@ export function useTravelMemoryForm({
 
     const previewUrl = registerObjectUrl(URL.createObjectURL(file));
     setValue("coverImage", previewUrl, { shouldDirty: true });
-    setCoverImageFile(file);
-    setCoverImagePath(null);
+    setValue("coverImageFile", file, { shouldDirty: true });
+    setValue("coverImagePath", null, { shouldDirty: true });
     clearErrors("coverImage");
 
     if (coverInputRef.current) {
@@ -381,8 +402,8 @@ export function useTravelMemoryForm({
       revokeObjectUrl(coverImage);
     }
     setValue("coverImage", "", { shouldDirty: true });
-    setCoverImageFile(null);
-    setCoverImagePath(null);
+    setValue("coverImageFile", null, { shouldDirty: true });
+    setValue("coverImagePath", null, { shouldDirty: true });
     if (coverInputRef.current) {
       coverInputRef.current.value = "";
     }
@@ -495,7 +516,7 @@ export function useTravelMemoryForm({
         setCollapsedDays((prev) => ({ ...prev, [date]: false }));
       }
     },
-    [registerObjectUrl],
+    [registerObjectUrl, setPhotosByDate],
   );
 
   // Handle Daily Photos selection
@@ -616,13 +637,16 @@ export function useTravelMemoryForm({
         values.locationId ??
         (selectedLocation ? Number(selectedLocation.value) : null);
 
+      const formPhotosByDate = values.photosByDate ?? {};
+      const formDescriptionsByDate = values.descriptionsByDate ?? {};
+
       const days: ITravelMemoryDay[] = activeDates.map((date) => {
         const existingDay = initialData?.days?.find((d) => d.date === date);
         return {
           id: existingDay?.id,
           date,
-          description: descriptionsByDate[date]?.trim() || undefined,
-          photos: photosByDate[date] || [],
+          description: formDescriptionsByDate[date]?.trim() || undefined,
+          photos: formPhotosByDate[date] || [],
         };
       });
 
@@ -634,8 +658,8 @@ export function useTravelMemoryForm({
         endDate: values.endDate,
         description: (values.description || "").trim(),
         coverImage: values.coverImage || defaultNoImage,
-        coverImagePath,
-        coverImageFile,
+        coverImagePath: values.coverImagePath ?? null,
+        coverImageFile: values.coverImageFile ?? null,
         days,
       });
     },
@@ -643,11 +667,7 @@ export function useTravelMemoryForm({
       selectedLocation,
       activeDates,
       initialData?.days,
-      descriptionsByDate,
-      photosByDate,
       onSubmit,
-      coverImagePath,
-      coverImageFile,
       defaultNoImage,
     ],
   );

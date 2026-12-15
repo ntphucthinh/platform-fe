@@ -56,6 +56,10 @@ export interface ITravelMemoryFormData {
   endDate: string;
   description?: string;
   coverImage: string;
+  coverImageFile?: File | null;
+  coverImagePath?: string | null;
+  photosByDate?: Record<string, ITravelMemoryPhoto[]>;
+  descriptionsByDate?: Record<string, string>;
 }
 
 export interface IDateRangeDuration {
