@@ -124,26 +124,24 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
   const daysSectionRef = useRef<HTMLDivElement | null>(null);
 
   const handleSaveWithExpand = async () => {
-    if (isMobile) {
-      const hasMissingTitle = !title.trim();
-      const hasGeneralErr =
-        hasMissingTitle ||
-        Boolean(errors.title || errors.destination || errors.description);
-      const hasDayErr = days.some((d) => !d.title.trim());
+    const hasMissingTitle = !title.trim();
+    const hasGeneralErr =
+      hasMissingTitle ||
+      Boolean(errors.title || errors.destination || errors.description);
+    const hasDayErr = days.some((d) => !d.title.trim());
 
-      if (hasGeneralErr && !isGeneralOpen) {
-        setIsGeneralOpen(true);
-      } else if (!hasGeneralErr && hasDayErr) {
-        if (!isDaysOpen) {
-          setIsDaysOpen(true);
-        }
-        setTimeout(() => {
-          daysSectionRef.current?.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        }, 120);
+    if (hasGeneralErr && !isGeneralOpen) {
+      setIsGeneralOpen(true);
+    } else if (!hasGeneralErr && hasDayErr) {
+      if (!isDaysOpen) {
+        setIsDaysOpen(true);
       }
+      setTimeout(() => {
+        daysSectionRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 120);
     }
 
     await handleSave();
@@ -312,7 +310,7 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
                   <SaveIcon />
                 )
               }
-              onClick={handleSave}
+              onClick={handleSaveWithExpand}
               sx={{
                 fontWeight: 600,
                 borderRadius: "8px",
@@ -419,7 +417,7 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
               <SaveIcon />
             )
           }
-          onClick={handleSave}
+          onClick={handleSaveWithExpand}
           sx={{
             fontWeight: 600,
             borderRadius: "8px",

@@ -291,93 +291,85 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
       sx={{
         borderRadius: { xs: "12px", sm: "14px" },
         border: 1,
-        borderColor: isMobile && errorCount > 0 ? "error.main" : "divider",
+        borderColor: errorCount > 0 ? "error.main" : "divider",
         bgcolor: "background.paper",
-        p: { xs: 0, sm: 3.5 },
         overflow: "hidden",
       }}
     >
-      {isMobile ? (
-        <Box
-          component="button"
-          type="button"
-          onClick={onToggleExpand}
-          aria-expanded={isExpanded}
-          sx={{
-            width: "100%",
-            px: 2,
-            py: 1.75,
-            border: "none",
-            bgcolor: "transparent",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 1.5,
-            textAlign: "left",
-            cursor: "pointer",
-            "&:active": { bgcolor: "action.hover" },
-          }}
-        >
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Typography
-                variant="subtitle1"
-                sx={{
-                  fontWeight: 700,
-                  color: "text.primary",
-                  fontSize: "0.95rem",
-                  lineHeight: 1.3,
-                }}
-              >
-                1. Thông tin chung
-              </Typography>
-              {errorCount > 0 && (
-                <Chip
-                  label={`${errorCount} lỗi`}
-                  size="small"
-                  color="error"
-                  sx={{
-                    height: 20,
-                    fontSize: "0.72rem",
-                    fontWeight: 700,
-                    borderRadius: "4px",
-                  }}
-                />
-              )}
-            </Box>
+      <Box
+        component="button"
+        type="button"
+        onClick={onToggleExpand}
+        aria-expanded={isExpanded}
+        sx={{
+          width: "100%",
+          px: { xs: 2, sm: 3.5 },
+          py: { xs: 1.75, sm: 2.25 },
+          border: "none",
+          bgcolor: "transparent",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1.5,
+          textAlign: "left",
+          cursor: "pointer",
+          transition: "background-color 0.15s ease",
+          "&:hover": { bgcolor: "action.hover" },
+        }}
+      >
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Typography
-              variant="caption"
+              variant={isMobile ? "subtitle1" : "h6"}
               sx={{
-                color: "text.secondary",
-                display: "block",
-                mt: 0.25,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                fontWeight: 700,
+                color: "text.primary",
+                fontSize: { xs: "0.95rem", sm: "1.15rem" },
+                lineHeight: 1.3,
               }}
             >
-              {mobileSummaryLine}
+              1. Thông tin chung
             </Typography>
+            {errorCount > 0 && (
+              <Chip
+                label={`${errorCount} lỗi`}
+                size="small"
+                color="error"
+                sx={{
+                  height: 20,
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  borderRadius: "4px",
+                }}
+              />
+            )}
           </Box>
-          {isExpanded ? (
-            <KeyboardArrowUpIcon sx={{ color: "text.secondary", flexShrink: 0 }} />
-          ) : (
-            <KeyboardArrowDownIcon
-              sx={{ color: "text.secondary", flexShrink: 0 }}
-            />
-          )}
+          <Typography
+            variant="caption"
+            sx={{
+              color: "text.secondary",
+              display: "block",
+              mt: 0.25,
+              fontSize: { xs: "0.75rem", sm: "0.8rem" },
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {mobileSummaryLine}
+          </Typography>
         </Box>
-      ) : (
-        <Typography
-          variant="h6"
-          sx={{ fontWeight: 700, color: "text.primary", mb: 2.5 }}
-        >
-          1. Thông tin chung
-        </Typography>
-      )}
+        {isExpanded ? (
+          <KeyboardArrowUpIcon sx={{ color: "text.secondary", flexShrink: 0 }} />
+        ) : (
+          <KeyboardArrowDownIcon
+            sx={{ color: "text.secondary", flexShrink: 0 }}
+          />
+        )}
+      </Box>
 
       <Collapse
-        in={!isMobile || isExpanded}
+        in={isExpanded}
         sx={{
           width: "100%",
           "& .MuiCollapse-wrapper": { minWidth: 0 },
@@ -389,14 +381,10 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
             display: "flex",
             flexDirection: "column",
             gap: { xs: 2, sm: 2.5 },
-            ...(isMobile
-              ? {
-                  px: 2,
-                  py: 2,
-                  borderTop: "1px solid",
-                  borderColor: "divider",
-                }
-              : {}),
+            px: { xs: 2, sm: 3.5 },
+            py: { xs: 2, sm: 3 },
+            borderTop: "1px solid",
+            borderColor: "divider",
           }}
         >
           {/* Tên lịch trình (Full width) */}

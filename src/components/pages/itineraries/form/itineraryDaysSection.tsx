@@ -964,29 +964,65 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
     <Card
       elevation={0}
       sx={{
-        borderRadius: "16px",
+        borderRadius: "14px",
         border: 1,
-        borderColor: "divider",
+        borderColor: invalidDayCount > 0 ? "error.main" : "divider",
         bgcolor: "background.paper",
-        p: { xs: 2.5, sm: 3.5 },
-        display: "flex",
-        flexDirection: "column",
-        gap: 2.5,
+        overflow: "hidden",
       }}
     >
+      {/* Desktop Collapsible Accordion Header */}
       <Box
+        onClick={onToggleExpand}
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onToggleExpand?.();
+          }
+        }}
         sx={{
+          px: 3.5,
+          py: 2.25,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           flexWrap: "wrap",
           gap: 1.5,
+          cursor: "pointer",
+          transition: "background-color 0.15s ease",
+          "&:hover": { bgcolor: "action.hover" },
         }}
       >
-        <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: "text.primary" }}>
-            2. Chi tiết lịch trình theo từng ngày
-          </Typography>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 700,
+                color: "text.primary",
+                fontSize: "1.15rem",
+                lineHeight: 1.3,
+              }}
+            >
+              2. Chi tiết lịch trình theo từng ngày
+            </Typography>
+            {invalidDayCount > 0 && (
+              <Chip
+                label={`${invalidDayCount} lỗi`}
+                size="small"
+                color="error"
+                sx={{
+                  height: 20,
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  borderRadius: "4px",
+                }}
+              />
+            )}
+          </Box>
           <Typography
             variant="caption"
             sx={{
@@ -995,27 +1031,64 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
               fontWeight: 500,
               fontSize: "0.8rem",
               display: "block",
+              fontVariantNumeric: "tabular-nums",
             }}
           >
             {days.length} ngày {Math.max(0, days.length - 1)} đêm
+            {currentActiveDay
+              ? ` · Đang xem Ngày ${currentActiveDay.dayNumber}`
+              : ""}
           </Typography>
         </Box>
 
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<AddIcon />}
-          onClick={handleAddDay}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AddIcon />}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!isExpanded) onToggleExpand?.();
+              handleAddDay();
+            }}
+            sx={{
+              borderRadius: "8px",
+              textTransform: "none",
+              fontWeight: 600,
+              boxShadow: "none",
+            }}
+          >
+            Thêm ngày mới
+          </Button>
+          {isExpanded ? (
+            <KeyboardArrowUpIcon sx={{ color: "text.secondary" }} />
+          ) : (
+            <KeyboardArrowDownIcon sx={{ color: "text.secondary" }} />
+          )}
+        </Box>
+      </Box>
+
+      <Collapse
+        in={isExpanded}
+        sx={{
+          width: "100%",
+          "& .MuiCollapse-wrapper": { minWidth: 0 },
+          "& .MuiCollapse-wrapperInner": { minWidth: 0, width: "100%" },
+        }}
+      >
+        <Box
           sx={{
-            borderRadius: "8px",
-            textTransform: "none",
-            fontWeight: 600,
-            boxShadow: "none",
+            px: 3.5,
+            py: 3,
+            borderTop: "1px solid",
+            borderColor: "divider",
+            display: "flex",
+            flexDirection: "column",
+            gap: 2.5,
+            minWidth: 0,
+            width: "100%",
           }}
         >
-          Thêm ngày mới
-        </Button>
-      </Box>
 
       {/* Day Tabs Strip for Tabbed Wizard Authoring */}
       <Box
@@ -1771,6 +1844,8 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
           </Button>
         </Box>
       )}
+        </Box>
+      </Collapse>
     </Card>
   );
 };
