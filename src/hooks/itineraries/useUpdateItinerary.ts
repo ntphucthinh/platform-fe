@@ -270,5 +270,3 @@ export function useUpdateItinerary(): UseUpdateItineraryResult {
     error: error || mutation.error?.message || null,
   };
 }
-
-export default useUpdateItinerary;

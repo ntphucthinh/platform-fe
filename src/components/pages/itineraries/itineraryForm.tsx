@@ -576,5 +576,3 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
     </Box>
   );
 };
-
-export default ItineraryForm;

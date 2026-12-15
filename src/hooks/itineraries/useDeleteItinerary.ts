@@ -47,5 +47,3 @@ export function useDeleteItinerary(): UseDeleteItineraryResult {
     error: mutation.error?.message || null,
   };
 }
-
-export default useDeleteItinerary;

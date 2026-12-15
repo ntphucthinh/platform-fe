@@ -814,5 +814,3 @@ export function useItineraryForm({
     livePreviewItinerary,
   };
 }
-
-export default useItineraryForm;

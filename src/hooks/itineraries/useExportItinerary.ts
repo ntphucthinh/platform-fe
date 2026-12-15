@@ -168,5 +168,3 @@ export function useExportItinerary(): UseExportItineraryResult {
     error,
   };
 }
-
-export default useExportItinerary;

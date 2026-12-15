@@ -245,5 +245,3 @@ export function useCreateItinerary(): UseCreateItineraryResult {
     error: error || mutation.error?.message || null,
   };
 }
-
-export default useCreateItinerary;
