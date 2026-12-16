@@ -1,31 +1,19 @@
-import React, { useState } from "react";
-import { Box, Button, Card, Grid, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import PostAddOutlinedIcon from "@mui/icons-material/PostAddOutlined";
+import { Box, Button, Card, Grid, Typography } from "@mui/material";
+import React from "react";
 import { FinanceMonthToolbar } from "@/components/pages/finance/common/financeMonthToolbar";
 import { FinanceTransactionForm } from "@/components/pages/finance/common/financeTransactionForm";
+import { FinanceCategoryBreakdownCard } from "@/components/pages/finance/overview/financeCategoryBreakdownCard";
+import { FinanceOverviewBottomRow } from "@/components/pages/finance/overview/financeOverviewInsights";
 import { FinanceOverviewSummary } from "@/components/pages/finance/overview/financeOverviewSummary";
-import {
-  FinanceCategoryBreakdownCard,
-  FinanceOverviewBottomRow,
-} from "@/components/pages/finance/overview/financeOverviewInsights";
-import { useCustomOpenNotification } from "@/hooks/common/useCustomOpenNotification";
-import { useCreateFinanceTransaction } from "@/hooks/finance/useCreateFinanceTransaction";
-import { useFinanceOverview } from "@/hooks/finance/useFinanceOverview";
-import {
-  formatVndCurrency,
-  getDefaultTransactionDate,
-} from "@/utils/financeUtils";
-import { TransactionType } from "@/constants/finance";
 import type { FinanceViewTab } from "@/constants/finance";
-import type { IFinanceQuickFormData } from "@/types/pages/finance/finance";
+import { useFinanceOverviewWorkspace } from "@/hooks/finance/useFinanceOverviewWorkspace";
+import type { IFinanceWorkspaceOptions } from "@/types/pages/finance/finance";
 
-export interface FinanceOverviewTabProps {
-  selectedMonth: string;
-  activeMemberId: number | null;
+export interface FinanceOverviewTabProps extends IFinanceWorkspaceOptions {
   onChangeMonth: (delta: number) => void;
-  onSelectMonth: (month: string) => void;
   onNavigateTab: (tab: FinanceViewTab) => void;
 }
 
@@ -36,61 +24,21 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
   onSelectMonth,
   onNavigateTab,
 }) => {
-  const [isQuickLogOpen, setIsQuickLogOpen] = useState(false);
-  const { showSuccess, handleShowError } = useCustomOpenNotification();
   const {
+    isQuickLogOpen,
+    setIsQuickLogOpen,
     monthlySummary,
     categoryBreakdowns,
     recentExpenses,
     recentIncomes,
-    refetch: refetchOverview,
-  } = useFinanceOverview({
-    month: selectedMonth,
-    memberId: activeMemberId,
+    isCreatingTransaction,
+    defaultDate,
+    handleQuickAddTransaction,
+  } = useFinanceOverviewWorkspace({
+    selectedMonth,
+    activeMemberId,
+    onSelectMonth,
   });
-  const { createFinanceTransaction, isLoading: isCreatingTransaction } =
-    useCreateFinanceTransaction();
-
-  const defaultDate = getDefaultTransactionDate(selectedMonth);
-
-  const handleQuickAddTransaction = async (formData: IFinanceQuickFormData) => {
-    const targetMemberId = formData.memberId ?? activeMemberId;
-    if (!targetMemberId) {
-      handleShowError("Vui lòng chọn thành viên.");
-      return;
-    }
-
-    const res = await createFinanceTransaction({
-      memberId: targetMemberId,
-      type: formData.type,
-      amount: Number(formData.amount),
-      category: formData.category,
-      transactionDate: formData.date,
-      note: formData.note.trim(),
-    });
-    if (!res.success) {
-      handleShowError(res.error || "Không thể thêm giao dịch.");
-      return;
-    }
-
-    const txMonth = formData.date.slice(0, 7);
-    if (txMonth && txMonth !== selectedMonth) {
-      onSelectMonth(txMonth);
-    } else {
-      await refetchOverview();
-    }
-
-    const label =
-      formData.type === TransactionType.Expense ? "khoản chi" : "khoản thu";
-    const noteSuffix = formData.note.trim() ? `: ${formData.note.trim()}` : "";
-    showSuccess(
-      `Đã ghi nhận ${label}${noteSuffix} (${formatVndCurrency(
-        Number(formData.amount),
-      )})`,
-    );
-    setIsQuickLogOpen(false);
-  };
-
   return (
     <Box
       sx={{

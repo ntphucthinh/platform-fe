@@ -1,5 +1,7 @@
 import dayjs from "dayjs";
 import {
+  BUDGET_STATUS_CONFIG,
+  BudgetHealthStatus,
   TRANSACTION_CATEGORY_OPTIONS,
   TransactionCategory,
   TransactionType,
@@ -51,4 +53,24 @@ export function formatCompactVnd(amount: number): string {
     return `${Math.round(amount / 1000)}k`;
   }
   return `${amount}`;
+}
+
+export function getBudgetStatusTokens(
+  status: BudgetHealthStatus,
+  usagePercentage: number,
+) {
+  const config =
+    BUDGET_STATUS_CONFIG[status] ??
+    BUDGET_STATUS_CONFIG[BudgetHealthStatus.Safe];
+
+  return {
+    label: config.showPercentage
+      ? `${config.labelPrefix} · ${usagePercentage}%`
+      : config.labelPrefix,
+    shortLabel: config.shortLabel,
+    color: config.color,
+    bg: config.bg,
+    borderColor: config.borderColor,
+    advice: config.advice,
+  };
 }

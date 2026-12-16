@@ -1,3 +1,5 @@
+import type { IBudgetStatusMeta } from "@/types/pages/finance/finance";
+
 export enum FinanceViewTab {
   Overview = "overview",
   Transactions = "transactions",
@@ -103,6 +105,55 @@ export enum BudgetHealthStatus {
   None = "none",
 }
 
+export const SAFE_BUDGET_STATUS_META: IBudgetStatusMeta = {
+  labelPrefix: "An toàn",
+  showPercentage: true,
+  shortLabel: "Trong hạn mức",
+  color: "#10B981",
+  bg: "#ECFDF5",
+  borderColor: "#A7F3D0",
+  advice:
+    "Tốc độ chi tiêu hiện tại đang nằm trong vùng an toàn của ngân sách tháng.",
+};
+
+export const BUDGET_STATUS_CONFIG: Record<
+  BudgetHealthStatus,
+  IBudgetStatusMeta
+> = {
+  [BudgetHealthStatus.None]: {
+    labelPrefix: "Chưa có ngân sách",
+    showPercentage: false,
+    shortLabel: "Chưa cài đặt",
+    color: "#64748B",
+    bg: "#F1F5F9",
+    borderColor: "#E2E8F0",
+    advice:
+      "Tháng này chưa có hạn mức chi tiêu. Hãy thêm ngân sách để theo dõi tiến độ.",
+  },
+  [BudgetHealthStatus.Exceeded]: {
+    labelPrefix: "Vượt hạn mức",
+    showPercentage: true,
+    shortLabel: "Vượt mức",
+    color: "#DC2626",
+    bg: "#FEF2F2",
+    borderColor: "#FECACA",
+    advice:
+      "Tổng chi đã vượt hạn mức tháng. Hãy ưu tiên các khoản thiết yếu và tạm hoãn chi tiêu phát sinh.",
+  },
+  [BudgetHealthStatus.Warning]: {
+    labelPrefix: "Cảnh báo >80%",
+    showPercentage: true,
+    shortLabel: "Sắp chạm trần",
+    color: "#D97706",
+    bg: "#FFFBEB",
+    borderColor: "#FDE68A",
+    advice:
+      "Ngân sách tháng đã sử dụng trên 80%. Hãy kiểm soát các khoản chi không cấp thiết trong những ngày cuối tháng.",
+  },
+  [BudgetHealthStatus.Danger]: SAFE_BUDGET_STATUS_META,
+  [BudgetHealthStatus.Safe]: SAFE_BUDGET_STATUS_META,
+};
+
 export const TRANSACTION_CATEGORY_VALUES: TransactionCategory[] =
   TRANSACTION_CATEGORY_OPTIONS.map((item) => item.value);
 
@@ -113,3 +164,17 @@ export const QUICK_AMOUNT_SUGGESTIONS: number[] = [
 export const QUICK_BUDGET_PRESETS: number[] = [
   5000000, 8000000, 10000000, 12000000, 15000000, 20000000,
 ];
+
+export const overviewCardSx = {
+  p: { xs: 1.5, sm: 2.5 },
+  borderRadius: "12px",
+  border: "1px solid",
+  borderColor: "divider",
+  bgcolor: "background.paper",
+  boxShadow:
+    "0 1px 3px 0 rgba(23, 32, 51, 0.04), 0 1px 2px -1px rgba(23, 32, 51, 0.02)",
+  height: "100%",
+  display: "flex",
+  flexDirection: "column",
+  justifyContent: "space-between",
+};

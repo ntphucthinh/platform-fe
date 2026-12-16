@@ -1,10 +1,9 @@
 import type {
+  BudgetHealthStatus,
+  TRANSACTION_CATEGORY_OPTIONS,
   TransactionCategory,
   TransactionType,
-  TRANSACTION_CATEGORY_OPTIONS,
-  BudgetHealthStatus,
 } from "@/constants/finance";
-
 // ============================================================================
 // Shared / Base Contracts
 // ============================================================================
@@ -170,4 +169,37 @@ export interface IFinanceMonthlySummary extends IFinanceOverviewSummaryApiData {
   budgetStatus: BudgetHealthStatus;
   averageDailyExpense: number;
   totalDaysInMonth: number;
+}
+
+export interface IFinanceWorkspaceOptions {
+  selectedMonth: string;
+  activeMemberId: number | null;
+  onSelectMonth: (month: string) => void;
+}
+
+export interface IFinanceTransactionFormOptions {
+  defaultDate?: string;
+  initialValues?: Partial<IFinanceQuickFormData>;
+  mode?: "create" | "edit";
+  onSubmit: (formData: IFinanceQuickFormData) => void;
+}
+
+export interface IFinanceCalendarCell {
+  date: string;
+  dayNumber: number;
+  isCurrentMonth: boolean;
+  isToday: boolean;
+  totalExpense: number;
+  totalIncome: number;
+  transactions: IFinanceTransaction[];
+}
+
+export interface IBudgetStatusMeta {
+  labelPrefix: string;
+  showPercentage: boolean;
+  shortLabel: string;
+  color: string;
+  bg: string;
+  borderColor: string;
+  advice: string;
 }
