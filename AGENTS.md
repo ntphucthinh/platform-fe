@@ -171,3 +171,12 @@ There is no configured test runner. Run the relevant manual UI flow when changin
 - API calls and data fetching follow the Refine hooks -> Custom Hooks priority; no direct API calls or service invocations in components/pages.
 - Auth, geo, and homestays conform to the hook-based architecture.
 - `npm run lint`, `npm run build`, and `npm run impeccable:detect` pass.
+
+## Logging in during browser testing (Playwright)
+
+Since Playwright uses independent profiles, the system will redirect to the `admin/login` page if a session has expired. In such cases, the agent can perform a login using the credentials provided below. This is a "seed account" intended exclusively for the local development environment; it does not represent credentials for the production environment.
+
+| Field | Value |
+| --- | --- |
+| ID | `admin@platform.com` |
+| Password | `123456` |
