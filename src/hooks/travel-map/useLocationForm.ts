@@ -1,25 +1,20 @@
-import {
-  useState,
-  useEffect,
-  useRef,
-  useMemo,
-  useCallback,
-} from "react";
-import type {
-  ILocation,
-  ILocationFormData,
-} from "@/types/pages/travel-map/travelMap";
-import { validateLocationFormData } from "@/schemas/travel-map/travelLocationSchema";
-import {
-  extractRelativeImagePath,
-  getGoogleMapsUrl,
-  loadCountryBoundaries,
-} from "@/utils/travelMapUtils";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCountryBoundaries } from "@/hooks/common/useCountryBoundaries";
 import {
   useCountries,
   useGlobalGeo,
   type IGlobalCountry,
 } from "@/hooks/common/useGlobalGeo";
+import { useLocationCoverImage } from "@/hooks/travel-map/useLocationCoverImage";
+import { validateLocationFormData } from "@/schemas/travel-map/travelLocationSchema";
+import type {
+  ILocation,
+  ILocationFormData,
+} from "@/types/pages/travel-map/travelMap";
+import { getInitialLocationFormData } from "@/utils/travelLocationFormUtils";
+import { getGoogleMapsUrl } from "@/utils/travelMapUtils";
+
+export { getInitialLocationFormData } from "@/utils/travelLocationFormUtils";
 
 export type LocationFormSubmitResult =
   | { success: boolean; error?: string | null }
@@ -32,52 +27,6 @@ export interface UseLocationFormOptions {
     formData: ILocationFormData,
   ) => Promise<LocationFormSubmitResult> | LocationFormSubmitResult;
   onClose: () => void;
-}
-
-export function getInitialLocationFormData(
-  initialData?: ILocation | null,
-  initialCountry?: IGlobalCountry | null,
-): ILocationFormData {
-  if (initialData) {
-    const locName = initialData.locationName || initialData.name || "";
-    return {
-      countryCode: initialData.countryCode || initialCountry?.iso2,
-      countryName: initialData.countryName || initialCountry?.name,
-      locationName: locName,
-      latitude:
-        initialData.latitude !== undefined && initialData.latitude !== null
-          ? initialData.latitude
-          : "",
-      longitude:
-        initialData.longitude !== undefined && initialData.longitude !== null
-          ? initialData.longitude
-          : "",
-      coverImage: initialData.coverImage || "",
-      imageFile: null,
-      imagePath:
-        initialData.imagePath ||
-        extractRelativeImagePath(initialData.coverImage),
-      status: initialData.status ?? null,
-      description: initialData.description || "",
-      notes: initialData.notes || "",
-      googleMapsUrl: initialData.googleMapsUrl || "",
-    };
-  }
-
-  return {
-    countryCode: undefined,
-    countryName: undefined,
-    locationName: "",
-    latitude: "",
-    longitude: "",
-    coverImage: "",
-    imageFile: null,
-    imagePath: undefined,
-    status: null,
-    description: "",
-    notes: "",
-    googleMapsUrl: "",
-  };
 }
 
 export interface IUseLocationFormReturn {
@@ -114,6 +63,7 @@ export function useLocationForm({
   onSubmit,
   onClose,
 }: UseLocationFormOptions): IUseLocationFormReturn {
+  const { loadCountryBoundaries } = useCountryBoundaries();
   const isEdit = Boolean(initialData);
   const { findCountry, findLegacyDestination } = useGlobalGeo();
 
@@ -177,82 +127,18 @@ export function useLocationForm({
   // Tải trước dữ liệu GeoJSON ranh giới các quốc gia
   useEffect(() => {
     loadCountryBoundaries();
-  }, []);
+  }, [loadCountryBoundaries]);
 
-  // File upload & Drag-and-drop cho ảnh đại diện
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [imageError, setImageError] = useState<string | null>(null);
-
-  const processImageFile = (file: File) => {
-    setImageError(null);
-    if (!file.type.startsWith("image/")) {
-      setImageError("Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, WebP, GIF).");
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      setImageError("Kích thước tệp quá lớn. Vui lòng chọn ảnh nhỏ hơn 10MB.");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setFormData((prev) => ({
-          ...prev,
-          coverImage: reader.result as string,
-          imageFile: file,
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      processImageFile(file);
-    }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) {
-      processImageFile(file);
-    }
-  };
-
-  const handleRemoveImage = () => {
-    setFormData((prev) => ({
-      ...prev,
-      coverImage: "",
-      imageFile: null,
-      imagePath: "",
-    }));
-    setImageError(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
+  const {
+    fileInputRef,
+    isDragging,
+    imageError,
+    handleFileInputChange,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    handleRemoveImage,
+  } = useLocationCoverImage(setFormData);
 
   // Xử lý khi thay đổi Quốc gia
   const handleCountryChange = (newCountry: IGlobalCountry | null) => {

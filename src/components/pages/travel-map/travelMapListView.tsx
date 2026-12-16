@@ -1,38 +1,19 @@
-import React, { useState, useMemo } from "react";
-import {
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  CardMedia,
-  Chip,
-  Button,
-  useTheme,
-  useMediaQuery,
-} from "@mui/material";
-import { alpha } from "@mui/material/styles";
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
-import CollectionsBookmarkOutlinedIcon from "@mui/icons-material/CollectionsBookmarkOutlined";
 import SearchOffOutlinedIcon from "@mui/icons-material/SearchOffOutlined";
-import dayjs from "dayjs";
-import type {
-  ILocationWithDetails,
-  ILocationFilterState,
-} from "@/types/pages/travel-map/travelMap";
-import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
-import { LocationStatus } from "@/constants/travelMap";
+import { Box, Button, Card, Typography } from "@mui/material";
+import { alpha } from "@mui/material/styles";
+import React from "react";
+import { TravelMapLocationCard } from "@/components/pages/travel-map/travelMapLocationCard";
 import {
   CardPagination,
   CardPaginationHeader,
 } from "@/components/ui/pagination/cardPagination";
+import { useTravelMapListView } from "@/hooks/travel-map/useTravelMapListView";
+import type { ITravelMapListOptions } from "@/types/pages/travel-map/travelMap";
 
-interface TravelMapListViewProps {
-  locations: ILocationWithDetails[];
+interface TravelMapListViewProps extends ITravelMapListOptions {
   selectedLocationId: number | null;
   onSelectLocation: (id: number) => void;
   onResetFilters: () => void;
-  filters?: ILocationFilterState;
 }
 
 export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
@@ -42,64 +23,18 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
   onResetFilters,
   filters,
 }) => {
-  const theme = useTheme();
-  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const isTablet = useMediaQuery(theme.breakpoints.between("sm", "lg"));
-  const itemsPerGroup = isMobile ? 4 : isTablet ? 6 : 10;
-  const prefersReducedMotion = useMediaQuery(
-    "@media (prefers-reduced-motion: reduce)",
-  );
-
-  const [currentGroup, setCurrentGroup] = useState(0);
-  const [slideDirection, setSlideDirection] = useState<"next" | "prev">("next");
-
-  // Reset to first group when itemsPerGroup changes on viewport breakpoint resize
-  const [prevItemsPerGroup, setPrevItemsPerGroup] = useState(itemsPerGroup);
-  if (itemsPerGroup !== prevItemsPerGroup) {
-    setPrevItemsPerGroup(itemsPerGroup);
-    setCurrentGroup(0);
-  }
-
-  // Reset to first group when filter state changes
-  const filterKey = filters
-    ? `${filters.countryCode ?? ""}_${filters.status ?? ""}`
-    : "";
-  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-  if (filterKey !== prevFilterKey) {
-    setPrevFilterKey(filterKey);
-    setCurrentGroup(0);
-  }
-
-  // If a new location is prepended to the top of the list, reset to group 0 to view it
-  const firstLocationId = locations[0]?.id || "";
-  const [prevFirstLocId, setPrevFirstLocId] = useState(firstLocationId);
-  if (firstLocationId !== prevFirstLocId) {
-    setPrevFirstLocId(firstLocationId);
-    setCurrentGroup(0);
-  }
-
-  const totalLocations = locations.length;
-  const totalGroups = Math.max(1, Math.ceil(totalLocations / itemsPerGroup));
-
-  // Auto-clamp currentGroup if items are deleted or filtered
-  if (currentGroup >= totalGroups) {
-    setCurrentGroup(Math.max(0, totalGroups - 1));
-  }
-
-  // Calculate slice indices for the current group
-  const startIndex = currentGroup * itemsPerGroup;
-  const endIndex = Math.min(startIndex + itemsPerGroup, totalLocations);
-  const visibleLocations = useMemo(() => {
-    return locations.slice(startIndex, endIndex);
-  }, [locations, startIndex, endIndex]);
-
-  const handleGoToGroup = (targetGroup: number) => {
-    if (targetGroup === currentGroup) return;
-    setSlideDirection(targetGroup > currentGroup ? "next" : "prev");
-    setCurrentGroup(targetGroup);
-  };
-
+  const {
+    resolveSrc,
+    markFailed,
+    isFallback,
+    itemsPerGroup,
+    prefersReducedMotion,
+    currentGroup,
+    slideDirection,
+    totalLocations,
+    visibleLocations,
+    handleGoToGroup,
+  } = useTravelMapListView({ locations, filters });
   if (locations.length === 0) {
     return (
       <Card
@@ -131,7 +66,12 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
         </Box>
         <Typography
           variant="h6"
-          sx={{ fontWeight: 700, color: "text.primary", mb: 0.5, fontSize: "1.1rem" }}
+          sx={{
+            fontWeight: 700,
+            color: "text.primary",
+            mb: 0.5,
+            fontSize: "1.1rem",
+          }}
         >
           Không tìm thấy địa điểm nào
         </Typography>
@@ -139,8 +79,8 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
           variant="body2"
           sx={{ color: "text.secondary", maxWidth: 440, mx: "auto", mb: 2.5 }}
         >
-          Không có địa điểm nào phù hợp với bộ lọc hiện tại. Hãy thử chọn quốc gia
-          khác hoặc làm mới bộ lọc.
+          Không có địa điểm nào phù hợp với bộ lọc hiện tại. Hãy thử chọn quốc
+          gia khác hoặc làm mới bộ lọc.
         </Typography>
         <Button
           variant="outlined"
@@ -155,7 +95,9 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
   }
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, width: "100%" }}>
+    <Box
+      sx={{ display: "flex", flexDirection: "column", gap: 2, width: "100%" }}
+    >
       {/* List Header */}
       <Box
         sx={{
@@ -201,7 +143,9 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
           gap: 2,
           animation: prefersReducedMotion
             ? "none"
-            : `${slideDirection === "next" ? "slideNext" : "slidePrev"} 220ms cubic-bezier(0.22, 1, 0.36, 1)`,
+            : `${
+                slideDirection === "next" ? "slideNext" : "slidePrev"
+              } 220ms cubic-bezier(0.22, 1, 0.36, 1)`,
           "@keyframes slideNext": {
             "0%": {
               opacity: 0,
@@ -224,245 +168,17 @@ export const TravelMapListView: React.FC<TravelMapListViewProps> = ({
           },
         }}
       >
-        {visibleLocations.map((loc) => {
-          const isSelected = loc.id === selectedLocationId;
-          const isVisited = loc.status === LocationStatus.Visited;
-          const fallback = isFallback(loc.coverImage);
-
-          return (
-            <Card
-              key={loc.id}
-              elevation={0}
-              role="button"
-              tabIndex={0}
-              onClick={() => onSelectLocation(loc.id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelectLocation(loc.id);
-                }
-              }}
-              sx={{
-                borderRadius: "14px",
-                border: isSelected ? "2px solid" : "1px solid",
-                borderColor: isSelected ? "primary.main" : "divider",
-                bgcolor: "background.paper",
-                cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                transition: "all 0.18s ease-in-out",
-                boxShadow: isSelected
-                  ? "0 4px 14px rgba(25, 118, 210, 0.14)"
-                  : "none",
-                "&:hover": {
-                  transform: "translateY(-2px)",
-                  boxShadow: "0 6px 16px rgba(0,0,0,0.06)",
-                  borderColor: isSelected ? "primary.main" : "text.disabled",
-                },
-                "&:focus-visible": {
-                  outline: "2px solid",
-                  outlineColor: "primary.main",
-                  outlineOffset: 2,
-                },
-              }}
-            >
-              {/* Cover Image & Status Badge */}
-              <Box
-                sx={{
-                  position: "relative",
-                  bgcolor: fallback ? "background.default" : "transparent",
-                }}
-              >
-                <CardMedia
-                  component="img"
-                  loading="lazy"
-                  decoding="async"
-                  height="140"
-                  image={resolveSrc(loc.coverImage)}
-                  alt={loc.locationName || loc.name}
-                  onError={() => markFailed(loc.coverImage)}
-                  sx={{
-                    objectFit: fallback ? "contain" : "cover",
-                    p: fallback ? 2 : 0,
-                    boxSizing: "border-box",
-                  }}
-                />
-                <Chip
-                  label={isVisited ? "Đã ghé thăm" : "Muốn đến"}
-                  size="small"
-                  sx={{
-                    position: "absolute",
-                    top: 10,
-                    right: 10,
-                    bgcolor: isVisited ? "#059669" : "#D97706",
-                    color: "#FFFFFF",
-                    fontWeight: 700,
-                    fontSize: "0.725rem",
-                    borderRadius: "6px",
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.18)",
-                    height: 22,
-                  }}
-                />
-              </Box>
-
-              <CardContent
-                sx={{
-                  p: 1.75,
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                }}
-              >
-                <Box sx={{ mb: 1.25 }}>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.75,
-                      mb: 0.5,
-                      minWidth: 0,
-                    }}
-                  >
-                    {loc.countryCode && (
-                      <Box
-                        component="img"
-                        loading="lazy"
-                        width="18"
-                        height="12"
-                        src={`https://flagcdn.com/${loc.countryCode.toLowerCase()}.svg`}
-                        alt={loc.countryCode}
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = "none";
-                        }}
-                        sx={{
-                          borderRadius: "2px",
-                          objectFit: "cover",
-                          border: "1px solid",
-                          borderColor: "divider",
-                          flexShrink: 0,
-                        }}
-                      />
-                    )}
-                    <Typography
-                      variant="h6"
-                      noWrap
-                      sx={{
-                        fontWeight: 700,
-                        color: "text.primary",
-                        fontSize: "0.95rem",
-                        lineHeight: 1.35,
-                        minWidth: 0,
-                      }}
-                    >
-                      {loc.locationName || loc.name}
-                    </Typography>
-                  </Box>
-
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.5,
-                      color: "text.secondary",
-                      fontSize: "0.825rem",
-                      mb: 1,
-                      minWidth: 0,
-                    }}
-                  >
-                    <LocationOnOutlinedIcon
-                      sx={{ fontSize: 15, color: "text.disabled", flexShrink: 0 }}
-                    />
-                    <Typography
-                      variant="body2"
-                      noWrap
-                      sx={{ color: "text.secondary", fontSize: "0.8rem", minWidth: 0 }}
-                    >
-                      {loc.address}
-                    </Typography>
-                  </Box>
-
-                  {loc.description && (
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        color: "text.secondary",
-                        fontSize: "0.825rem",
-                        lineHeight: 1.45,
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }}
-                    >
-                      {loc.description}
-                    </Typography>
-                  )}
-                </Box>
-
-                {/* Bottom stats row (without redundant button) */}
-                <Box
-                  sx={{
-                    pt: 1.25,
-                    borderTop: "1px solid",
-                    borderColor: "divider",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 0.75,
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.5,
-                      color: "text.primary",
-                      fontSize: "0.8rem",
-                      fontWeight: 600,
-                      minWidth: 0,
-                    }}
-                  >
-                    <CollectionsBookmarkOutlinedIcon
-                      sx={{ fontSize: 15, color: "primary.main", flexShrink: 0 }}
-                    />
-                    <Typography
-                      variant="caption"
-                      noWrap
-                      sx={{ color: "text.primary", fontWeight: 600, fontSize: "0.775rem" }}
-                    >
-                      {loc.visitCount > 0
-                        ? `${loc.visitCount} chuyến`
-                        : "Chưa có chuyến"}
-                    </Typography>
-                  </Box>
-
-                  {loc.latestVisitDate && (
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 0.25,
-                        color: "text.secondary",
-                        fontSize: "0.75rem",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
-                      <Typography
-                        variant="caption"
-                        sx={{ color: "text.secondary", fontSize: "0.75rem" }}
-                      >
-                        {dayjs(loc.latestVisitDate).format("MM/YYYY")}
-                      </Typography>
-                    </Box>
-                  )}
-                </Box>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {visibleLocations.map((loc) => (
+          <TravelMapLocationCard
+            key={loc.id}
+            loc={loc}
+            selectedLocationId={selectedLocationId}
+            onSelectLocation={onSelectLocation}
+            resolveSrc={resolveSrc}
+            markFailed={markFailed}
+            isFallback={isFallback}
+          />
+        ))}
       </Box>
 
       {/* Unified Bottom Pagination */}
