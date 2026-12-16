@@ -2,6 +2,15 @@
 
 The primary coding standards are defined in `docs/coding-conventions.md`. This file contains the operational rules that all AI agents must follow.
 
+## Instruction Precedence
+
+- Follow `AGENTS.md` for project-wide rules and architectural constraints.
+- Follow relevant `SKILL.md` files for task-specific workflows.
+- Follow `docs/coding-conventions.md` for detailed coding standards.
+- Follow `PRODUCT.md` for product requirements and boundaries.
+- Follow `DESIGN.md` for visual and interaction guidelines.
+- If project instructions conflict, follow `AGENTS.md` and report unresolved ambiguity.
+
 ## Project Overview
 
 This is a Vite React admin UI scaffold. API communication and data fetching are organized via Refine built-in hooks and feature-based React Custom Hooks in `src/hooks/<feature>/`. Refine's `routerProvider` and `authProvider` manage routing and authentication. Components and pages never call APIs directly; no `services` layer is used.
@@ -42,6 +51,27 @@ This is a Vite React admin UI scaffold. API communication and data fetching are 
 - The hook-based API architecture is the shared standard for all current and future modules. Apply it when adding or changing API/data-fetching flows; keep unrelated existing modules outside the task's refactoring scope.
 - Reuse existing domain types, shared UI, schemas, theme, and routes before adding equivalents.
 - Keep unrelated generated/starter assets and legacy SCSS untouched unless the requested change concerns them.
+- Inspect existing implementations before making changes.
+- Prefer simple, readable, and maintainable solutions.
+- Avoid over-engineering and premature optimization.
+- Avoid unnecessary abstractions and defensive logic.
+- Do not implement speculative requirements or unsupported edge cases.
+- Do not introduce unsupported API response formats.
+- Preserve existing business logic and public contracts unless explicitly requested otherwise.
+- Keep changes focused on the requested task.
+- Do not add dependencies without approval.
+- Verify assumptions against existing code and documentation.
+- Ask for clarification when missing requirements would materially affect implementation.
+- Do not commit or push without explicit permission.
+
+## Skill Selection
+
+- API flows, authentication, mutations, uploads, and domain hooks: `project-api-hooks`.
+- Forms, validation, and submission: `project-forms`.
+- Pages, layouts, navigation, tables, and shared UI: `project-ui`.
+- UI design, critique, visual polish, and audits: `impeccable`.
+
+Apply multiple skills when a task crosses their boundaries.
 
 ## API Architecture & Hook Conventions
 
@@ -54,19 +84,30 @@ When communicating with backend APIs or fetching data:
    - Do NOT create a custom hook merely to wrap a Refine hook without adding tangible value or logic.
 2. **Priority 2: React Custom Hooks**
    - Create custom hooks under `src/hooks/<feature>/` only when Refine hooks do not satisfy the use case (e.g., package-level data, specialized external lookups) or when complex business logic and data transformations need encapsulation for reuse.
-   - Encapsulate request handling, data mapping, loading state, error handling, and mutation state inside the hook.
-   - Components and Pages must strictly act as a presentation layer: consume hooks and render UI. No direct `fetch`, `axios`, or service calls in components/pages.
+   - Keep API-related orchestration and domain-specific transformations in hooks.
+   - Reuse loading, error, and mutation states provided by Refine.
+   - Keep pure utility functions outside hooks when appropriate.
+   - Allow route-level pages to consume hooks and orchestrate navigation, data lookup, and mutations.
+   - Do not make direct HTTP requests or service calls inside pages or components.
    - Reuse hooks across components whenever multiple components share the same API or data source.
 3. **Priority 3: No Services Layer**
-   - Do NOT implement or use a `services` layer for handling APIs. All API communications must be organized via Refine Hooks or React Custom Hooks directly.
+   - Do not implement or use a `services` layer for API communication.
+   - Organize API flows through Refine hooks, custom hooks, existing providers, and request utilities.
+   - Preserve provider-level request handling in the appropriate Refine provider.
+   - Do not call React hooks inside provider functions or other non-React functions.
+   - Reuse existing request utilities where appropriate.
 4. **Scope of Application**
-   - Apply these conventions to all current and future modules, including CRUD, media uploads, external lookups, and other asynchronous data flows.
-   - Keep feature-specific hooks and business logic under `src/hooks/<feature>/`. Place reusable hooks shared across modules under `src/hooks/common/`; keep feature-specific behavior in its feature folder.
-   - New modules must follow this architecture from the start. When changing an existing API/data-fetching flow, bring the affected flow into compliance without refactoring unrelated modules.
-   - The Auth and Geographical Data rules below supplement this shared architecture for their respective domains.
+   - Apply the established API and hook architecture across all current and future modules, including CRUD, media uploads, external lookups, and asynchronous data flows.
+   - Keep feature-specific hooks and API-related orchestration in `src/hooks/<feature>/`.
+   - Place reusable hooks shared across modules in `src/hooks/common/`.
+   - New modules must follow the shared architecture from the start.
+   - When modifying existing API or data-fetching flows, align the affected code with the established architecture only to the extent necessary for the requested change.
+   - Do not refactor unrelated modules.
+   - Domain-specific rules supplement the shared architecture; they do not limit its scope.
 
 ### Authentication (Auth) Rules
-- Login, Logout, Session Refresh, and User Profile retrieval must be handled via Auth Hooks.
+- Use Refine auth hooks for component-level authentication flows.
+- Preserve authentication and session management responsibilities in the existing `authProvider` and authentication utilities.
 - Prioritize integration with Refine's `authProvider` (`useLogin`, `useLogout`, `useGetIdentity`, `useIsAuthenticated`).
 - Never call Auth APIs or service methods directly inside Pages or Components.
 - Do not migrate Auth logic to a new services layer.
@@ -119,7 +160,12 @@ src/types/pages/users/user.ts
 - Use function components. Pages set their title with `<HeaderTitle>…</HeaderTitle>` inside the page content.
 - Auth is not enforced on public routes: `/login` is a standalone route; admin routes render within `AdminLayout`. Preserve this route/layout split.
 - Use React Router's `useNavigate`/`useParams` for current imperative navigation and URL parameters.
-- Use local `useState` for page/component state. The only shared client state is `HeaderTitleContext`; do not add a state library without a concrete project need.
+- Use local `useState` for local UI state when appropriate.
+- Use React Hook Form for form state.
+- Use Refine query and mutation mechanisms for server state.
+- Avoid duplicating derived state or server state in local state.
+- Reuse existing shared state and context patterns, including `HeaderTitleContext`.
+- Do not introduce a new state management library without a concrete requirement and approval.
 - Keep responsive layout behavior in `AdminLayout`/`Sidebar` (MUI breakpoints, permanent desktop drawer and temporary mobile drawer).
 
 ## Refine and Routing
@@ -140,26 +186,54 @@ src/types/pages/users/user.ts
 
 ## Forms and Validation
 
-- Use React Hook Form with a typed `useForm<T>` and a Yup schema via `yupResolver`.
-- Keep schemas in `src/schemas/<feature>/` paired with their feature type, and type them as `ObjectSchema<T>`.
-- Bind MUI fields through `register`, show `errors.field?.message`, provide `defaultValues`, and submit using `handleSubmit` with `noValidate`.
-- Keep reusable form presentation in `components/pages/<feature>/`; route pages own navigation, data lookup, and submit/cancel behavior.
+- Use React Hook Form as the primary form state management solution.
+- Use Yup as the primary client-side form validation solution.
+- Integrate Yup with React Hook Form through `yupResolver`.
+- Use typed `useForm<T>()`, `ObjectSchema<T>`, and `defaultValues`.
+- Keep validation schemas in `src/schemas/<feature>/` and corresponding types in `src/types/pages/<feature>/`.
+- Keep client-side validation rules in Yup schemas instead of duplicating them in components, event handlers, or submit handlers.
+- Bind MUI fields through `register` where suitable and `Controller` for controlled fields.
+- Display validation errors through React Hook Form's `formState.errors`.
+- Submit forms through `handleSubmit` and use `noValidate` to disable native browser validation.
+- Map backend field validation errors using `setError` when applicable.
+- Do not duplicate form state in local component state.
+- Do not introduce alternative form management or validation libraries without explicit approval.
+- Keep reusable form presentation in `src/components/pages/<feature>/`; route pages own navigation, data lookup, and submit/cancel orchestration.
 
 ## Data, Errors, and Environment
 
 - `MOCK_USERS` in `src/constants/user.ts` is the present users data source. Treat it as read-only fixture data unless the task explicitly adds a state/API flow.
 - Existing error UI is an inline MUI `Alert` on login. For new async flows, clear prior error before retry, render user-facing error feedback, and narrow unknown errors safely.
 - Read Vite settings through `env` in `src/config/env.ts`. Use only `VITE_*` values; never commit `.env` files.
+- Never place secrets in client-side environment variables.
+- Do not expose authentication credentials, tokens, or sensitive configuration in logs.
 
-## Validation Commands
+## Verification
 
-```bash
-npm run lint
-npm run build
-npm run impeccable:detect
-```
+### Source Code Changes
 
-There is no configured test runner. Run the relevant manual UI flow when changing routes, responsive layout, forms, or the DataGrid.
+- Run `npm run lint`.
+- Run `npm run build`.
+
+### UI and Styling Changes
+
+- Run `npm run impeccable:detect`.
+- Verify affected mobile and desktop layouts.
+- Check supported light and dark themes where applicable.
+
+### Manual Verification
+
+- There is currently no configured test runner.
+- Verify affected API, authentication, form, routing, and UI flows.
+- Use Playwright when browser verification is appropriate and available.
+
+### General Rules
+
+- Run shared verification commands once after cross-skill changes are complete.
+- Skip unrelated checks for documentation-only changes.
+- Review the final diff for unrelated changes.
+- Report failed, skipped, or unavailable checks and their reasons.
+- Do not claim verification succeeded unless it was actually executed.
 
 ## Definition of Done
 
@@ -169,7 +243,8 @@ There is no configured test runner. Run the relevant manual UI flow when changin
 - UI follows the shared theme/layout/table patterns, aligns with `DESIGN.md`, and works at mobile and desktop breakpoints where relevant.
 - API calls and data fetching follow the Refine hooks -> Custom Hooks priority; no direct API calls or service invocations in components/pages.
 - All added or modified API/data-fetching flows conform to the shared hook-based architecture, with feature-specific hooks in `src/hooks/<feature>/` and cross-module hooks in `src/hooks/common/`.
-- `npm run lint`, `npm run build`, and `npm run impeccable:detect` pass.
+- All applicable verification checks defined in the Verification section pass.
+- Failed, skipped, or unavailable checks are reported.
 
 ## Logging in during browser testing (Playwright)
 
@@ -179,3 +254,18 @@ Since Playwright uses independent profiles, the system will redirect to the `adm
 | --- | --- |
 | email | `admin@platform.com` |
 | password | `123456` |
+
+- Verify the target environment and login route before authentication.
+- Use the seed account only in the local development environment.
+- Never use local seed credentials against staging or production.
+- Prefer credentials supplied through local test configuration.
+- Do not expose credentials in logs or final responses.
+
+## Final Response
+
+- Summarize the changes concisely.
+- Explain important implementation decisions when relevant.
+- List affected files.
+- Report verification results and remaining issues.
+- Identify assumptions and limitations.
+- Do not claim unverified results.
