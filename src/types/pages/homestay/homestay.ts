@@ -1,11 +1,9 @@
 export type HomestayStatus = "Active" | "Maintenance" | "Inactive";
 
-export const PriceUnit = {
-  PerRoomPerNight: "night_per_room",
-  PerHousePerNight: "night_per_house",
-} as const;
-
-export type PriceUnit = (typeof PriceUnit)[keyof typeof PriceUnit];
+export enum PriceUnit {
+  PerRoomPerNight = "night_per_room",
+  PerHousePerNight = "night_per_house",
+}
 
 /**
  * HomestayRoomImage — image metadata associated with a room in homestay_images table.
