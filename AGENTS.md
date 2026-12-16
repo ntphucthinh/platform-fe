@@ -178,5 +178,5 @@ Since Playwright uses independent profiles, the system will redirect to the `adm
 
 | Field | Value |
 | --- | --- |
-| ID | `admin@platform.com` |
-| Password | `123456` |
+| email | `admin@platform.com` |
+| password | `123456` |
