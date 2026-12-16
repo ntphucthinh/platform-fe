@@ -106,45 +106,53 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
       {/* Body: Danh sách lưu ý HOẶC Empty State (Chưa có lưu ý trong ngày) */}
       {hasTips ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {dayTips.map((tip, idx) => (
-            <Box
-              key={idx}
-              sx={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 1.5,
-              }}
-            >
+          {(() => {
+            const seenCounts = new Map<string, number>()
+            const tipItems = dayTips.map((tip) => {
+              const count = (seenCounts.get(tip) ?? 0) + 1
+              seenCounts.set(tip, count)
+              return { key: `${tip}-${count}`, text: tip }
+            })
+            return tipItems.map((item) => (
               <Box
-                sx={(theme) => ({
-                  width: 28,
-                  height: 28,
-                  borderRadius: '50%',
-                  bgcolor: alpha(theme.palette.primary.main, 0.12),
-                  color: 'primary.main',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  mt: 0.1,
-                })}
-              >
-                <InfoOutlinedIcon sx={{ fontSize: 18 }} />
-              </Box>
-              <Typography
-                variant="body2"
+                key={item.key}
                 sx={{
-                  color: 'text.primary',
-                  fontSize: '0.88rem',
-                  lineHeight: 1.55,
-                  fontWeight: 500,
-                  pt: 0.25,
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 1.5,
                 }}
               >
-                {tip}
-              </Typography>
-            </Box>
-          ))}
+                <Box
+                  sx={(theme) => ({
+                    width: 28,
+                    height: 28,
+                    borderRadius: '50%',
+                    bgcolor: alpha(theme.palette.primary.main, 0.12),
+                    color: 'primary.main',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    mt: 0.1,
+                  })}
+                >
+                  <InfoOutlinedIcon sx={{ fontSize: 18 }} />
+                </Box>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.primary',
+                    fontSize: '0.88rem',
+                    lineHeight: 1.55,
+                    fontWeight: 500,
+                    pt: 0.25,
+                  }}
+                >
+                  {item.text}
+                </Typography>
+              </Box>
+            ))
+          })()}
         </Box>
       ) : (
         /* Empty State: Minh họa Clipboard checklist + Tiêu đề & Mô tả */

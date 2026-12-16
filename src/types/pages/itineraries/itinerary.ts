@@ -7,6 +7,13 @@ export type ItineraryActivityType =
   | "Nghỉ ngơi"
   | "Khác";
 
+export type ItineraryDayEditableField =
+  | "title"
+  | "summary"
+  | "date"
+  | "dayTipsText"
+  | "coverImage";
+
 export interface IItineraryTheme {
   id: number;
   name: string;
@@ -118,16 +125,6 @@ export interface ICreateItineraryInput {
   travelTips?: string[];
 }
 
-export interface IUpdateItineraryInput extends Partial<ICreateItineraryInput> {
-  title?: string;
-  destination?: string;
-  locationId?: number | null;
-  description?: string;
-  coverImage?: string;
-  coverImagePath?: string | null;
-  coverImageFile?: File | null;
-}
-
 export interface IItineraryFormData {
   title: string;
   destination?: string | null;
@@ -144,11 +141,29 @@ export interface IItineraryFormData {
   days: IItineraryDay[];
 }
 
+export interface ActivityModalState {
+  open: boolean;
+  dayIndex: number;
+  activityIndex: number | null;
+  time: string;
+  title: string;
+  type: ItineraryActivityType | null;
+  duration: string;
+  location: string;
+  mapUrl: string;
+  description: string;
+  notes: string;
+  image: string;
+  imageFile?: File | null;
+  imagePath?: string | null;
+}
+
 // ---------------------------------------------------------------------------
 // API Request Payloads (POST /itineraries & PUT /itineraries/{itineraryID})
 // ---------------------------------------------------------------------------
 
-export interface ICreateItineraryActivityPayload {
+export interface IItineraryMutationActivityPayload {
+  id?: number | null;
   startTime: string;
   title: string;
   activityCategory?: string | null;
@@ -160,28 +175,18 @@ export interface ICreateItineraryActivityPayload {
   imagePath?: string | null;
 }
 
-export interface IUpdateItineraryActivityPayload
-  extends ICreateItineraryActivityPayload {
+export interface IItineraryMutationDayPayload {
   id?: number | null;
-}
-
-export interface ICreateItineraryDayPayload {
   dayNumber: number;
   title: string;
   subtitle?: string | null;
   summary?: string | null;
   imagePath?: string | null;
   dayTips?: string[];
-  activities?: ICreateItineraryActivityPayload[];
+  activities?: IItineraryMutationActivityPayload[];
 }
 
-export interface IUpdateItineraryDayPayload
-  extends Omit<ICreateItineraryDayPayload, "activities"> {
-  id?: number | null;
-  activities?: IUpdateItineraryActivityPayload[];
-}
-
-export interface ICreateItineraryPayload {
+export interface IItineraryMutationPayload {
   itineraryName: string;
   locationId?: number | null;
   suitableFor?: string | null;
@@ -189,10 +194,5 @@ export interface ICreateItineraryPayload {
   coverImagePath?: string | null;
   travelTips?: string[];
   themeIds?: number[];
-  days?: ICreateItineraryDayPayload[];
-}
-
-export interface IUpdateItineraryPayload
-  extends Omit<ICreateItineraryPayload, "days"> {
-  days?: IUpdateItineraryDayPayload[];
+  days?: IItineraryMutationDayPayload[];
 }

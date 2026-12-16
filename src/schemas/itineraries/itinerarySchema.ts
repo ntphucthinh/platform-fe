@@ -95,28 +95,4 @@ export function getItineraryDayTitleError(title: string): string | undefined {
   }
 }
 
-/**
- * Validates itinerary activity fields against itineraryActivitySchema.
- */
-export function validateItineraryActivity(activity: {
-  title?: string;
-  time?: string;
-  type?: string;
-  mapUrl?: string;
-}): Record<string, string> {
-  const errors: Record<string, string> = {};
-  try {
-    itineraryActivitySchema.validateSync(activity, { abortEarly: false });
-  } catch (err) {
-    if (err instanceof ValidationError) {
-      err.inner.forEach((error) => {
-        if (error.path && !errors[error.path]) {
-          errors[error.path] = error.message;
-        }
-      });
-    }
-  }
-  return errors;
-}
-
 export default itinerarySchema;

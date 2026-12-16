@@ -58,4 +58,3 @@ export const ITINERARY_CATEGORY_COLORS: Record<
     border: "#E2E8F0",
   },
 };
-

@@ -13,17 +13,8 @@ import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { useCustomOpenNotification } from "@/hooks/common/useCustomOpenNotification";
 import { useExportItinerary } from "@/hooks/itineraries/useExportItinerary";
 import type { ITravelItinerary } from "@/types/pages/itineraries/itinerary";
-import { ItineraryHero } from "./itineraryHero";
-import { ItineraryInfoPanel } from "./itineraryInfoPanel";
-import {
-  ItineraryDayTabs,
-  type ItineraryTabKey,
-} from "./itineraryDayTabs";
-import { ItineraryOverview } from "./itineraryOverview";
-import { ItineraryTimeline } from "./itineraryTimeline";
-import { ItineraryImageGallery } from "./itineraryImageGallery";
-import { ItineraryTravelTips } from "./itineraryTravelTips";
-import { ItineraryDayRoute } from "./itineraryDayRoute";
+import type { ItineraryTabKey } from "./itineraryDayTabs";
+import { ItineraryPreviewContent } from "./itineraryPreviewContent";
 
 export interface ItineraryPreviewDialogProps {
   open: boolean;
@@ -44,7 +35,6 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
   const prevTabRef = useRef<ItineraryTabKey>(activeTab);
   const isFirstRender = useRef(true);
 
-  // Auto-scroll when tab changes
   useEffect(() => {
     if (!open) {
       isFirstRender.current = true;
@@ -56,9 +46,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
       return;
     }
 
-    if (prevTabRef.current === activeTab) {
-      return;
-    }
+    if (prevTabRef.current === activeTab) return;
     prevTabRef.current = activeTab;
 
     if (!contentRef.current || !scrollContainerRef.current) return;
@@ -74,20 +62,6 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
       behavior: "smooth",
     });
   }, [activeTab, open]);
-
-  const days = itinerary.days || [];
-  const totalActivities = days.reduce(
-    (acc, d) => acc + (d.activities?.length || 0),
-    0,
-  );
-
-  const activeDay = (() => {
-    if (activeTab === "overview") return null;
-    const match = activeTab.match(/day-(\d+)/);
-    if (!match) return null;
-    const dayNumber = parseInt(match[1], 10);
-    return days.find((d) => d.dayNumber === dayNumber) || null;
-  })();
 
   const canExport = Boolean(itinerary.id && Number(itinerary.id) > 0);
 
@@ -111,9 +85,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
       fullScreen
       slotProps={{
         paper: {
-          sx: {
-            overflow: "hidden",
-          },
+          sx: { overflow: "hidden" },
         },
       }}
     >
@@ -181,7 +153,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
                   )
                 }
                 disabled={isExporting}
-                onClick={handleExportClick}
+                onClick={() => void handleExportClick()}
                 sx={{
                   borderRadius: "8px",
                   textTransform: "none",
@@ -218,131 +190,13 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
             gap: 3,
           }}
         >
-          {/* Top Banner & Info Section */}
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                lg: "1fr 340px",
-                xl: "1fr 360px",
-              },
-              gap: 3,
-              alignItems: "stretch",
-            }}
-          >
-            <ItineraryHero
-              coverImage={itinerary.coverImage}
-              destination={itinerary.destination}
-              title={itinerary.title}
-              duration={itinerary.duration}
-              description={itinerary.description}
-            />
-
-            <ItineraryInfoPanel
-              duration={itinerary.duration}
-              destination={itinerary.destination}
-              suitableFor={
-                itinerary.suitableFor || "Cặp đôi, nhóm bạn, gia đình"
-              }
-              totalActivities={totalActivities}
-              themes={itinerary.themes}
-            />
-          </Box>
-
-          {/* Day Navigation Tabs */}
-          <Box
-            sx={{
-              position: "sticky",
-              top: 57,
-              zIndex: 15,
-              bgcolor: "background.default",
-              mx: { xs: -2, sm: -3, md: -4 },
-              px: { xs: 2, sm: 3, md: 4 },
-              pt: { xs: 0.75, sm: 1 },
-              pb: { xs: 0.75, sm: 1.25 },
-              borderBottom: 1,
-              borderColor: "divider",
-              boxShadow: "0 2px 4px rgba(0, 0, 0, 0.03)",
-            }}
-          >
-            <ItineraryDayTabs
-              activeTab={activeTab}
-              onSelectTab={setActiveTab}
-              dayCount={days.length}
-            />
-          </Box>
-
-          {/* Main Content & Supporting Sidebar */}
-          <Box
-            ref={contentRef}
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                lg: "1fr 340px",
-                xl: "1fr 360px",
-              },
-              gap: 3,
-              alignItems: "start",
-              mt: { xs: 0.5, sm: 0 },
-            }}
-          >
-            {/* Left Column: Overview or Timeline based on Active Tab */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              {activeTab === "overview" ? (
-                <ItineraryOverview
-                  itinerary={itinerary}
-                  onSelectDay={(tabKey) => setActiveTab(tabKey)}
-                />
-              ) : activeDay ? (
-                <ItineraryTimeline day={activeDay} />
-              ) : (
-                <Typography sx={{ color: "text.secondary", py: 4 }}>
-                  Không tìm thấy thông tin cho ngày đã chọn.
-                </Typography>
-              )}
-            </Box>
-
-            {/* Right Column: Contextual based on Active Tab - Sticky below tabs on Desktop */}
-            <Box
-              sx={(theme) => ({
-                display: "flex",
-                flexDirection: "column",
-                gap: 3,
-                width: "100%",
-                position: { xs: "static", lg: "sticky" },
-                top: { xs: "auto", lg: 125 },
-                alignSelf: "start",
-                zIndex: 10,
-                maxHeight: { xs: "none", lg: "calc(100vh - 145px)" },
-                overflowY: { xs: "visible", lg: "auto" },
-                pr: { lg: 0.5 },
-                scrollbarWidth: "thin",
-                scrollbarColor: `${theme.palette.divider} transparent`,
-                "&::-webkit-scrollbar": {
-                  width: 4,
-                },
-                "&::-webkit-scrollbar-thumb": {
-                  backgroundColor: theme.palette.divider,
-                  borderRadius: 2,
-                },
-              })}
-            >
-              {activeTab === "overview" ? (
-                <>
-                  <ItineraryImageGallery
-                    images={itinerary.featuredImages || []}
-                  />
-                  <ItineraryTravelTips
-                    tips={itinerary.travelTips || []}
-                  />
-                </>
-              ) : activeDay ? (
-                <ItineraryDayRoute day={activeDay} />
-              ) : null}
-            </Box>
-          </Box>
+          <ItineraryPreviewContent
+            itinerary={itinerary}
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            variant="dialog"
+            contentRef={contentRef}
+          />
         </Box>
       </Box>
     </Dialog>

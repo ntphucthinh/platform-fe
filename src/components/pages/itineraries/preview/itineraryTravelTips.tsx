@@ -52,23 +52,31 @@ export const ItineraryTravelTips: React.FC<ItineraryTravelTipsProps> = ({ tips }
             gap: 1.25,
           }}
         >
-          {tips.map((tip, idx) => (
-            <Box
-              component="li"
-              key={idx}
-              sx={{
-                color: 'text.primary',
-                fontSize: '0.86rem',
-                lineHeight: 1.55,
-                wordBreak: 'break-word',
-                '&::marker': {
-                  color: 'primary.main',
-                },
-              }}
-            >
-              {tip}
-            </Box>
-          ))}
+          {(() => {
+            const seenCounts = new Map<string, number>()
+            const tipItems = tips.map((tip) => {
+              const count = (seenCounts.get(tip) ?? 0) + 1
+              seenCounts.set(tip, count)
+              return { key: `${tip}-${count}`, text: tip }
+            })
+            return tipItems.map((item) => (
+              <Box
+                component="li"
+                key={item.key}
+                sx={{
+                  color: 'text.primary',
+                  fontSize: '0.86rem',
+                  lineHeight: 1.55,
+                  wordBreak: 'break-word',
+                  '&::marker': {
+                    color: 'primary.main',
+                  },
+                }}
+              >
+                {item.text}
+              </Box>
+            ))
+          })()}
         </Box>
       )}
     </Card>
