@@ -39,7 +39,7 @@ This is a Vite React admin UI scaffold. API communication and data fetching are 
 - Preserve `strict`, `noUnusedLocals`, and `noUnusedParameters`; do not disable TypeScript or ESLint checks.
 - Do not use `any` or `as any`. Handle caught errors as `unknown` and narrow them before reading fields.
 - Follow the strict API hierarchy: 1) Refine built-in hooks, 2) React Custom Hooks (in `src/hooks/<feature>/`), 3) No `services` layer. Never write direct API calls (`fetch`/`axios`) or invoke service methods directly inside components or pages.
-- The hook-based API architecture is currently strictly enforced for `auth`, `geo`, and `homestays`. Do not expand this scope or arbitrarily refactor other existing modules without an explicit requirement.
+- The hook-based API architecture is the shared standard for all current and future modules. Apply it when adding or changing API/data-fetching flows; keep unrelated existing modules outside the task's refactoring scope.
 - Reuse existing domain types, shared UI, schemas, theme, and routes before adding equivalents.
 - Keep unrelated generated/starter assets and legacy SCSS untouched unless the requested change concerns them.
 
@@ -60,11 +60,10 @@ When communicating with backend APIs or fetching data:
 3. **Priority 3: No Services Layer**
    - Do NOT implement or use a `services` layer for handling APIs. All API communications must be organized via Refine Hooks or React Custom Hooks directly.
 4. **Scope of Application**
-   - Currently strictly enforced for:
-     - `auth` (Authentication)
-     - `geo` (Geographical data)
-     - `homestays` (Homestay CRUD and media uploads)
-   - Do not refactor other modules unless explicitly requested.
+   - Apply these conventions to all current and future modules, including CRUD, media uploads, external lookups, and other asynchronous data flows.
+   - Keep feature-specific hooks and business logic under `src/hooks/<feature>/`. Place reusable hooks shared across modules under `src/hooks/common/`; keep feature-specific behavior in its feature folder.
+   - New modules must follow this architecture from the start. When changing an existing API/data-fetching flow, bring the affected flow into compliance without refactoring unrelated modules.
+   - The Auth and Geographical Data rules below supplement this shared architecture for their respective domains.
 
 ### Authentication (Auth) Rules
 - Login, Logout, Session Refresh, and User Profile retrieval must be handled via Auth Hooks.
@@ -169,7 +168,7 @@ There is no configured test runner. Run the relevant manual UI flow when changin
 - Forms have matching typed schema, defaults, validation messages, and submit/cancel behavior.
 - UI follows the shared theme/layout/table patterns, aligns with `DESIGN.md`, and works at mobile and desktop breakpoints where relevant.
 - API calls and data fetching follow the Refine hooks -> Custom Hooks priority; no direct API calls or service invocations in components/pages.
-- Auth, geo, and homestays conform to the hook-based architecture.
+- All added or modified API/data-fetching flows conform to the shared hook-based architecture, with feature-specific hooks in `src/hooks/<feature>/` and cross-module hooks in `src/hooks/common/`.
 - `npm run lint`, `npm run build`, and `npm run impeccable:detect` pass.
 
 ## Logging in during browser testing (Playwright)
