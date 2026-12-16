@@ -188,7 +188,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
             sx={{
               fontWeight: 600,
               color: "text.primary",
-              fontSize: "0.8rem",
+              fontSize: "0.8125rem",
               mb: 0.75,
               display: "block",
             }}
@@ -217,7 +217,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
                   pointerEvents: mode === "edit" ? "none" : "auto",
                   "& .MuiOutlinedInput-root": {
                     borderRadius: "8px",
-                    bgcolor: "background.default",
+                    bgcolor: "surface.input",
                   },
                   "& .MuiOutlinedInput-input": {
                     fontWeight: 700,
@@ -237,7 +237,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
             sx={{
               fontWeight: 600,
               color: "text.primary",
-              fontSize: "0.8rem",
+              fontSize: "0.8125rem",
               mb: 0.75,
               display: "block",
             }}
@@ -294,7 +294,7 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
             sx={{
               fontWeight: 600,
               color: "text.secondary",
-              fontSize: "0.75rem",
+              fontSize: "0.8125rem",
               mb: 0.85,
               display: "block",
             }}
@@ -326,12 +326,12 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
                         : "divider",
                       bgcolor: isPresetActive
                         ? "action.selected"
-                        : "background.default",
+                        : "surface.subtle",
                       color: isPresetActive
                         ? "primary.main"
                         : "text.primary",
                       fontWeight: isPresetActive ? 700 : 600,
-                      fontSize: "0.8rem",
+                      fontSize: "0.8125rem",
                       textAlign: "center",
                       cursor: "pointer",
                       fontVariantNumeric: "tabular-nums",

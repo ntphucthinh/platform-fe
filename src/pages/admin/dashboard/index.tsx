@@ -27,6 +27,7 @@ import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import AddHomeWorkOutlinedIcon from "@mui/icons-material/AddHomeWorkOutlined";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import { getSemanticColors } from "@/theme/semanticColors";
 import { HeaderTitle } from "@/components/ui/header/headerTitle";
 import { useItineraryList } from "@/hooks/itineraries/useItineraryList";
 import { useTravelMemoryList } from "@/hooks/travel-memories/useTravelMemoryList";
@@ -150,7 +151,14 @@ export function DashboardPage() {
       title: "Homestays",
       value: homestays.length,
       subtitle: "Chỗ nghỉ đang quản lý",
-      icon: <HomeWorkOutlinedIcon sx={{ fontSize: 28, color: "#0284C7" }} />,
+      icon: (
+        <HomeWorkOutlinedIcon
+          sx={{
+            fontSize: 28,
+            color: (theme) => getSemanticColors(theme, "info").color,
+          }}
+        />
+      ),
       iconBg: (theme: Theme) =>
         theme.palette.mode === "dark"
           ? alpha(theme.palette.info.main, 0.16)
@@ -161,7 +169,14 @@ export function DashboardPage() {
       title: "Lịch trình",
       value: itineraries.length,
       subtitle: "Kế hoạch du lịch đã lập",
-      icon: <ExploreOutlinedIcon sx={{ fontSize: 28, color: "#059669" }} />,
+      icon: (
+        <ExploreOutlinedIcon
+          sx={{
+            fontSize: 28,
+            color: (theme) => getSemanticColors(theme, "success").color,
+          }}
+        />
+      ),
       iconBg: (theme: Theme) =>
         theme.palette.mode === "dark"
           ? alpha(theme.palette.success.main, 0.16)
@@ -188,7 +203,12 @@ export function DashboardPage() {
       value: totalPhotosCount,
       subtitle: "Khoảnh khắc được lưu giữ",
       icon: (
-        <PhotoLibraryOutlinedIcon sx={{ fontSize: 28, color: "#D97706" }} />
+        <PhotoLibraryOutlinedIcon
+          sx={{
+            fontSize: 28,
+            color: (theme) => getSemanticColors(theme, "warning").color,
+          }}
+        />
       ),
       iconBg: (theme: Theme) =>
         theme.palette.mode === "dark"
@@ -416,7 +436,7 @@ export function DashboardPage() {
       {/* SECTION C: Quick Access Strip */}
       <Box
         sx={{
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
           borderRadius: "14px",
           border: "1px solid",
           borderColor: "divider",
@@ -443,7 +463,13 @@ export function DashboardPage() {
             <Button
               fullWidth
               variant="text"
-              startIcon={<AddHomeWorkOutlinedIcon sx={{ color: "#0284C7" }} />}
+              startIcon={
+                <AddHomeWorkOutlinedIcon
+                  sx={{
+                    color: (theme) => getSemanticColors(theme, "info").color,
+                  }}
+                />
+              }
               onClick={() =>
                 navigate("/admin/homestay", { state: { openCreate: true } })
               }
@@ -459,7 +485,7 @@ export function DashboardPage() {
                 textTransform: "none",
                 "&:hover": {
                   bgcolor: "background.paper",
-                  borderColor: "#0284C7",
+                  borderColor: "info.main",
                   boxShadow: "0 2px 8px rgba(2, 132, 199, 0.08)",
                 },
               }}
@@ -472,7 +498,13 @@ export function DashboardPage() {
             <Button
               fullWidth
               variant="text"
-              startIcon={<ExploreOutlinedIcon sx={{ color: "#059669" }} />}
+              startIcon={
+                <ExploreOutlinedIcon
+                  sx={{
+                    color: (theme) => getSemanticColors(theme, "success").color,
+                  }}
+                />
+              }
               onClick={() => navigate("/admin/itineraries/create")}
               sx={{
                 justifyContent: "flex-start",
@@ -486,7 +518,7 @@ export function DashboardPage() {
                 textTransform: "none",
                 "&:hover": {
                   bgcolor: "background.paper",
-                  borderColor: "#059669",
+                  borderColor: "success.main",
                   boxShadow: "0 2px 8px rgba(5, 150, 105, 0.08)",
                 },
               }}
@@ -979,7 +1011,7 @@ export function DashboardPage() {
                   borderColor: "divider",
                   transition: "background-color 0.15s ease",
                   "&:hover": {
-                    bgcolor: "background.default",
+                    bgcolor: "surface.subtle",
                   },
                   "&:focus-visible": {
                     outline: "2px solid",
@@ -1039,7 +1071,7 @@ export function DashboardPage() {
                       alignItems: "center",
                       gap: 0.5,
                       color: "text.secondary",
-                      fontSize: "0.8rem",
+                      fontSize: "0.8125rem",
                     }}
                   >
                     <AccessTimeOutlinedIcon sx={{ fontSize: 15 }} />

@@ -250,7 +250,7 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
                   alignItems: "center",
                   justifyContent: "center",
                   height: "100vh",
-                  bgcolor: "background.default",
+                  bgcolor: "surface.subtle",
                 }}
               >
                 <CircularProgress />

@@ -16,8 +16,8 @@ const summaryTileSx = {
   p: { xs: 1.5, sm: 1.75 },
   borderRadius: "12px",
   border: "1px solid",
-  borderColor: "divider",
-  bgcolor: "background.default",
+  borderColor: "transparent",
+  bgcolor: "surface.subtle",
   display: "flex",
   alignItems: "flex-start",
   gap: 1.5,
@@ -103,7 +103,7 @@ export const FinanceOverviewSummary: React.FC<FinanceOverviewSummaryProps> = ({
               sx={{
                 color: "text.secondary",
                 fontWeight: 500,
-                fontSize: "0.775rem",
+                fontSize: "0.8125rem",
                 lineHeight: 1.3,
                 display: "block",
               }}
@@ -132,7 +132,7 @@ export const FinanceOverviewSummary: React.FC<FinanceOverviewSummaryProps> = ({
               sx={{
                 color: "text.secondary",
                 fontWeight: 500,
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 lineHeight: 1.35,
                 fontVariantNumeric: "tabular-nums",
                 mt: 0.35,
@@ -174,7 +174,7 @@ export const FinanceOverviewSummary: React.FC<FinanceOverviewSummaryProps> = ({
               sx={{
                 color: "text.secondary",
                 fontWeight: 500,
-                fontSize: "0.775rem",
+                fontSize: "0.8125rem",
                 lineHeight: 1.3,
                 display: "block",
               }}
@@ -206,7 +206,7 @@ export const FinanceOverviewSummary: React.FC<FinanceOverviewSummaryProps> = ({
               sx={{
                 color: "text.secondary",
                 fontWeight: 500,
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 lineHeight: 1.35,
                 mt: 0.35,
                 display: "block",
@@ -244,7 +244,7 @@ export const FinanceOverviewSummary: React.FC<FinanceOverviewSummaryProps> = ({
               sx={{
                 color: "text.secondary",
                 fontWeight: 500,
-                fontSize: "0.775rem",
+                fontSize: "0.8125rem",
                 lineHeight: 1.3,
                 display: "block",
               }}
@@ -297,7 +297,7 @@ export const FinanceOverviewSummary: React.FC<FinanceOverviewSummaryProps> = ({
                       : theme.palette.success.dark
                     : theme.palette.error.main,
                   fontWeight: 600,
-                  fontSize: "0.75rem",
+                  fontSize: "0.8125rem",
                   lineHeight: 1.35,
                   overflow: "hidden",
                   textOverflow: "ellipsis",

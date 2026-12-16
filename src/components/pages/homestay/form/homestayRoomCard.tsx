@@ -112,7 +112,7 @@ export const HomestayRoomCard: React.FC<HomestayRoomCardProps> = React.memo(
             }
           }}
           sx={{
-            bgcolor: "background.default",
+            bgcolor: "surface.subtle",
             py: 1.5,
             px: 2,
             borderBottom: expanded ? "1px solid" : "none",
@@ -151,7 +151,7 @@ export const HomestayRoomCard: React.FC<HomestayRoomCardProps> = React.memo(
                     bgcolor: alpha(theme.palette.primary.main, 0.12),
                     color: "primary.main",
                     fontWeight: 600,
-                    fontSize: "0.72rem",
+                    fontSize: "0.75rem",
                     borderRadius: "8px",
                   })}
                 />
@@ -163,7 +163,7 @@ export const HomestayRoomCard: React.FC<HomestayRoomCardProps> = React.memo(
                   bgcolor: "action.hover",
                   color: "text.secondary",
                   fontWeight: 600,
-                  fontSize: "0.72rem",
+                  fontSize: "0.75rem",
                   borderRadius: "8px",
                 }}
               />

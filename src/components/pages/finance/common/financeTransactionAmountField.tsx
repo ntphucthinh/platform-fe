@@ -7,6 +7,7 @@ import {
 } from "@mui/material";
 import type { Control, FieldErrors, UseFormSetValue } from "react-hook-form";
 import { Controller } from "react-hook-form";
+import { getSemanticColors } from "@/theme/semanticColors";
 import { QUICK_AMOUNT_SUGGESTIONS, TransactionType } from "@/constants/finance";
 import type { IFinanceQuickFormData } from "@/types/pages/finance/finance";
 
@@ -55,12 +56,12 @@ export function FinanceTransactionAmountField({
                       variant="body2"
                       sx={{
                         fontWeight: 700,
-                        color:
+                        color: (theme) =>
                           activeType === TransactionType.Expense
-                            ? "#DC2626"
+                            ? getSemanticColors(theme, "error").color
                             : activeType === TransactionType.Income
-                            ? "#10B981"
-                            : "text.secondary",
+                            ? getSemanticColors(theme, "success").color
+                            : theme.palette.text.secondary,
                       }}
                     >
                       VNĐ
@@ -94,7 +95,7 @@ export function FinanceTransactionAmountField({
           sx={{
             color: "text.secondary",
             fontWeight: 600,
-            fontSize: "0.75rem",
+            fontSize: "0.8125rem",
             mr: 0.25,
             flexShrink: 0,
           }}
@@ -113,7 +114,7 @@ export function FinanceTransactionAmountField({
               borderRadius: "8px",
               fontWeight: 600,
               fontSize: "0.8rem",
-              bgcolor: "background.default",
+              bgcolor: "surface.subtle",
               border: "1px solid",
               borderColor: "divider",
               color: "text.primary",

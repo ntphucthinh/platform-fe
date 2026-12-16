@@ -112,7 +112,7 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                     maxHeight: "40px !important",
                     boxSizing: "border-box",
                     borderRadius: "8px",
-                    bgcolor: "background.default",
+                    bgcolor: "surface.input",
                     fontSize: "0.875rem",
                     display: "flex !important",
                     alignItems: "center !important",
@@ -167,7 +167,7 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
               maxHeight: "40px !important",
               boxSizing: "border-box",
               borderRadius: "8px",
-              bgcolor: "background.default",
+              bgcolor: "surface.input",
               fontSize: "0.875rem",
               "& .MuiOutlinedInput-input": {
                 py: "0 !important",
@@ -277,14 +277,14 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
                     {option.vietnameseName}
                   </Typography>
                   {option.vietnameseName !== option.name && (
-                    <Typography sx={{ fontSize: "11.5px", color: "text.secondary" }}>
+                    <Typography sx={{ fontSize: "0.8125rem", color: "text.secondary" }}>
                       {option.name}
                     </Typography>
                   )}
                 </Box>
                 <Typography
                   sx={{
-                    fontSize: "11px",
+                    fontSize: "0.8125rem",
                     fontWeight: 600,
                     color: "text.secondary",
                     fontFamily: "monospace",
@@ -322,7 +322,7 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
               maxHeight: "40px !important",
               boxSizing: "border-box",
               borderRadius: "8px",
-              bgcolor: "background.default",
+              bgcolor: "surface.input",
               fontSize: "0.875rem",
               "& .MuiOutlinedInput-input": {
                 py: "0 !important",
@@ -405,7 +405,7 @@ export const TravelMemoryFilterBar: React.FC<TravelMemoryFilterBarProps> = ({
             px: 1.5,
             height: 40,
             borderRadius: "8px",
-            bgcolor: "background.default",
+            bgcolor: "surface.subtle",
             border: "1px solid",
             borderColor: "divider",
             color: "text.secondary",

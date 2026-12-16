@@ -85,7 +85,7 @@ export function FinanceOverviewBudgetCard({
                 variant="caption"
                 sx={{
                   color: "text.secondary",
-                  fontSize: "0.75rem",
+                  fontSize: "0.8125rem",
                   lineHeight: 1.35,
                   mt: 0.25,
                   display: "block",
@@ -215,12 +215,12 @@ export function FinanceOverviewBudgetCard({
                     sx={{
                       color: "text.secondary",
                       fontWeight: 500,
-                      fontSize: "0.75rem",
+                      fontSize: "0.8125rem",
                       lineHeight: 1.3,
                       display: "block",
                       whiteSpace: "nowrap",
                       "@container (max-width: 420px)": {
-                        fontSize: "0.6875rem",
+                        fontSize: "0.8125rem",
                       },
                     }}
                   >
@@ -242,7 +242,7 @@ export function FinanceOverviewBudgetCard({
                         fontSize: "0.85rem",
                       },
                       "@container (max-width: 400px)": {
-                        fontSize: "0.775rem",
+                        fontSize: "0.8125rem",
                       },
                     }}
                   >
@@ -293,12 +293,12 @@ export function FinanceOverviewBudgetCard({
                     sx={{
                       color: "text.secondary",
                       fontWeight: 500,
-                      fontSize: "0.75rem",
+                      fontSize: "0.8125rem",
                       lineHeight: 1.3,
                       display: "block",
                       whiteSpace: "nowrap",
                       "@container (max-width: 420px)": {
-                        fontSize: "0.6875rem",
+                        fontSize: "0.8125rem",
                       },
                     }}
                   >
@@ -320,7 +320,7 @@ export function FinanceOverviewBudgetCard({
                         fontSize: "0.85rem",
                       },
                       "@container (max-width: 400px)": {
-                        fontSize: "0.775rem",
+                        fontSize: "0.8125rem",
                       },
                     }}
                   >
@@ -373,12 +373,12 @@ export function FinanceOverviewBudgetCard({
                     sx={{
                       color: "text.secondary",
                       fontWeight: 500,
-                      fontSize: "0.75rem",
+                      fontSize: "0.8125rem",
                       lineHeight: 1.3,
                       display: "block",
                       whiteSpace: "nowrap",
                       "@container (max-width: 420px)": {
-                        fontSize: "0.6875rem",
+                        fontSize: "0.8125rem",
                       },
                     }}
                   >
@@ -406,7 +406,7 @@ export function FinanceOverviewBudgetCard({
                         fontSize: "0.85rem",
                       },
                       "@container (max-width: 400px)": {
-                        fontSize: "0.775rem",
+                        fontSize: "0.8125rem",
                       },
                     })}
                   >

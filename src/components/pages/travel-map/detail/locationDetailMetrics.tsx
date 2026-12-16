@@ -189,7 +189,7 @@ export const LocationDetailMetrics: React.FC<LocationDetailMetricsProps> = ({
               endIcon={<OpenInNewIcon sx={{ fontSize: 13 }} />}
               sx={{
                 p: 0,
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
                 textTransform: "none",
                 color: "primary.main",

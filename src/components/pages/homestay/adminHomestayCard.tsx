@@ -17,6 +17,7 @@ import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import { getFilledSemanticColors } from "@/theme/semanticColors";
 import type { IHomestayItem } from "@/types/pages/homestay/homestay";
 import { formatRoomPrice } from "@/constants/homestay";
 import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
@@ -76,7 +77,9 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
       })}
     >
       {/* Cover Image with Badges */}
-      <Box sx={{ position: "relative", width: "100%", pt: "56.25%" /* 16:9 */ }}>
+      <Box
+        sx={{ position: "relative", width: "100%", pt: "56.25%" /* 16:9 */ }}
+      >
         <CardMedia
           component="img"
           loading="lazy"
@@ -108,7 +111,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
               color: "#F8FAFC",
               backdropFilter: "blur(4px)",
               fontWeight: 700,
-              fontSize: { xs: "0.62rem", sm: "0.7rem" },
+              fontSize: { xs: "0.75rem", sm: "0.75rem" },
               height: { xs: 18, sm: 22 },
               borderRadius: "4px",
             }}
@@ -136,15 +139,20 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
                 size="small"
                 clickable
                 sx={{
-                  bgcolor: "rgba(5, 150, 105, 0.9)",
-                  color: "#FFFFFF",
+                  bgcolor: (theme) =>
+                    getFilledSemanticColors(theme, "success").backgroundColor,
+                  color: (theme) =>
+                    getFilledSemanticColors(theme, "success").color,
                   backdropFilter: "blur(4px)",
                   fontWeight: 700,
-                  fontSize: { xs: "0.62rem", sm: "0.7rem" },
+                  fontSize: { xs: "0.75rem", sm: "0.75rem" },
                   height: { xs: 18, sm: 22 },
                   borderRadius: "4px",
                   cursor: "pointer",
-                  "&:hover": { bgcolor: "#059669" },
+                  "&:hover": {
+                    bgcolor: (theme) =>
+                      getFilledSemanticColors(theme, "success").backgroundColor,
+                  },
                 }}
               />
             </Link>
@@ -171,7 +179,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             color: "#FFFFFF",
             backdropFilter: "blur(4px)",
             fontWeight: 600,
-            fontSize: { xs: "0.62rem", sm: "0.7rem" },
+            fontSize: { xs: "0.75rem", sm: "0.75rem" },
             height: { xs: 18, sm: 22 },
             borderRadius: "4px",
             px: { xs: 0.25, sm: 0.5 },
@@ -226,7 +234,9 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
           {homestay.name}
         </Typography>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.6, minWidth: 0 }}>
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 0.6, minWidth: 0 }}
+        >
           <LocationOnOutlinedIcon
             sx={{
               fontSize: { xs: 14, sm: 16 },
@@ -239,7 +249,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             sx={{
               fontWeight: 600,
               color: "text.secondary",
-              fontSize: { xs: "0.74rem", sm: "0.82rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.82rem" },
               minWidth: 0,
             }}
             noWrap
@@ -254,11 +264,9 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             noWrap
             sx={(theme) => ({
               color:
-                theme.palette.mode === "dark"
-                  ? "success.main"
-                  : "success.dark",
+                theme.palette.mode === "dark" ? "success.main" : "success.dark",
               fontWeight: 600,
-              fontSize: { xs: "0.72rem", sm: "0.8rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.8125rem" },
             })}
           >
             {priceDisplay}
@@ -268,7 +276,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             variant="body2"
             sx={{
               color: "text.secondary",
-              fontSize: { xs: "0.7rem", sm: "0.78rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.8125rem" },
               display: "-webkit-box",
               WebkitLineClamp: 1,
               WebkitBoxOrient: "vertical",
@@ -312,7 +320,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             borderRadius: "6px",
             textTransform: "none",
             fontWeight: 600,
-            fontSize: { xs: "0.72rem", sm: "0.78rem" },
+            fontSize: { xs: "0.8125rem", sm: "0.8125rem" },
             px: { xs: 0.5, sm: 1.25 },
             height: { xs: 30, sm: 34 },
             whiteSpace: "nowrap",
@@ -331,7 +339,14 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
           </Box>
         </Button>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.5,
+            flexShrink: 0,
+          }}
+        >
           <Tooltip title="Chỉnh sửa homestay">
             <Button
               variant="outlined"

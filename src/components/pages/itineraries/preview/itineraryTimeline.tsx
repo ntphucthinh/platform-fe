@@ -79,7 +79,7 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
             {(day.subtitle || day.summary) && (
               <Typography
                 variant="body2"
-                sx={{ color: 'text.secondary', fontSize: '0.8rem', mt: 0.25 }}
+                sx={{ color: 'text.secondary', fontSize: '0.8125rem', mt: 0.25 }}
               >
                 {day.subtitle || day.summary}
               </Typography>
@@ -116,7 +116,7 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
               py: 5,
               px: 3,
               textAlign: 'center',
-              bgcolor: 'background.default',
+              bgcolor: 'surface.subtle',
               borderRadius: '12px',
               border: '1px dashed',
               borderColor: 'divider',

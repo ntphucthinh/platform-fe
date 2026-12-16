@@ -189,7 +189,7 @@ export function UsersList() {
             size="small"
             variant="outlined"
             sx={{
-              bgcolor: "background.default",
+              bgcolor: "surface.subtle",
               color: "text.secondary",
               borderColor: "divider",
               fontWeight: 500,
@@ -259,7 +259,7 @@ export function UsersList() {
               noWrap
               sx={{
                 color: "text.secondary",
-                fontSize: "12px",
+                fontSize: "0.8125rem",
                 lineHeight: 1.35,
                 display: "block",
                 mt: "1px",
@@ -394,7 +394,7 @@ export function UsersList() {
             "& .MuiOutlinedInput-root": {
               height: 40,
               borderRadius: "8px",
-              bgcolor: "background.default",
+              bgcolor: "surface.subtle",
               fontSize: "0.875rem",
             },
           }}

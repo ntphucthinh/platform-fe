@@ -87,7 +87,7 @@ export const ItineraryDesktopDayEditor: React.FC<
       {/* Day Header Banner */}
       <Box
         sx={{
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
           p: { xs: 2, sm: 2.5 },
           borderBottom: 1,
           borderColor: "divider",
@@ -250,7 +250,7 @@ export const ItineraryDesktopDayEditor: React.FC<
               flexDirection: { xs: "column", sm: "row" },
               alignItems: { xs: "flex-start", sm: "center" },
               gap: 2,
-              bgcolor: "background.default",
+              bgcolor: "surface.subtle",
             }}
           >
             {hasDayImage && (

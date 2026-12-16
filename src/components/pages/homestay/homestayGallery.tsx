@@ -126,7 +126,7 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
           borderColor: "divider",
           position: "relative",
           pt: { xs: "64%", sm: "54%", md: "52%" },
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
           boxShadow:
             theme.palette.mode === "dark"
               ? "0 10px 30px -10px rgba(0, 0, 0, 0.45)"
@@ -325,7 +325,7 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
                 px: 1.5,
                 py: 0.5,
                 borderRadius: "20px",
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 fontWeight: 700,
                 backdropFilter: "blur(4px)",
                 letterSpacing: "0.02em",
@@ -407,7 +407,7 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
                       ? "0 0 0 2px rgba(37, 99, 235, 0.3), 0 4px 10px rgba(37, 99, 235, 0.2)"
                       : "0 2px 6px rgba(0,0,0,0.05)",
                     opacity: isSelected ? 1 : 0.65,
-                    bgcolor: isPlaceholder ? "background.default" : undefined,
+                    bgcolor: isPlaceholder ? "surface.subtle" : undefined,
                     transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
                     "&:hover": {
                       opacity: 1,

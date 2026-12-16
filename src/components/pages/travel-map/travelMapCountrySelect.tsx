@@ -36,7 +36,7 @@ export function TravelMapCountrySelect({
           maxHeight: "40px !important",
           boxSizing: "border-box",
           borderRadius: "8px",
-          bgcolor: "background.default",
+          bgcolor: "surface.input",
           fontSize: "0.875rem",
           "& .MuiOutlinedInput-input": {
             py: "0 !important",
@@ -147,7 +147,7 @@ export function TravelMapCountrySelect({
               </Typography>
               {option.vietnameseName !== option.name && (
                 <Typography
-                  sx={{ fontSize: "11.5px", color: "text.secondary" }}
+                  sx={{ fontSize: "0.8125rem", color: "text.secondary" }}
                 >
                   {option.name}
                 </Typography>
@@ -155,7 +155,7 @@ export function TravelMapCountrySelect({
             </Box>
             <Typography
               sx={{
-                fontSize: "11px",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
                 color: "text.secondary",
                 fontFamily: "monospace",

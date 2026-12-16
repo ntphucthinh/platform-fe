@@ -96,3 +96,26 @@ This design system governs the administrative interface for managing homestays, 
 - Don't call `fetch` or `axios` directly in pages or components.
 - Don't use generic or garish purple gradients; adhere to the blue identity.
 - Don't use inline hardcoded colors when palette tokens exist.
+
+
+## Dark Theme Readability
+
+Dark mode uses neutral charcoal surfaces. Blue remains the accent for active navigation and primary actions.
+
+| Role | Token | Dark value |
+| --- | --- | --- |
+| Page canvas | `background.default` | `#17191C` |
+| Content card | `background.paper` | `#24282D` |
+| Inner group / secondary surface | `surface.subtle` | `#2A2F35` |
+| Dialog / menu | `surface.raised` | `#30363D` |
+| Input | `surface.input` | `#2D333A` |
+| Control outline | `surface.borderStrong` | `#74808D` |
+| Content separator | `divider` | `#3A4048` |
+| Main text | `text.primary` | `#E8EAED` |
+| Secondary text | `text.secondary` | `#BDC3CB` |
+
+- Use surface brightness and spacing to separate inner groups; reserve stronger outlines for inputs, focus and selection.
+- Supporting text and functional labels use a minimum of 13px; compact badges use at least 12px. Body text uses 14–16px.
+- Calendar transaction amounts use compact badges of at least 12px on narrow screens; a native tooltip exposes the full currency value.
+- Header/sidebar decoration stays subdued in dark mode. Empty cover images use a neutral, transparent placeholder.
+- Map tiles and Vietnam sovereignty overlays retain their existing geographical rendering.

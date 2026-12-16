@@ -49,6 +49,12 @@ export const lightPalette: PaletteOptions = {
     default: '#F7F9FC',
     paper: '#FFFFFF',
   },
+  surface: {
+    subtle: '#F7F9FC',
+    raised: '#FFFFFF',
+    input: '#FFFFFF',
+    borderStrong: '#94A3B8',
+  },
   text: {
     primary: '#172033',
     secondary: '#64748B',

@@ -125,7 +125,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
             border: "1px dashed",
             borderColor: "divider",
             borderRadius: "12px",
-            bgcolor: "background.default",
+            bgcolor: "surface.subtle",
             textAlign: "center",
           }}
         >
@@ -257,7 +257,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                               : theme.palette.success.dark
                             : theme.palette.text.secondary,
                         fontWeight: 700,
-                        fontSize: "0.72rem",
+                        fontSize: "0.75rem",
                       })}
                     />
                     <IconButton
@@ -362,7 +362,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                           mb: 1.5,
                           p: 1,
                           borderRadius: "8px",
-                          bgcolor: "background.default",
+                          bgcolor: "surface.subtle",
                           border: "1px solid",
                           borderColor: "divider",
                         }}
@@ -380,7 +380,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                             onClick={() => onSelectAllPhotos(date)}
                             sx={{
                               textTransform: "none",
-                              fontSize: "0.8rem",
+                              fontSize: "0.8125rem",
                               fontWeight: 600,
                               color: "text.primary",
                             }}
@@ -414,7 +414,7 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                             onClick={() => onDeleteSelectedPhotos(date)}
                             sx={{
                               textTransform: "none",
-                              fontSize: "0.8rem",
+                              fontSize: "0.8125rem",
                               fontWeight: 600,
                               borderRadius: "6px",
                             }}

@@ -108,7 +108,7 @@ export const FinanceOverviewBottomRow: React.FC<
             sx={{
               color: "text.secondary",
               fontWeight: 600,
-              fontSize: "0.75rem",
+              fontSize: "0.8125rem",
               fontVariantNumeric: "tabular-nums",
             }}
           >
@@ -185,7 +185,7 @@ export const FinanceOverviewBottomRow: React.FC<
                         variant="caption"
                         sx={{
                           color: "text.secondary",
-                          fontSize: "0.75rem",
+                          fontSize: "0.8125rem",
                           lineHeight: 1.35,
                           mt: 0.2,
                           display: "block",
@@ -287,7 +287,7 @@ export const FinanceOverviewBottomRow: React.FC<
                     variant="caption"
                     sx={{
                       color: "text.secondary",
-                      fontSize: "0.75rem",
+                      fontSize: "0.8125rem",
                       lineHeight: 1.35,
                       mt: 0.25,
                       display: "block",
@@ -306,7 +306,7 @@ export const FinanceOverviewBottomRow: React.FC<
                 sx={{
                   height: 24,
                   borderRadius: "8px",
-                  bgcolor: "background.default",
+                  bgcolor: "surface.subtle",
                   color: "text.secondary",
                   fontWeight: 600,
                   fontSize: "0.75rem",

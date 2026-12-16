@@ -174,7 +174,7 @@ export const ItineraryMobileDaysSection: React.FC<
                 color="error"
                 sx={{
                   height: 20,
-                  fontSize: "0.72rem",
+                  fontSize: "0.75rem",
                   fontWeight: 700,
                   borderRadius: "4px",
                 }}
@@ -310,7 +310,7 @@ export const ItineraryMobileDaysSection: React.FC<
                         px: 0.75,
                         py: 0.1,
                         borderRadius: "4px",
-                        fontSize: "0.72rem",
+                        fontSize: "0.8125rem",
                         fontWeight: 700,
                         fontVariantNumeric: "tabular-nums",
                         bgcolor: isActive
@@ -388,7 +388,7 @@ export const ItineraryMobileDaysSection: React.FC<
                 borderRadius: "12px",
                 border: "1px dashed",
                 borderColor: "divider",
-                bgcolor: "background.default",
+                bgcolor: "surface.subtle",
               }}
             >
               <Typography

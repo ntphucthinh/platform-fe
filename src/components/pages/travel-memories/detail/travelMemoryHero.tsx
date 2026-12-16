@@ -31,7 +31,7 @@ export const TravelMemoryHero: React.FC<TravelMemoryHeroProps> = ({
   totalPhotos,
   description,
 }) => {
-  const { src: coverSrc, onError: handleCoverError } =
+  const { src: coverSrc, onError: handleCoverError, isFallback } =
     useThemeImageSrc(coverImage);
 
   return (
@@ -50,8 +50,8 @@ export const TravelMemoryHero: React.FC<TravelMemoryHeroProps> = ({
         sx={{
           position: "relative",
           width: "100%",
-          height: { xs: 240, sm: 360, md: 420 },
-          bgcolor: "#0F172A",
+          height: isFallback ? { xs: 220, sm: 260, md: 280 } : { xs: 240, sm: 360, md: 420 },
+          bgcolor: "surface.subtle",
         }}
       >
         <Box
@@ -62,7 +62,8 @@ export const TravelMemoryHero: React.FC<TravelMemoryHeroProps> = ({
           sx={{
             width: "100%",
             height: "100%",
-            objectFit: "cover",
+            objectFit: isFallback ? "contain" : "cover",
+            p: isFallback ? 3 : 0,
           }}
         />
 

@@ -88,7 +88,7 @@ export const ItineraryFilterToolbar: React.FC<ItineraryFilterToolbarProps> =
                   maxHeight: "40px !important",
                   boxSizing: "border-box",
                   borderRadius: "8px",
-                  bgcolor: "background.default",
+                  bgcolor: "surface.input",
                   fontSize: "0.875rem",
                 },
                 "& .MuiOutlinedInput-input": {
@@ -123,7 +123,7 @@ export const ItineraryFilterToolbar: React.FC<ItineraryFilterToolbarProps> =
                   maxHeight: "40px !important",
                   boxSizing: "border-box",
                   borderRadius: "8px",
-                  bgcolor: "background.default",
+                  bgcolor: "surface.input",
                   fontSize: "0.875rem",
                   "& .MuiOutlinedInput-input": {
                     py: "0 !important",

@@ -155,7 +155,7 @@ export const TravelLocationSelect: React.FC<TravelLocationSelectProps> = ({
           <Box
             sx={{
               p: 1,
-              backgroundColor: "background.default",
+              backgroundColor: "surface.subtle",
               borderBottomLeftRadius: "8px",
               borderBottomRightRadius: "8px",
             }}

@@ -224,7 +224,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
               px: 1.75,
               py: 0.6,
               borderRadius: "20px",
-              fontSize: { xs: "0.8rem", sm: "0.875rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.875rem" },
               fontWeight: 700,
               letterSpacing: "0.03em",
               border: "1px solid rgba(255, 255, 255, 0.2)",

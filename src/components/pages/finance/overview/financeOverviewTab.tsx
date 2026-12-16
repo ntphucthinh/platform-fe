@@ -123,7 +123,7 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
                       variant="caption"
                       sx={{
                         color: "text.secondary",
-                        fontSize: "0.75rem",
+                        fontSize: "0.8125rem",
                         lineHeight: 1.35,
                         mt: 0.25,
                         display: {
@@ -148,7 +148,7 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
                     height: 34,
                     px: 1.5,
                     borderRadius: "8px",
-                    fontSize: "0.775rem",
+                    fontSize: "0.8125rem",
                     fontWeight: 600,
                     textTransform: "none",
                     flexShrink: 0,

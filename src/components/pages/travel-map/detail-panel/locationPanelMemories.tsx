@@ -53,7 +53,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
           startIcon={<AddIcon sx={{ fontSize: 14 }} />}
           onClick={() => navigate("/admin/travel-memories/create")}
           sx={{
-            fontSize: "0.75rem",
+            fontSize: "0.8125rem",
             textTransform: "none",
             fontWeight: 600,
             color: "primary.main",
@@ -99,7 +99,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
             onClick={() => navigate("/admin/travel-memories/create")}
             sx={{
               borderRadius: "6px",
-              fontSize: "0.8rem",
+              fontSize: "0.8125rem",
               textTransform: "none",
               fontWeight: 600,
             }}
@@ -213,7 +213,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
                         alignItems: "center",
                         gap: 0.5,
                         color: "text.secondary",
-                        fontSize: "0.75rem",
+                        fontSize: "0.8125rem",
                       }}
                     >
                       <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
@@ -227,7 +227,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
                       alignItems: "center",
                       gap: 0.5,
                       color: "primary.main",
-                      fontSize: "0.75rem",
+                      fontSize: "0.8125rem",
                       fontWeight: 600,
                       mt: 1,
                     }}

@@ -89,8 +89,8 @@ export const FinanceTransactionsTab: React.FC<FinanceTransactionsTabProps> = ({
           gridTemplateColumns: { xs: "1fr", lg: "6fr 4fr" },
           gap: 2,
           alignItems: "stretch",
-          height: { xs: "auto", lg: "calc(100vh - 235px)" },
-          minHeight: { lg: 480 },
+          minHeight: { xs: "auto", lg: "calc(100vh - 235px)" },
+
         }}
       >
         {/* Monthly Calendar Grid Card (60%) */}

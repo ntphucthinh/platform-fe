@@ -124,7 +124,7 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
               rel="noopener noreferrer"
               sx={{
                 p: 0,
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
                 textTransform: "none",
                 color: "primary.main",
@@ -186,7 +186,7 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
               <Typography
                 variant="caption"
                 sx={{
-                  fontSize: "0.775rem",
+                  fontSize: "0.8125rem",
                   color: "text.secondary",
                   fontWeight: 500,
                 }}

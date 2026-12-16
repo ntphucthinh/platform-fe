@@ -103,7 +103,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             color: "#FFFFFF",
             backdropFilter: "blur(4px)",
             fontWeight: 600,
-            fontSize: { xs: "0.62rem", sm: "0.7rem" },
+            fontSize: { xs: "0.75rem", sm: "0.75rem" },
             height: { xs: 18, sm: 22 },
             borderRadius: "4px",
             px: { xs: 0.25, sm: 0.5 },
@@ -133,7 +133,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             color: "#FFFFFF",
             backdropFilter: "blur(4px)",
             fontWeight: 600,
-            fontSize: { xs: "0.62rem", sm: "0.7rem" },
+            fontSize: { xs: "0.75rem", sm: "0.75rem" },
             height: { xs: 18, sm: 22 },
             borderRadius: "4px",
             px: { xs: 0.25, sm: 0.5 },
@@ -201,7 +201,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             sx={{
               fontWeight: 600,
               color: "text.primary",
-              fontSize: { xs: "0.74rem", sm: "0.82rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.82rem" },
               minWidth: 0,
             }}
             noWrap
@@ -222,7 +222,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             variant="body2"
             sx={{
               color: "text.secondary",
-              fontSize: { xs: "0.72rem", sm: "0.8rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.8125rem" },
             }}
             noWrap
           >
@@ -262,7 +262,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             borderRadius: "6px",
             textTransform: "none",
             fontWeight: 600,
-            fontSize: { xs: "0.72rem", sm: "0.78rem" },
+            fontSize: { xs: "0.8125rem", sm: "0.8125rem" },
             px: { xs: 0.5, sm: 1.25 },
             height: { xs: 30, sm: 34 },
             whiteSpace: "nowrap",

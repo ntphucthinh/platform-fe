@@ -106,7 +106,7 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
               sx={{
                 px: { xs: 2, sm: 3 },
                 py: 1.8,
-                bgcolor: "background.default",
+                bgcolor: "surface.subtle",
                 borderBottom: isCollapsed ? "none" : "1px solid",
                 borderColor: "divider",
                 display: "flex",
@@ -207,7 +207,7 @@ export const TravelMemoryDayAlbums: React.FC<TravelMemoryDayAlbumsProps> = ({
                       mb: 2.5,
                       p: 2,
                       borderRadius: "10px",
-                      bgcolor: "background.default",
+                      bgcolor: "surface.subtle",
                       border: "1px solid",
                       borderColor: "divider",
                     }}

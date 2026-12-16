@@ -105,7 +105,7 @@ export const FinanceTransactionForm: React.FC<FinanceTransactionFormProps> = ({
                 key={cat.value}
                 size={{
                   xs: 6,
-                  sm: isDialog ? 4 : 3,
+                  sm: 4,
                 }}
               >
                 <Box
@@ -125,16 +125,16 @@ export const FinanceTransactionForm: React.FC<FinanceTransactionFormProps> = ({
                     gap: 0.75,
                     px: 1,
                     py: 0.7,
-                    height: 40,
-                    minHeight: 40,
-                    maxHeight: 40,
+                    height: "auto",
+                    minHeight: 48,
+
                     boxSizing: "border-box",
                     borderRadius: "8px",
                     border: "1px solid",
-                    borderColor: isSelected ? "primary.main" : "divider",
+                    borderColor: isSelected ? "primary.main" : "transparent",
                     bgcolor: isSelected
                       ? "action.selected"
-                      : "background.paper",
+                      : "surface.subtle",
                     cursor: "pointer",
                     transition:
                       "border-color 0.15s ease, background-color 0.15s ease",
@@ -169,10 +169,11 @@ export const FinanceTransactionForm: React.FC<FinanceTransactionFormProps> = ({
                       sx={{
                         fontWeight: isSelected ? 700 : 500,
                         color: isSelected ? "primary.main" : "text.primary",
-                        fontSize: "0.775rem",
+                        fontSize: "0.8125rem",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
+                        whiteSpace: "normal",
+                        lineHeight: 1.35,
                       }}
                     >
                       {cat.label}
@@ -199,7 +200,7 @@ export const FinanceTransactionForm: React.FC<FinanceTransactionFormProps> = ({
             variant="caption"
             sx={{
               color: "error.main",
-              fontSize: "0.75rem",
+              fontSize: "0.8125rem",
               lineHeight: "20px",
               display: "block",
               visibility: errors.category ? "visible" : "hidden",

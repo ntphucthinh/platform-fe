@@ -12,6 +12,10 @@ import {
   Typography,
 } from "@mui/material";
 import React from "react";
+import {
+  getFilledSemanticColors,
+  getSemanticColors,
+} from "@/theme/semanticColors";
 import { FinanceCategoryIcon } from "@/components/pages/finance/common/financeCategoryIcon";
 import { TransactionType } from "@/constants/finance";
 import type { IFinanceTransaction } from "@/types/pages/finance/finance";
@@ -101,7 +105,7 @@ export function FinanceDailyTransactions({
                 bgcolor: "action.selected",
                 color: "primary.main",
                 fontWeight: 600,
-                fontSize: "0.7rem",
+                fontSize: "0.75rem",
               }}
             />
           )}
@@ -111,9 +115,9 @@ export function FinanceDailyTransactions({
             sx={{
               height: 20,
               borderRadius: "4px",
-              bgcolor: "background.default",
+              bgcolor: "surface.subtle",
               color: "text.secondary",
-              fontSize: "0.7rem",
+              fontSize: "0.75rem",
               fontWeight: 600,
             }}
           />
@@ -133,7 +137,7 @@ export function FinanceDailyTransactions({
               <Typography
                 variant="body2"
                 sx={{
-                  color: "#DC2626",
+                  color: (theme) => getSemanticColors(theme, "error").color,
                   fontWeight: 700,
                   fontSize: "0.825rem",
                   fontVariantNumeric: "tabular-nums",
@@ -146,7 +150,7 @@ export function FinanceDailyTransactions({
               <Typography
                 variant="body2"
                 sx={{
-                  color: "#10B981",
+                  color: (theme) => getSemanticColors(theme, "success").color,
                   fontWeight: 700,
                   fontSize: "0.825rem",
                   fontVariantNumeric: "tabular-nums",
@@ -185,7 +189,7 @@ export function FinanceDailyTransactions({
                   borderRadius: "8px",
                   border: "1px solid",
                   borderColor: "divider",
-                  bgcolor: "background.default",
+                  bgcolor: "surface.subtle",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -230,7 +234,7 @@ export function FinanceDailyTransactions({
                         variant="caption"
                         sx={{
                           color: "text.secondary",
-                          fontSize: "0.725rem",
+                          fontSize: "0.8125rem",
                           display: "block",
                           mt: 0.15,
                         }}
@@ -254,7 +258,11 @@ export function FinanceDailyTransactions({
                     sx={{
                       fontWeight: 700,
                       fontSize: "0.875rem",
-                      color: isExpense ? "#DC2626" : "#10B981",
+                      color: (theme) =>
+                        getSemanticColors(
+                          theme,
+                          isExpense ? "error" : "success",
+                        ).color,
                       fontVariantNumeric: "tabular-nums",
                     }}
                   >
@@ -279,7 +287,7 @@ export function FinanceDailyTransactions({
                           bgcolor: "action.selected",
                           color: "primary.main",
                           "&:hover": {
-                            color: "#ffffff",
+                            color: "primary.contrastText",
                             bgcolor: "primary.main",
                             borderColor: "primary.main",
                           },
@@ -300,13 +308,18 @@ export function FinanceDailyTransactions({
                           height: 32,
                           borderRadius: "8px",
                           border: "1px solid",
-                          borderColor: "#FECACA",
-                          bgcolor: "#FEF2F2",
-                          color: "#DC2626",
+                          borderColor: "error.main",
+                          bgcolor: (theme) =>
+                            getSemanticColors(theme, "error").backgroundColor,
+                          color: (theme) =>
+                            getSemanticColors(theme, "error").color,
                           "&:hover": {
-                            color: "#ffffff",
-                            bgcolor: "#DC2626",
-                            borderColor: "#DC2626",
+                            color: (theme) =>
+                              getFilledSemanticColors(theme, "error").color,
+                            bgcolor: (theme) =>
+                              getFilledSemanticColors(theme, "error")
+                                .backgroundColor,
+                            borderColor: "error.main",
                           },
                         }}
                       >
@@ -355,7 +368,7 @@ export function FinanceDailyTransactions({
             onClick={() => setIsAddDialogOpen(true)}
             sx={{
               borderRadius: "8px",
-              fontSize: "0.78rem",
+              fontSize: "0.8125rem",
               fontWeight: 600,
               textTransform: "none",
             }}

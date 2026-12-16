@@ -86,7 +86,7 @@ export const ItineraryDayActivitiesList: React.FC<
                 borderColor: "divider",
                 borderRadius: "12px",
                 textAlign: "center",
-                bgcolor: "background.default",
+                bgcolor: "surface.subtle",
               }}
             >
               <Typography
@@ -142,7 +142,7 @@ export const ItineraryDayActivitiesList: React.FC<
                         sx={{
                           fontWeight: 700,
                           color: "text.primary",
-                          fontSize: "0.78rem",
+                          fontSize: "0.8125rem",
                           fontVariantNumeric: "tabular-nums",
                           display: "inline-flex",
                           alignItems: "center",
@@ -159,7 +159,7 @@ export const ItineraryDayActivitiesList: React.FC<
                           size="small"
                           sx={{
                             height: 20,
-                            fontSize: "0.7rem",
+                            fontSize: "0.75rem",
                             fontWeight: 700,
                             borderRadius: "4px",
                             bgcolor: catStyle.bg,
@@ -318,7 +318,7 @@ export const ItineraryDayActivitiesList: React.FC<
               borderColor: "divider",
               borderRadius: "10px",
               textAlign: "center",
-              bgcolor: "background.default",
+              bgcolor: "surface.subtle",
             }}
           >
             <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
@@ -404,7 +404,7 @@ export const ItineraryDayActivitiesList: React.FC<
                           size="small"
                           sx={{
                             height: 22,
-                            fontSize: "0.72rem",
+                            fontSize: "0.75rem",
                             fontWeight: 600,
                             bgcolor: catStyle.bg,
                             color: catStyle.text,

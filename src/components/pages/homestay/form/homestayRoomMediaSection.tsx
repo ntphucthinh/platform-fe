@@ -110,7 +110,7 @@ export const HomestayRoomMediaSection: React.FC<
             borderColor: isDragging ? "primary.main" : "divider",
             bgcolor: isDragging
               ? alpha(theme.palette.primary.main, 0.08)
-              : "background.default",
+              : "surface.subtle",
             cursor: disabled || isLimitReached ? "not-allowed" : "pointer",
             transition: "all 0.2s ease-in-out",
             display: "flex",
@@ -176,7 +176,7 @@ export const HomestayRoomMediaSection: React.FC<
               gridTemplateColumns: "repeat(auto-fill, minmax(110px, 1fr))",
               gap: 1.5,
               p: 1.5,
-              bgcolor: "background.default",
+              bgcolor: "surface.subtle",
               borderRadius: "12px",
               border: "1px solid",
               borderColor: "divider",
@@ -244,7 +244,7 @@ export const HomestayRoomMediaSection: React.FC<
                       left: 4,
                       bgcolor: "primary.main",
                       color: "primary.contrastText",
-                      fontSize: "0.65rem",
+                      fontSize: "0.8125rem",
                       fontWeight: 700,
                       px: 0.6,
                       py: 0.2,

@@ -52,7 +52,7 @@ export const ItineraryMobileDayMetaCard: React.FC<
           borderRadius: "12px",
           border: "1px solid",
           borderColor: "divider",
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
           p: 1.5,
           display: "flex",
           flexDirection: "column",
@@ -72,7 +72,7 @@ export const ItineraryMobileDayMetaCard: React.FC<
             sx={{
               fontWeight: 700,
               color: "primary.main",
-              fontSize: "0.75rem",
+              fontSize: "0.8125rem",
               letterSpacing: "0.02em",
             }}
           >
@@ -94,7 +94,7 @@ export const ItineraryMobileDayMetaCard: React.FC<
                 borderRadius: "8px",
                 textTransform: "none",
                 fontWeight: 600,
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 "& .MuiButton-startIcon": { mr: 0.4 },
                 "&:hover": {
                   bgcolor: alpha(theme.palette.error.main, 0.08),
@@ -144,7 +144,7 @@ export const ItineraryMobileDayMetaCard: React.FC<
             color: "text.secondary",
             textTransform: "none",
             fontWeight: 600,
-            fontSize: "0.78rem",
+            fontSize: "0.8125rem",
           }}
         >
           <span>Chi tiết ngày (Tóm tắt, ảnh, lưu ý)</span>

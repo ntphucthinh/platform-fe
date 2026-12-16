@@ -119,7 +119,7 @@ export const TravelMemoryDateConfirmDialog: React.FC<
 
         <Box
           sx={{
-            bgcolor: "background.default",
+            bgcolor: "surface.subtle",
             border: "1px solid",
             borderColor: "divider",
             borderRadius: "8px",

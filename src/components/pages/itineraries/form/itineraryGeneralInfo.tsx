@@ -147,7 +147,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
               height: 32,
               borderColor: "divider",
               color: isThemesExpanded ? "primary.main" : "text.secondary",
-              bgcolor: "background.default",
+              bgcolor: "surface.subtle",
               "&:hover": {
                 borderColor: "primary.main",
                 color: "primary.main",
@@ -185,7 +185,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
           flexDirection: { xs: "column", sm: "row" },
           alignItems: "center",
           gap: { xs: 1.5, sm: 2.5 },
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
         }}
       >
         {coverImage && (
@@ -337,7 +337,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
                 color="error"
                 sx={{
                   height: 20,
-                  fontSize: "0.72rem",
+                  fontSize: "0.75rem",
                   fontWeight: 700,
                   borderRadius: "4px",
                 }}
@@ -350,7 +350,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
               color: "text.secondary",
               display: "block",
               mt: 0.25,
-              fontSize: { xs: "0.75rem", sm: "0.8rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.8125rem" },
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
@@ -446,7 +446,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
                   borderRadius: "8px",
                   border: "1px solid",
                   borderColor: "divider",
-                  bgcolor: "background.default",
+                  bgcolor: "surface.subtle",
                   overflow: "hidden",
                 }}
               >

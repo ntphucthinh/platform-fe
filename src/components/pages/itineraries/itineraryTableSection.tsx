@@ -127,7 +127,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
                     noWrap
                     sx={{
                       color: "text.secondary",
-                      fontSize: "12px",
+                      fontSize: "0.8125rem",
                       mt: 0.25,
                     }}
                   >
@@ -348,7 +348,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
                   borderRadius: "12px",
                   border: "1px dashed",
                   borderColor: "divider",
-                  bgcolor: "background.default",
+                  bgcolor: "surface.subtle",
                   p: 4,
                   textAlign: "center",
                 }}

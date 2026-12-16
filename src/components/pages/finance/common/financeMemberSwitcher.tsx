@@ -84,7 +84,7 @@ export const FinanceMemberSwitcher: React.FC<FinanceMemberSwitcherProps> = ({
             fontSize: "0.75rem",
             fontWeight: 700,
             bgcolor: "primary.main",
-            color: "#ffffff",
+            color: "primary.contrastText",
           }}
         >
           {getInitial(activeMember.name)}
@@ -143,7 +143,7 @@ export const FinanceMemberSwitcher: React.FC<FinanceMemberSwitcherProps> = ({
             variant="caption"
             sx={{
               fontWeight: 700,
-              fontSize: "0.7rem",
+              fontSize: "0.8125rem",
               textTransform: "uppercase",
               letterSpacing: 0.5,
               color: "text.secondary",
@@ -155,7 +155,7 @@ export const FinanceMemberSwitcher: React.FC<FinanceMemberSwitcherProps> = ({
           <Typography
             variant="caption"
             sx={{
-              fontSize: "0.72rem",
+              fontSize: "0.8125rem",
               color: "text.disabled",
               display: "block",
               lineHeight: 1.3,
@@ -196,8 +196,8 @@ export const FinanceMemberSwitcher: React.FC<FinanceMemberSwitcherProps> = ({
                     height: 28,
                     fontSize: "0.8rem",
                     fontWeight: 700,
-                    bgcolor: isSelected ? "primary.main" : "text.secondary",
-                    color: "#ffffff",
+                    bgcolor: isSelected ? "primary.main" : "action.selected",
+                    color: isSelected ? "primary.contrastText" : "text.primary",
                   }}
                 >
                   {getInitial(member.name)}

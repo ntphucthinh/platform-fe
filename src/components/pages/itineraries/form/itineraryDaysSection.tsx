@@ -153,7 +153,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 color="error"
                 sx={{
                   height: 20,
-                  fontSize: "0.72rem",
+                  fontSize: "0.75rem",
                   fontWeight: 700,
                   borderRadius: "4px",
                 }}
@@ -166,7 +166,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
               color: "text.secondary",
               mt: 0.25,
               fontWeight: 500,
-              fontSize: "0.8rem",
+              fontSize: "0.8125rem",
               display: "block",
               fontVariantNumeric: "tabular-nums",
             }}
@@ -257,7 +257,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                     borderColor: isActive ? "primary.main" : "divider",
                     bgcolor: isActive
                       ? alpha(theme.palette.primary.main, 0.1)
-                      : "background.default",
+                      : "surface.subtle",
                     transition: "all 0.15s ease-in-out",
                     overflow: "hidden",
                     height: 40,
@@ -300,7 +300,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                         color: isActive
                           ? "primary.contrastText"
                           : "text.secondary",
-                        fontSize: "0.72rem",
+                        fontSize: "0.8125rem",
                         fontWeight: 700,
                         display: "flex",
                         alignItems: "center",
@@ -316,7 +316,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                       size="small"
                       sx={(theme) => ({
                         height: 18,
-                        fontSize: "0.68rem",
+                        fontSize: "0.75rem",
                         fontWeight: 700,
                         bgcolor: isActive
                           ? alpha(theme.palette.primary.main, 0.16)
@@ -372,7 +372,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 height: 40,
                 px: 1.75,
                 color: "text.secondary",
-                bgcolor: "background.default",
+                bgcolor: "surface.subtle",
                 "&:hover": {
                   borderColor: "primary.main",
                   bgcolor: alpha(theme.palette.primary.main, 0.08),
@@ -409,7 +409,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                 borderRadius: "12px",
                 border: "1px dashed",
                 borderColor: "divider",
-                bgcolor: "background.default",
+                bgcolor: "surface.subtle",
               }}
             >
               <Typography variant="body1" sx={{ color: "text.secondary", mb: 2 }}>

@@ -187,7 +187,7 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
               width: 12,
               height: 12,
               borderRadius: "50%",
-              bgcolor: "#059669",
+              bgcolor: "success.main",
             }}
           />
           <Typography
@@ -203,7 +203,7 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
               width: 12,
               height: 12,
               borderRadius: "50%",
-              bgcolor: "#D97706",
+              bgcolor: "warning.main",
             }}
           />
           <Typography
@@ -295,7 +295,7 @@ export const TravelLeafletMap: React.FC<TravelLeafletMapProps> = ({
                   ? alpha(theme.palette.warning.main, 0.45)
                   : "#FCD34D",
               fontWeight: 600,
-              fontSize: "0.8rem",
+              fontSize: "0.8125rem",
               borderRadius: "6px",
             })}
           >

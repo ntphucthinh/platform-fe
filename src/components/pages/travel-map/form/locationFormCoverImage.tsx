@@ -63,7 +63,7 @@ export const LocationFormCoverImage: React.FC<LocationFormCoverImageProps> = ({
             sx={{
               textTransform: "none",
               fontWeight: 600,
-              fontSize: "0.8rem",
+              fontSize: "0.8125rem",
               p: 0.5,
             }}
           >

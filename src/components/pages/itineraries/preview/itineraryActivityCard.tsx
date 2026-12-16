@@ -91,7 +91,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                 <Typography
                   sx={{
                     color: 'text.secondary',
-                    fontSize: '0.8rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 500,
                   }}
                 >
@@ -106,7 +106,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                     px: 1,
                     py: 0.25,
                     borderRadius: '6px',
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     bgcolor: colors.bg,
                     color: colors.text,
@@ -141,12 +141,12 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                       px: { xs: 1, sm: 1.25 },
                       py: 0.35,
                       borderRadius: '6px',
-                      bgcolor: 'background.default',
+                      bgcolor: 'surface.subtle',
                       border: 1,
                       borderColor: 'divider',
                       color: 'primary.main',
                       textDecoration: 'none',
-                      fontSize: { xs: '0.76rem', sm: '0.8rem' },
+                      fontSize: { xs: '0.8125rem', sm: '0.8125rem' },
                       fontWeight: 600,
                       minHeight: 28,
                       transition: 'all 0.15s ease-in-out',
@@ -197,7 +197,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                     alignItems: 'center',
                     gap: 0.5,
                     color: 'text.secondary',
-                    fontSize: { xs: '0.76rem', sm: '0.8rem' },
+                    fontSize: { xs: '0.8125rem', sm: '0.8125rem' },
                     fontWeight: 500,
                     py: 0.35,
                   }}
@@ -306,7 +306,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
               {activity.notes && (
                 <Box
                   sx={{
-                    bgcolor: 'background.default',
+                    bgcolor: 'surface.subtle',
                     border: 1,
                     borderColor: 'divider',
                     borderRadius: '8px',

@@ -18,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import React from "react";
+import { getSemanticColors } from "@/theme/semanticColors";
 import { FinanceBudgetDialog } from "@/components/pages/finance/budget/financeBudgetDialog";
 import { BudgetUsageCard } from "@/components/pages/finance/budget/financeBudgetUsageCard";
 import { FinanceMonthToolbar } from "@/components/pages/finance/common/financeMonthToolbar";
@@ -64,6 +65,15 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
     activeMemberId,
     onSelectMonth,
   });
+  const remainingTone = remainingBudget >= 0 ? "success" : "error";
+  const statusTone =
+    budgetStatus === BudgetHealthStatus.None
+      ? "neutral"
+      : budgetStatus === BudgetHealthStatus.Exceeded
+      ? "error"
+      : budgetStatus === BudgetHealthStatus.Warning
+      ? "warning"
+      : "success";
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <FinanceMonthToolbar
@@ -166,8 +176,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                 p: 1.5,
                 borderRadius: "10px",
                 border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.default",
+                borderColor: "transparent",
+                bgcolor: "surface.subtle",
                 display: "flex",
                 alignItems: "center",
                 gap: 1.5,
@@ -179,7 +189,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   width: 40,
                   height: 40,
                   borderRadius: "50%",
-                  bgcolor: "rgba(25, 118, 210, 0.08)",
+                  bgcolor: (theme) =>
+                    getSemanticColors(theme, "primary").backgroundColor,
                   color: "primary.main",
                   display: "flex",
                   alignItems: "center",
@@ -195,7 +206,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   sx={{
                     color: "text.secondary",
                     fontWeight: 600,
-                    fontSize: "0.75rem",
+                    fontSize: "0.8125rem",
                     display: "block",
                   }}
                 >
@@ -223,8 +234,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                 p: 1.5,
                 borderRadius: "10px",
                 border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.default",
+                borderColor: "transparent",
+                bgcolor: "surface.subtle",
                 display: "flex",
                 alignItems: "center",
                 gap: 1.5,
@@ -236,8 +247,9 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   width: 40,
                   height: 40,
                   borderRadius: "50%",
-                  bgcolor: "rgba(217, 119, 6, 0.1)",
-                  color: "#D97706",
+                  bgcolor: (theme) =>
+                    getSemanticColors(theme, "warning").backgroundColor,
+                  color: (theme) => getSemanticColors(theme, "warning").color,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -252,7 +264,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   sx={{
                     color: "text.secondary",
                     fontWeight: 600,
-                    fontSize: "0.75rem",
+                    fontSize: "0.8125rem",
                     display: "block",
                   }}
                 >
@@ -280,8 +292,10 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                 p: 1.5,
                 borderRadius: "10px",
                 border: "1px solid",
-                borderColor: remainingBudget >= 0 ? "#A7F3D0" : "#FECACA",
-                bgcolor: remainingBudget >= 0 ? "#ECFDF5" : "#FEF2F2",
+                borderColor: (theme) =>
+                  getSemanticColors(theme, remainingTone).borderColor,
+                bgcolor: (theme) =>
+                  getSemanticColors(theme, remainingTone).backgroundColor,
                 display: "flex",
                 alignItems: "center",
                 gap: 1.5,
@@ -294,7 +308,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   height: 40,
                   borderRadius: "50%",
                   bgcolor: "background.paper",
-                  color: remainingBudget >= 0 ? "#10B981" : "#DC2626",
+                  color: (theme) =>
+                    getSemanticColors(theme, remainingTone).color,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -307,9 +322,10 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                 <Typography
                   variant="caption"
                   sx={{
-                    color: "text.secondary",
+                    color: (theme) =>
+                      getSemanticColors(theme, remainingTone).color,
                     fontWeight: 600,
-                    fontSize: "0.75rem",
+                    fontSize: "0.8125rem",
                     display: "block",
                   }}
                 >
@@ -321,7 +337,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   variant="h6"
                   sx={{
                     fontWeight: 700,
-                    color: remainingBudget >= 0 ? "#10B981" : "#DC2626",
+                    color: (theme) =>
+                      getSemanticColors(theme, remainingTone).color,
                     fontSize: { xs: "1.05rem", sm: "1.15rem" },
                     fontVariantNumeric: "tabular-nums",
                   }}
@@ -351,8 +368,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                 p: 1.5,
                 borderRadius: "10px",
                 border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.default",
+                borderColor: "transparent",
+                bgcolor: "surface.subtle",
                 display: "flex",
                 alignItems: "center",
                 gap: 1.5,
@@ -364,7 +381,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   width: 40,
                   height: 40,
                   borderRadius: "50%",
-                  bgcolor: "rgba(25, 118, 210, 0.08)",
+                  bgcolor: (theme) =>
+                    getSemanticColors(theme, "primary").backgroundColor,
                   color: "primary.main",
                   display: "flex",
                   alignItems: "center",
@@ -380,7 +398,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   sx={{
                     color: "text.secondary",
                     fontWeight: 600,
-                    fontSize: "0.75rem",
+                    fontSize: "0.8125rem",
                     display: "block",
                   }}
                 >
@@ -407,8 +425,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                 p: 1.5,
                 borderRadius: "10px",
                 border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.default",
+                borderColor: "transparent",
+                bgcolor: "surface.subtle",
                 display: "flex",
                 alignItems: "center",
                 gap: 1.5,
@@ -420,7 +438,8 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   width: 40,
                   height: 40,
                   borderRadius: "50%",
-                  bgcolor: "rgba(25, 118, 210, 0.08)",
+                  bgcolor: (theme) =>
+                    getSemanticColors(theme, "primary").backgroundColor,
                   color: "primary.main",
                   display: "flex",
                   alignItems: "center",
@@ -436,7 +455,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                   sx={{
                     color: "text.secondary",
                     fontWeight: 600,
-                    fontSize: "0.75rem",
+                    fontSize: "0.8125rem",
                     display: "block",
                   }}
                 >
@@ -463,9 +482,11 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
           sx={{
             p: { xs: 1.25, sm: 1.5 },
             borderRadius: "10px",
-            bgcolor: statusConfig.bg,
+            bgcolor: (theme) =>
+              getSemanticColors(theme, statusTone).backgroundColor,
             border: "1px solid",
-            borderColor: statusConfig.borderColor,
+            borderColor: (theme) =>
+              getSemanticColors(theme, statusTone).borderColor,
             display: "flex",
             alignItems: "center",
             gap: 1.25,
@@ -475,7 +496,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
             <ErrorOutlinedIcon
               sx={{
                 fontSize: 20,
-                color: statusConfig.color,
+                color: (theme) => getSemanticColors(theme, statusTone).color,
                 flexShrink: 0,
               }}
             />
@@ -483,7 +504,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
             <WarningAmberIcon
               sx={{
                 fontSize: 20,
-                color: statusConfig.color,
+                color: (theme) => getSemanticColors(theme, statusTone).color,
                 flexShrink: 0,
               }}
             />
@@ -491,7 +512,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
             <CheckCircleOutlinedIcon
               sx={{
                 fontSize: 20,
-                color: statusConfig.color,
+                color: (theme) => getSemanticColors(theme, statusTone).color,
                 flexShrink: 0,
               }}
             />
@@ -500,7 +521,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
             <Typography
               variant="subtitle2"
               sx={{
-                color: statusConfig.color,
+                color: (theme) => getSemanticColors(theme, statusTone).color,
                 fontWeight: 700,
                 fontSize: "0.82rem",
               }}
@@ -512,9 +533,9 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
             <Typography
               variant="caption"
               sx={{
-                color: "text.secondary",
+                color: (theme) => getSemanticColors(theme, statusTone).color,
                 fontWeight: 500,
-                fontSize: "0.76rem",
+                fontSize: "0.8125rem",
                 display: "block",
               }}
             >

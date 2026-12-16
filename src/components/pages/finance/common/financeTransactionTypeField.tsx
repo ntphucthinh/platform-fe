@@ -3,6 +3,7 @@ import NorthEastIcon from "@mui/icons-material/NorthEast";
 import SouthWestIcon from "@mui/icons-material/SouthWest";
 import { Box, Grid, Typography } from "@mui/material";
 import type { FieldErrors } from "react-hook-form";
+import { getSemanticColors } from "@/theme/semanticColors";
 import { TransactionType } from "@/constants/finance";
 import type { IFinanceQuickFormData } from "@/types/pages/finance/finance";
 
@@ -57,18 +58,20 @@ export function FinanceTransactionTypeField({
               borderRadius: "8px",
               border: "1px solid",
               borderColor:
-                activeType === TransactionType.Expense ? "#DC2626" : "divider",
+                activeType === TransactionType.Expense
+                  ? "error.main"
+                  : "transparent",
               bgcolor:
                 activeType === TransactionType.Expense
                   ? "action.selected"
-                  : "background.paper",
+                  : "surface.subtle",
               cursor: "pointer",
               transition:
                 "border-color 0.15s ease, background-color 0.15s ease",
               "&:hover": {
                 borderColor:
                   activeType === TransactionType.Expense
-                    ? "#DC2626"
+                    ? "error.main"
                     : "primary.light",
                 bgcolor:
                   activeType === TransactionType.Expense
@@ -95,8 +98,9 @@ export function FinanceTransactionTypeField({
                   width: 28,
                   height: 28,
                   borderRadius: "8px",
-                  bgcolor: "#FEE2E2",
-                  color: "#DC2626",
+                  bgcolor: (theme) =>
+                    getSemanticColors(theme, "error").backgroundColor,
+                  color: (theme) => getSemanticColors(theme, "error").color,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -110,11 +114,11 @@ export function FinanceTransactionTypeField({
                 sx={{
                   fontWeight:
                     activeType === TransactionType.Expense ? 700 : 500,
-                  color:
+                  color: (theme) =>
                     activeType === TransactionType.Expense
-                      ? "#DC2626"
-                      : "text.primary",
-                  fontSize: "0.775rem",
+                      ? getSemanticColors(theme, "error").color
+                      : theme.palette.text.primary,
+                  fontSize: "0.8125rem",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
@@ -128,7 +132,7 @@ export function FinanceTransactionTypeField({
               <CheckIcon
                 sx={{
                   fontSize: 14,
-                  color: "#DC2626",
+                  color: (theme) => getSemanticColors(theme, "error").color,
                   flexShrink: 0,
                 }}
               />
@@ -161,18 +165,20 @@ export function FinanceTransactionTypeField({
               borderRadius: "8px",
               border: "1px solid",
               borderColor:
-                activeType === TransactionType.Income ? "#10B981" : "divider",
+                activeType === TransactionType.Income
+                  ? "success.main"
+                  : "transparent",
               bgcolor:
                 activeType === TransactionType.Income
                   ? "action.selected"
-                  : "background.paper",
+                  : "surface.subtle",
               cursor: "pointer",
               transition:
                 "border-color 0.15s ease, background-color 0.15s ease",
               "&:hover": {
                 borderColor:
                   activeType === TransactionType.Income
-                    ? "#10B981"
+                    ? "success.main"
                     : "primary.light",
                 bgcolor:
                   activeType === TransactionType.Income
@@ -199,8 +205,9 @@ export function FinanceTransactionTypeField({
                   width: 28,
                   height: 28,
                   borderRadius: "8px",
-                  bgcolor: "#DCFCE7",
-                  color: "#10B981",
+                  bgcolor: (theme) =>
+                    getSemanticColors(theme, "success").backgroundColor,
+                  color: (theme) => getSemanticColors(theme, "success").color,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -213,11 +220,11 @@ export function FinanceTransactionTypeField({
                 variant="body2"
                 sx={{
                   fontWeight: activeType === TransactionType.Income ? 700 : 500,
-                  color:
+                  color: (theme) =>
                     activeType === TransactionType.Income
-                      ? "#10B981"
-                      : "text.primary",
-                  fontSize: "0.775rem",
+                      ? getSemanticColors(theme, "success").color
+                      : theme.palette.text.primary,
+                  fontSize: "0.8125rem",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
@@ -231,7 +238,7 @@ export function FinanceTransactionTypeField({
               <CheckIcon
                 sx={{
                   fontSize: 14,
-                  color: "#10B981",
+                  color: (theme) => getSemanticColors(theme, "success").color,
                   flexShrink: 0,
                 }}
               />
@@ -245,7 +252,7 @@ export function FinanceTransactionTypeField({
           variant="caption"
           sx={{
             color: "error.main",
-            fontSize: "0.75rem",
+            fontSize: "0.8125rem",
             lineHeight: "20px",
             display: "block",
             visibility: errors.type ? "visible" : "hidden",

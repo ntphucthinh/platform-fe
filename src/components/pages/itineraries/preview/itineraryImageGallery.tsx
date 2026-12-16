@@ -63,7 +63,7 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
               onClick={() => setSelectedImage(validImages[0])}
               sx={{
                 p: 0,
-                fontSize: '0.8rem',
+                fontSize: '0.8125rem',
                 color: 'text.secondary',
                 textTransform: 'none',
                 fontWeight: 600,
@@ -82,7 +82,7 @@ export const ItineraryImageGallery: React.FC<ItineraryImageGalleryProps> = ({
               py: 3.5,
               px: 2,
               textAlign: 'center',
-              bgcolor: 'background.default',
+              bgcolor: 'surface.subtle',
               borderRadius: '10px',
               border: '1px dashed',
               borderColor: 'divider',

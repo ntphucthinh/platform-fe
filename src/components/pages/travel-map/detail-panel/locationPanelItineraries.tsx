@@ -141,7 +141,7 @@ export const LocationPanelItineraries: React.FC<
                     alignItems: "center",
                     gap: 0.5,
                     color: "text.secondary",
-                    fontSize: "0.75rem",
+                    fontSize: "0.8125rem",
                   }}
                 >
                   <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
@@ -172,7 +172,7 @@ export const LocationPanelItineraries: React.FC<
                       size="small"
                       sx={(theme) => ({
                         height: 20,
-                        fontSize: "0.7rem",
+                        fontSize: "0.75rem",
                         bgcolor: alpha(theme.palette.primary.main, 0.1),
                         color: "primary.main",
                         fontWeight: 600,

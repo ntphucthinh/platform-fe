@@ -1,5 +1,5 @@
 import React from "react";
-import { alpha, Box } from "@mui/material";
+import { Box } from "@mui/material";
 import RestaurantOutlinedIcon from "@mui/icons-material/RestaurantOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
@@ -11,6 +11,7 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import CardGiftcardOutlinedIcon from "@mui/icons-material/CardGiftcardOutlined";
 import WorkOutlineOutlinedIcon from "@mui/icons-material/WorkOutlineOutlined";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
+import { getAccentColors } from "@/theme/semanticColors";
 import { TransactionCategory } from "@/constants/finance";
 
 export interface FinanceCategoryIconProps {
@@ -64,8 +65,8 @@ export const FinanceCategoryIcon: React.FC<FinanceCategoryIconProps> = ({
         width: boxSize,
         height: boxSize,
         borderRadius: "8px",
-        bgcolor: alpha(color, 0.12),
-        color,
+        bgcolor: (theme) => getAccentColors(theme, color).backgroundColor,
+        color: (theme) => getAccentColors(theme, color).color,
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",

@@ -1,5 +1,6 @@
 import { Box, Card, Typography } from "@mui/material";
 import dayjs from "dayjs";
+import { getSemanticColors } from "@/theme/semanticColors";
 import { WEEKDAY_LABELS } from "@/constants/common";
 import type { IFinanceCalendarCell } from "@/types/pages/finance/finance";
 import { formatCompactVnd, formatVndCurrency } from "@/utils/financeUtils";
@@ -73,9 +74,9 @@ export function FinanceTransactionCalendar({
           <Typography
             variant="body2"
             sx={{
-              color: "#DC2626",
+              color: (theme) => getSemanticColors(theme, "error").color,
               fontWeight: 700,
-              fontSize: { xs: "0.8rem", sm: "0.825rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.825rem" },
               fontVariantNumeric: "tabular-nums",
             }}
           >
@@ -85,9 +86,9 @@ export function FinanceTransactionCalendar({
           <Typography
             variant="body2"
             sx={{
-              color: "#10B981",
+              color: (theme) => getSemanticColors(theme, "success").color,
               fontWeight: 700,
-              fontSize: { xs: "0.8rem", sm: "0.825rem" },
+              fontSize: { xs: "0.8125rem", sm: "0.825rem" },
               fontVariantNumeric: "tabular-nums",
             }}
           >
@@ -114,12 +115,12 @@ export function FinanceTransactionCalendar({
               fontWeight: 700,
               color:
                 day.id === "sun"
-                  ? "#DC2626"
+                  ? "error.main"
                   : day.id === "sat"
                   ? "primary.main"
                   : "text.secondary",
               py: 0.25,
-              fontSize: { xs: "0.7rem", sm: "0.75rem" },
+              fontSize: { xs: "0.75rem", sm: "0.8125rem" },
             }}
           >
             {day.label}
@@ -153,7 +154,7 @@ export function FinanceTransactionCalendar({
                 }
               }}
               sx={{
-                minHeight: { xs: 52, sm: 68 },
+                minHeight: { xs: 88, sm: 104 },
                 p: { xs: "3px 2px", sm: 0.75 },
                 borderRadius: "8px",
                 border: "1px solid",
@@ -163,7 +164,7 @@ export function FinanceTransactionCalendar({
                   ? "primary.light"
                   : "divider",
                 bgcolor: !cell.isCurrentMonth
-                  ? "background.default"
+                  ? "surface.subtle"
                   : isSelected
                   ? "action.selected"
                   : "background.paper",
@@ -206,7 +207,7 @@ export function FinanceTransactionCalendar({
                       ? "primary.main"
                       : "text.primary",
                     fontVariantNumeric: "tabular-nums",
-                    fontSize: { xs: "0.7rem", sm: "0.75rem" },
+                    fontSize: { xs: "0.75rem", sm: "0.8125rem" },
                   }}
                 >
                   {cell.dayNumber}
@@ -219,7 +220,7 @@ export function FinanceTransactionCalendar({
                       height: 5,
                       borderRadius: "50%",
                       bgcolor:
-                        cell.totalExpense > 0 ? "#DC2626" : "success.main",
+                        cell.totalExpense > 0 ? "error.main" : "success.main",
                     }}
                   />
                 )}
@@ -230,26 +231,30 @@ export function FinanceTransactionCalendar({
                   sx={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: 0.2,
+                    gap: 0.5,
                     mt: 0.25,
                     overflow: "hidden",
                   }}
                 >
                   {cell.totalIncome > 0 && (
                     <Box
+                      title={formatVndCurrency(cell.totalIncome)}
                       sx={{
-                        px: { xs: "1px", sm: 0.5 },
-                        py: 0.1,
+                        px: { xs: 0, sm: 0.5 },
+                        py: 0.25,
                         borderRadius: "4px",
-                        bgcolor: "#ECFDF5",
-                        color: "#059669",
-                        fontSize: { xs: "0.55rem", sm: "0.65rem" },
+                        bgcolor: (theme) =>
+                          getSemanticColors(theme, "success").backgroundColor,
+                        color: (theme) =>
+                          getSemanticColors(theme, "success").color,
+                        fontSize: { xs: "0.75rem", sm: "0.8125rem" },
                         fontWeight: 700,
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
+                        letterSpacing: "-0.02em",
                         fontVariantNumeric: "tabular-nums",
-                        lineHeight: 1.1,
+                        lineHeight: 1.35,
                         textAlign: "center",
                       }}
                     >
@@ -258,19 +263,23 @@ export function FinanceTransactionCalendar({
                   )}
                   {cell.totalExpense > 0 && (
                     <Box
+                      title={formatVndCurrency(cell.totalExpense)}
                       sx={{
-                        px: { xs: "1px", sm: 0.5 },
-                        py: 0.1,
+                        px: { xs: 0, sm: 0.5 },
+                        py: 0.25,
                         borderRadius: "4px",
-                        bgcolor: "#FEF2F2",
-                        color: "#DC2626",
-                        fontSize: { xs: "0.55rem", sm: "0.65rem" },
+                        bgcolor: (theme) =>
+                          getSemanticColors(theme, "error").backgroundColor,
+                        color: (theme) =>
+                          getSemanticColors(theme, "error").color,
+                        fontSize: { xs: "0.75rem", sm: "0.8125rem" },
                         fontWeight: 700,
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
+                        letterSpacing: "-0.02em",
                         fontVariantNumeric: "tabular-nums",
-                        lineHeight: 1.1,
+                        lineHeight: 1.35,
                         textAlign: "center",
                       }}
                     >

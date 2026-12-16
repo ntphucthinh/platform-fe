@@ -1,17 +1,12 @@
 import React from "react";
-import {
-  Box,
-  CardMedia,
-  Chip,
-  IconButton,
-  Tooltip,
-} from "@mui/material";
+import { Box, CardMedia, Chip, IconButton, Tooltip } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import CloseIcon from "@mui/icons-material/Close";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useNavigate } from "react-router-dom";
+import { getFilledSemanticColors } from "@/theme/semanticColors";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
 import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 import { LocationStatus } from "@/constants/travelMap";
@@ -119,16 +114,14 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
         alt={location.locationName || location.name}
         onError={handleCoverError}
         sx={{
-          height: isFallback
-            ? { xs: 130, sm: 150 }
-            : { xs: 160, sm: 200 },
+          height: isFallback ? { xs: 130, sm: 150 } : { xs: 160, sm: 200 },
           objectFit: isFallback ? "contain" : "cover",
           width: "100%",
           display: "block",
           p: isFallback ? { xs: 2, sm: 3 } : 0,
-          bgcolor: isFallback ? "#0F172A" : "transparent",
+          bgcolor: isFallback ? "surface.subtle" : "transparent",
           boxSizing: "border-box",
-          opacity: isFallback ? 0.75 : 1,
+          opacity: 1,
           transition: "all 0.2s ease",
         }}
       />
@@ -154,8 +147,12 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
           label={isVisited ? "Đã ghé thăm" : "Muốn đến"}
           size="small"
           sx={{
-            bgcolor: isVisited ? "#059669" : "#D97706",
-            color: "#FFFFFF",
+            backgroundColor: (theme) =>
+              getFilledSemanticColors(theme, isVisited ? "success" : "warning")
+                .backgroundColor,
+            color: (theme) =>
+              getFilledSemanticColors(theme, isVisited ? "success" : "warning")
+                .color,
             fontWeight: 700,
             fontSize: "0.75rem",
             borderRadius: "6px",

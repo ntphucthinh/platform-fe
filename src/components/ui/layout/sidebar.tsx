@@ -102,6 +102,7 @@ const SidebarBottomDecoration: React.FC<SidebarBottomDecorationProps> = ({
         flexShrink: 0,
         pointerEvents: "none",
         userSelect: "none",
+        opacity: (theme) => theme.palette.mode === "dark" ? 0.2 : 1,
         overflow: "hidden",
         position: "relative",
         zIndex: 0,
@@ -286,7 +287,7 @@ export function Sidebar({
         flexDirection: "column",
         height: "100%",
         background: (theme) =>
-          `linear-gradient(180deg, ${theme.palette.background.paper} 0%, ${theme.palette.background.paper} 68%, ${theme.palette.background.default} 100%)`,
+          `linear-gradient(180deg, ${theme.palette.layout.sidebar} 0%, ${theme.palette.layout.sidebar} 68%, ${theme.palette.background.default} 100%)`,
       }}
     >
       {/* Sidebar Brand Header */}
@@ -601,7 +602,7 @@ export function Sidebar({
             boxSizing: "border-box",
             width: { xs: 260, sm: SIDEBAR_WIDTH },
             maxWidth: "85vw",
-            bgcolor: "background.paper",
+            bgcolor: (theme) => theme.palette.layout.sidebar,
             borderRight: "1px solid",
             borderColor: "divider",
           },
@@ -627,7 +628,7 @@ export function Sidebar({
           width: isCollapsed ? COLLAPSED_WIDTH : SIDEBAR_WIDTH,
           boxSizing: "border-box",
           overflowX: "hidden",
-          bgcolor: "background.paper",
+          bgcolor: (theme) => theme.palette.layout.sidebar,
           borderRight: "1px solid",
           borderColor: "divider",
           transition: (theme) =>

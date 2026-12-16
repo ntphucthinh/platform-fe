@@ -156,7 +156,7 @@ export const HomestayPublicInfoCard: React.FC<HomestayPublicInfoCardProps> =
               <Box
                 sx={{
                   p: 2,
-                  bgcolor: "background.default",
+                  bgcolor: "surface.subtle",
                   borderRadius: "12px",
                   border: "1px solid",
                   borderColor: "divider",

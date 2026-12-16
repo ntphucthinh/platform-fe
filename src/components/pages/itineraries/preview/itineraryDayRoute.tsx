@@ -362,7 +362,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
               display: 'block',
               textAlign: 'center',
               color: 'text.secondary',
-              fontSize: '0.74rem',
+              fontSize: '0.8125rem',
               mt: 1,
               fontWeight: 500,
             }}

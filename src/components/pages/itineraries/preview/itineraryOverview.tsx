@@ -179,7 +179,7 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
                       right: 5,
                       bgcolor: 'rgba(15, 23, 42, 0.8)',
                       color: '#FFFFFF',
-                      fontSize: '0.68rem',
+                      fontSize: '0.8125rem',
                       fontWeight: 700,
                       px: 0.75,
                       py: 0.15,

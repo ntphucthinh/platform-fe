@@ -93,14 +93,14 @@ export const LocationFormGeneralInfo: React.FC<
                   {option.vietnameseName}
                 </Typography>
                 {option.vietnameseName !== option.name && (
-                  <Typography sx={{ fontSize: "11.5px", color: "text.secondary" }}>
+                  <Typography sx={{ fontSize: "0.8125rem", color: "text.secondary" }}>
                     {option.name}
                   </Typography>
                 )}
               </Box>
               <Typography
                 sx={{
-                  fontSize: "11px",
+                  fontSize: "0.8125rem",
                   fontWeight: 600,
                   color: "text.secondary",
                   fontFamily: "monospace",

@@ -98,7 +98,7 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
           position: "sticky",
           top: isDialog ? 57 : { xs: 50, sm: 56 },
           zIndex: isDialog ? 15 : (theme) => theme.zIndex.appBar - 1,
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
           mx: isDialog
             ? { xs: -2, sm: -3, md: -4 }
             : { xs: -1.25, sm: -1.75, md: -2 },

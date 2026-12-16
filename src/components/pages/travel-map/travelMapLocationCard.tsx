@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
+import { getFilledSemanticColors } from "@/theme/semanticColors";
 import { LocationStatus } from "@/constants/travelMap";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
 
@@ -73,7 +74,7 @@ export function TravelMapLocationCard({
       <Box
         sx={{
           position: "relative",
-          bgcolor: fallback ? "background.default" : "transparent",
+          bgcolor: fallback ? "surface.subtle" : "transparent",
         }}
       >
         <CardMedia
@@ -97,10 +98,14 @@ export function TravelMapLocationCard({
             position: "absolute",
             top: 10,
             right: 10,
-            bgcolor: isVisited ? "#059669" : "#D97706",
-            color: "#FFFFFF",
+            backgroundColor: (theme) =>
+              getFilledSemanticColors(theme, isVisited ? "success" : "warning")
+                .backgroundColor,
+            color: (theme) =>
+              getFilledSemanticColors(theme, isVisited ? "success" : "warning")
+                .color,
             fontWeight: 700,
-            fontSize: "0.725rem",
+            fontSize: "0.75rem",
             borderRadius: "6px",
             boxShadow: "0 2px 4px rgba(0,0,0,0.18)",
             height: 22,
@@ -185,7 +190,7 @@ export function TravelMapLocationCard({
               noWrap
               sx={{
                 color: "text.secondary",
-                fontSize: "0.8rem",
+                fontSize: "0.8125rem",
                 minWidth: 0,
               }}
             >
@@ -229,7 +234,7 @@ export function TravelMapLocationCard({
               alignItems: "center",
               gap: 0.5,
               color: "text.primary",
-              fontSize: "0.8rem",
+              fontSize: "0.8125rem",
               fontWeight: 600,
               minWidth: 0,
             }}
@@ -247,7 +252,7 @@ export function TravelMapLocationCard({
               sx={{
                 color: "text.primary",
                 fontWeight: 600,
-                fontSize: "0.775rem",
+                fontSize: "0.8125rem",
               }}
             >
               {loc.visitCount > 0
@@ -263,14 +268,14 @@ export function TravelMapLocationCard({
                 alignItems: "center",
                 gap: 0.25,
                 color: "text.secondary",
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 flexShrink: 0,
               }}
             >
               <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
               <Typography
                 variant="caption"
-                sx={{ color: "text.secondary", fontSize: "0.75rem" }}
+                sx={{ color: "text.secondary", fontSize: "0.8125rem" }}
               >
                 {dayjs(loc.latestVisitDate).format("MM/YYYY")}
               </Typography>

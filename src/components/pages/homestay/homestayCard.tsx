@@ -87,7 +87,7 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
           position: "relative",
           overflow: "hidden",
           pt: "62%",
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
         }}
       >
         <CardMedia
@@ -233,7 +233,7 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
               <Typography
                 component="span"
                 sx={{
-                  fontSize: "0.8rem",
+                  fontSize: "0.8125rem",
                   color: "text.secondary",
                   fontStyle: "italic",
                 }}

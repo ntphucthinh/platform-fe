@@ -14,6 +14,7 @@ import {
   useTheme,
 } from "@mui/material";
 import React, { useState } from "react";
+import { getAccentColors } from "@/theme/semanticColors";
 import { FinanceCategoryIcon } from "@/components/pages/finance/common/financeCategoryIcon";
 import { overviewCardSx } from "@/constants/finance";
 import type { ICategoryBreakdownItem } from "@/types/pages/finance/finance";
@@ -84,7 +85,7 @@ export const FinanceCategoryBreakdownCard: React.FC<
               variant="caption"
               sx={{
                 color: "text.secondary",
-                fontSize: "0.72rem",
+                fontSize: "0.8125rem",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -109,9 +110,10 @@ export const FinanceCategoryBreakdownCard: React.FC<
           <Typography
             variant="caption"
             sx={{
-              color: item.category.color,
+              color: (theme) =>
+                getAccentColors(theme, item.category.color).color,
               fontWeight: 700,
-              fontSize: "0.72rem",
+              fontSize: "0.8125rem",
               fontVariantNumeric: "tabular-nums",
             }}
           >
@@ -127,9 +129,10 @@ export const FinanceCategoryBreakdownCard: React.FC<
         sx={{
           height: 4,
           borderRadius: "4px",
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
           "& .MuiLinearProgress-bar": {
-            bgcolor: item.category.color,
+            bgcolor: (theme) =>
+              getAccentColors(theme, item.category.color).color,
             borderRadius: "4px",
           },
         }}
@@ -187,7 +190,7 @@ export const FinanceCategoryBreakdownCard: React.FC<
                 variant="caption"
                 sx={{
                   color: "text.secondary",
-                  fontSize: "0.75rem",
+                  fontSize: "0.8125rem",
                   lineHeight: 1.35,
                   mt: 0.25,
                   display: "block",
@@ -223,7 +226,7 @@ export const FinanceCategoryBreakdownCard: React.FC<
                 height: 14,
                 borderRadius: "8px",
                 overflow: "hidden",
-                bgcolor: "background.default",
+                bgcolor: "surface.subtle",
                 p: "2px",
                 gap: "3px",
                 border: "1px solid",
@@ -243,7 +246,8 @@ export const FinanceCategoryBreakdownCard: React.FC<
                     <Box
                       sx={{
                         width: `${Math.max(item.percentageOfTotal, 4)}%`,
-                        bgcolor: item.category.color,
+                        bgcolor: (theme) =>
+                          getAccentColors(theme, item.category.color).color,
                         height: "100%",
                         borderRadius: "4px",
                         transition: "width 0.3s ease",
@@ -265,7 +269,7 @@ export const FinanceCategoryBreakdownCard: React.FC<
                 variant="caption"
                 sx={{
                   color: "text.secondary",
-                  fontSize: "0.725rem",
+                  fontSize: "0.8125rem",
                 }}
               >
                 Tỷ trọng chi tiêu
@@ -275,7 +279,7 @@ export const FinanceCategoryBreakdownCard: React.FC<
                 sx={{
                   color: "text.secondary",
                   fontWeight: 600,
-                  fontSize: "0.725rem",
+                  fontSize: "0.8125rem",
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
@@ -351,7 +355,7 @@ export const FinanceCategoryBreakdownCard: React.FC<
                   sx={{
                     textTransform: "none",
                     fontWeight: 600,
-                    fontSize: "0.78rem",
+                    fontSize: "0.8125rem",
                     color: "primary.main",
                     py: 0.25,
                     px: 1,

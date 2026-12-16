@@ -1,11 +1,12 @@
 import { createTheme, ThemeOptions, type PaletteMode } from '@mui/material/styles'
 import type {} from '@mui/x-date-pickers/themeAugmentation'
+import type {} from '@/types/theme/palette'
 import { lightPalette } from '@/theme/lightTheme'
 import { darkPalette } from '@/theme/darkTheme'
 
 export const createAppTheme = (mode: PaletteMode = 'light') => {
   const palette = mode === 'dark' ? darkPalette : lightPalette
-  const { layout } = palette
+  const { layout, surface } = palette
   const selectionBackground = mode === 'dark' ? '#58AAF8' : '#1976D2'
   const selectionText = mode === 'dark' ? '#071525' : '#FFFFFF'
   const fontFamily = [
@@ -32,6 +33,14 @@ export const createAppTheme = (mode: PaletteMode = 'light') => {
       },
       subtitle1: {
         fontWeight: 500,
+      },
+      body2: {
+        fontSize: '0.875rem',
+        lineHeight: 1.55,
+      },
+      caption: {
+        fontSize: '0.8125rem',
+        lineHeight: 1.5,
       },
       button: {
         textTransform: 'none',
@@ -97,10 +106,10 @@ export const createAppTheme = (mode: PaletteMode = 'light') => {
             borderRadius: 12,
             backgroundColor: palette.background?.paper,
             color: palette.text?.primary,
-            border: palette.mode === 'dark' ? `1px solid ${palette.divider}` : 'none',
-            boxShadow: palette.mode === 'dark'
-              ? '0 2px 6px 0 rgba(0, 0, 0, 0.22), 0 1px 2px -1px rgba(0, 0, 0, 0.16)'
-              : '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03)',
+            boxShadow:
+              palette.mode === 'dark'
+                ? '0 2px 6px 0 rgba(0, 0, 0, 0.22), 0 1px 2px -1px rgba(0, 0, 0, 0.16)'
+                : '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03)',
           },
         },
       },
@@ -127,7 +136,8 @@ export const createAppTheme = (mode: PaletteMode = 'light') => {
         styleOverrides: {
           paper: {
             backgroundImage: 'none',
-            backgroundColor: palette.background?.paper,
+            backgroundColor:
+              palette.mode === 'dark' ? surface?.raised : palette.background?.paper,
             color: palette.text?.primary,
             ...(palette.mode === 'dark' && {
               border: `1px solid ${palette.divider}`,
@@ -140,7 +150,8 @@ export const createAppTheme = (mode: PaletteMode = 'light') => {
         styleOverrides: {
           paper: {
             backgroundImage: 'none',
-            backgroundColor: palette.background?.paper,
+            backgroundColor:
+              palette.mode === 'dark' ? surface?.raised : palette.background?.paper,
             color: palette.text?.primary,
             ...(palette.mode === 'dark' && {
               border: `1px solid ${palette.divider}`,
@@ -152,11 +163,52 @@ export const createAppTheme = (mode: PaletteMode = 'light') => {
       MuiTooltip: {
         styleOverrides: {
           tooltip: {
-            backgroundColor: palette.mode === 'dark' ? '#202F45' : '#172033',
-            color: palette.mode === 'dark' ? '#F1F5F9' : '#FFFFFF',
+            backgroundColor: palette.mode === 'dark' ? surface?.raised : '#172033',
+            color: palette.mode === 'dark' ? palette.text?.primary : '#FFFFFF',
+            fontSize: '0.8125rem',
+            lineHeight: 1.5,
             ...(palette.mode === 'dark' && {
               border: `1px solid ${palette.divider}`,
             }),
+          },
+        },
+      },
+      MuiPopover: {
+        styleOverrides: {
+          paper: {
+            backgroundImage: 'none',
+            backgroundColor:
+              palette.mode === 'dark' ? surface?.raised : palette.background?.paper,
+          },
+        },
+      },
+      MuiAutocomplete: {
+        styleOverrides: {
+          paper: {
+            backgroundColor:
+              palette.mode === 'dark' ? surface?.raised : palette.background?.paper,
+            ...(palette.mode === 'dark' && { border: `1px solid ${palette.divider}` }),
+          },
+          option: {
+            fontSize: '0.875rem',
+            lineHeight: 1.5,
+          },
+        },
+      },
+      MuiFormHelperText: {
+        styleOverrides: {
+          root: {
+            fontSize: '0.8125rem',
+            lineHeight: 1.5,
+          },
+        },
+      },
+      MuiTab: {
+        styleOverrides: {
+          root: {
+            fontSize: '0.875rem',
+            fontWeight: 500,
+            '&.Mui-selected': { fontWeight: 600 },
           },
         },
       },
@@ -175,15 +227,15 @@ export const createAppTheme = (mode: PaletteMode = 'light') => {
             fontSize: '1rem',
             lineHeight: '1.4375em',
             ...(palette.mode === 'dark' && {
-              backgroundColor: '#172337',
+              backgroundColor: surface?.input,
               '& .MuiOutlinedInput-notchedOutline': {
-                borderColor: '#33445C',
+                borderColor: surface?.borderStrong,
               },
               '&:hover .MuiOutlinedInput-notchedOutline': {
-                borderColor: '#4B6282',
+                borderColor: palette.text?.secondary,
               },
               '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                borderColor: '#60A5FA',
+                borderColor: palette.action?.focus,
               },
             }),
             '&:not(.MuiInputBase-multiline)': {
@@ -194,6 +246,10 @@ export const createAppTheme = (mode: PaletteMode = 'light') => {
             fontFamily,
             fontSize: '1rem',
             lineHeight: '1.4375em',
+            '&::placeholder': {
+              color: palette.text?.secondary,
+              opacity: 1,
+            },
             '&:not(textarea)': {
               padding: '13px 14px',
               boxSizing: 'border-box',
@@ -275,15 +331,15 @@ export const createAppTheme = (mode: PaletteMode = 'light') => {
             fontSize: '1rem',
             lineHeight: '1.4375em',
             ...(palette.mode === 'dark' && {
-              backgroundColor: '#172337',
+              backgroundColor: surface?.input,
               '& .MuiPickersOutlinedInput-notchedOutline': {
-                borderColor: '#33445C',
+                borderColor: surface?.borderStrong,
               },
               '&:hover .MuiPickersOutlinedInput-notchedOutline': {
-                borderColor: '#4B6282',
+                borderColor: palette.text?.secondary,
               },
               '&.Mui-focused .MuiPickersOutlinedInput-notchedOutline': {
-                borderColor: '#60A5FA',
+                borderColor: palette.action?.focus,
               },
             }),
             '&:not(.MuiPickersInputBase-multiline)': {

@@ -53,7 +53,7 @@ export const BudgetUsageCard: React.FC<BudgetUsageCardProps> = ({
         borderRadius: "10px",
         border: "1px solid",
         borderColor: "divider",
-        bgcolor: "background.default",
+        bgcolor: "surface.subtle",
       }}
     >
       <Box
@@ -91,7 +91,7 @@ export const BudgetUsageCard: React.FC<BudgetUsageCardProps> = ({
                 border: "1px solid",
                 borderColor: theme.palette.divider,
                 fontWeight: 700,
-                fontSize: "0.72rem",
+                fontSize: "0.75rem",
                 borderRadius: "8px",
                 fontVariantNumeric: "tabular-nums",
               };
@@ -106,7 +106,7 @@ export const BudgetUsageCard: React.FC<BudgetUsageCardProps> = ({
               border: "1px solid",
               borderColor: alpha(tone.main, isDark ? 0.35 : 0.28),
               fontWeight: 700,
-              fontSize: "0.72rem",
+              fontSize: "0.75rem",
               borderRadius: "8px",
               fontVariantNumeric: "tabular-nums",
             };
@@ -186,7 +186,7 @@ export const BudgetUsageCard: React.FC<BudgetUsageCardProps> = ({
                 variant="caption"
                 sx={{
                   color: "text.secondary",
-                  fontSize: "0.76rem",
+                  fontSize: "0.8125rem",
                   lineHeight: 1.45,
                   display: "block",
                   mt: 0.25,
@@ -286,7 +286,7 @@ export const BudgetUsageCard: React.FC<BudgetUsageCardProps> = ({
               variant="caption"
               sx={{
                 color: "text.secondary",
-                fontSize: "0.7rem",
+                fontSize: "0.8125rem",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -296,7 +296,7 @@ export const BudgetUsageCard: React.FC<BudgetUsageCardProps> = ({
               variant="caption"
               sx={{
                 color: "text.secondary",
-                fontSize: "0.7rem",
+                fontSize: "0.8125rem",
                 fontVariantNumeric: "tabular-nums",
               }}
             >

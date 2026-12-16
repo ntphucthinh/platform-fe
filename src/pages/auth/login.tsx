@@ -356,7 +356,7 @@ export const Login: React.FC = () => {
                 helperText={errors.email?.message}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "background.default",
+                    bgcolor: "surface.subtle",
                     borderRadius: "8px",
                     fontSize: "0.95rem",
                     transition:
@@ -411,7 +411,7 @@ export const Login: React.FC = () => {
                 helperText={errors.password?.message}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "background.default",
+                    bgcolor: "surface.subtle",
                     borderRadius: "8px",
                     fontSize: "0.95rem",
                     transition:

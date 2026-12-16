@@ -92,7 +92,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
       <Box
         ref={scrollContainerRef}
         sx={{
-          bgcolor: "background.default",
+          bgcolor: "surface.subtle",
           height: "100vh",
           maxHeight: "100vh",
           overflowY: "auto",
@@ -134,7 +134,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
                     ? theme.palette.warning.light
                     : "#92400E",
                 fontWeight: 700,
-                fontSize: "0.74rem",
+                fontSize: "0.75rem",
                 borderRadius: "6px",
               })}
             />

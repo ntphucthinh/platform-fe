@@ -6,6 +6,7 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined'
 import StarOutlineRoundedIcon from '@mui/icons-material/StarOutlineRounded'
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined'
+import { getSemanticColors } from '@/theme/semanticColors'
 
 interface ItineraryInfoPanelProps {
   duration: string
@@ -56,10 +57,24 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             <CalendarTodayOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block' }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+                display: 'block',
+              }}
+            >
               Thời gian chuyến đi
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: 700,
+                color: 'text.primary',
+                fontSize: '0.95rem',
+              }}
+            >
               {duration}
             </Typography>
           </Box>
@@ -83,10 +98,24 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             <PlaceOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block' }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+                display: 'block',
+              }}
+            >
               Điểm đến
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: 700,
+                color: 'text.primary',
+                fontSize: '0.95rem',
+              }}
+            >
               {destination || 'Chưa cập nhật'}
             </Typography>
           </Box>
@@ -100,8 +129,9 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             sx={{
               p: 1,
               borderRadius: '10px',
-              bgcolor: alpha('#7C3AED', 0.12),
-              color: '#8B5CF6',
+              bgcolor: (theme) =>
+                getSemanticColors(theme, 'secondary').backgroundColor,
+              color: (theme) => getSemanticColors(theme, 'secondary').color,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -110,10 +140,24 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             <PeopleOutlineOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block' }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+                display: 'block',
+              }}
+            >
               Phù hợp với
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: 700,
+                color: 'text.primary',
+                fontSize: '0.95rem',
+              }}
+            >
               {suitableFor}
             </Typography>
           </Box>
@@ -127,8 +171,9 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             sx={{
               p: 1,
               borderRadius: '10px',
-              bgcolor: alpha('#D97706', 0.14),
-              color: '#F59E0B',
+              bgcolor: (theme) =>
+                getSemanticColors(theme, 'warning').backgroundColor,
+              color: (theme) => getSemanticColors(theme, 'warning').color,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -137,10 +182,24 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             <StarOutlineRoundedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block' }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+                display: 'block',
+              }}
+            >
               Trải nghiệm trong tour
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: 700,
+                color: 'text.primary',
+                fontSize: '0.95rem',
+              }}
+            >
               {totalActivities} hoạt động
             </Typography>
           </Box>
@@ -154,8 +213,9 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             sx={{
               p: 1,
               borderRadius: '10px',
-              bgcolor: alpha('#E11D48', 0.12),
-              color: '#F43F5E',
+              bgcolor: (theme) =>
+                getSemanticColors(theme, 'error').backgroundColor,
+              color: (theme) => getSemanticColors(theme, 'error').color,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -164,12 +224,23 @@ export const ItineraryInfoPanel: React.FC<ItineraryInfoPanelProps> = ({
             <LocalOfferOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box sx={{ flex: 1 }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block', mb: 0.75 }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+                display: 'block',
+                mb: 0.75,
+              }}
+            >
               Chủ đề khám phá
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
               {(themes || []).length === 0 ? (
-                <Typography variant="caption" sx={{ color: 'text.disabled', fontStyle: 'italic' }}>
+                <Typography
+                  variant="caption"
+                  sx={{ color: 'text.disabled', fontStyle: 'italic' }}
+                >
                   Chưa phân loại
                 </Typography>
               ) : (

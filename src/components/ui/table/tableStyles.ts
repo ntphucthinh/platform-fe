@@ -12,11 +12,11 @@ export const tableSx: SxProps<Theme> = {
 
   // ── Column headers ──────────────────────────────────────────────────────────
   '& .MuiDataGrid-columnHeaders': {
-    bgcolor: (theme) => theme.palette.background.default,
+    bgcolor: (theme) => theme.palette.surface.subtle,
     borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
   },
   '& .MuiDataGrid-columnHeader': {
-    bgcolor: (theme) => theme.palette.background.default,
+    bgcolor: (theme) => theme.palette.surface.subtle,
     px: '16px',
     '@media (max-width: 600px)': {
       px: '10px',
@@ -30,7 +30,7 @@ export const tableSx: SxProps<Theme> = {
   '& .MuiDataGrid-columnHeaderTitle': {
     fontWeight: 600,
     color: (theme) => theme.palette.text.secondary,
-    fontSize: '12px',
+    fontSize: '13px',
     letterSpacing: '0.04em',
     textTransform: 'uppercase',
   },
@@ -85,10 +85,11 @@ export const tableSx: SxProps<Theme> = {
       display: 'block',
       width: '14px',
       height: '14px',
-      backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M7 20V4'/><path d='M3 8l4-4 4 4'/><path d='M17 4v16'/><path d='M13 16l4 4 4-4'/></svg>")`,
-      backgroundSize: 'contain',
-      backgroundRepeat: 'no-repeat',
-      backgroundPosition: 'center',
+      maskImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M7 20V4'/><path d='M3 8l4-4 4 4'/><path d='M17 4v16'/><path d='M13 16l4 4 4-4'/></svg>")`,
+      maskSize: 'contain',
+      bgcolor: 'currentColor',
+      maskRepeat: 'no-repeat',
+      maskPosition: 'center',
     },
   },
 

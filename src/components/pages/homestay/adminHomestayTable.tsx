@@ -223,7 +223,7 @@ export const AdminHomestayTable: React.FC<AdminHomestayTableProps> = React.memo(
                           ? "success.main"
                           : "success.dark",
                       fontWeight: 700,
-                      fontSize: "0.72rem",
+                      fontSize: "0.75rem",
                       cursor: "pointer",
                       borderRadius: "6px",
                       "&:hover": {
@@ -234,7 +234,7 @@ export const AdminHomestayTable: React.FC<AdminHomestayTableProps> = React.memo(
                 </Link>
               </Tooltip>
             ) : (
-              <Typography sx={{ color: "text.secondary", fontSize: "12px" }}>
+              <Typography sx={{ color: "text.secondary", fontSize: "0.8125rem" }}>
                 —
               </Typography>
             ),
@@ -369,7 +369,7 @@ export const AdminHomestayTable: React.FC<AdminHomestayTableProps> = React.memo(
                 borderRadius: "12px",
                 border: "1px dashed",
                 borderColor: "divider",
-                bgcolor: "background.default",
+                bgcolor: "surface.subtle",
                 p: 4,
                 textAlign: "center",
               }}

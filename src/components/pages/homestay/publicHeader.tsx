@@ -109,7 +109,7 @@ export const PublicHeader: React.FC = () => {
                 variant="caption"
                 sx={{
                   color: "text.secondary",
-                  fontSize: "0.72rem",
+                  fontSize: "0.8125rem",
                   fontWeight: 600,
                   letterSpacing: "0.06em",
                   textTransform: "uppercase",

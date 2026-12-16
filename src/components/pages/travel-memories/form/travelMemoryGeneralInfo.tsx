@@ -184,7 +184,7 @@ export const TravelMemoryGeneralInfo: React.FC<TravelMemoryGeneralInfoProps> = (
                     variant="caption"
                     sx={{
                       color: "error.main",
-                      fontSize: "0.75rem",
+                      fontSize: "0.8125rem",
                       lineHeight: 1.25,
                       fontWeight: 500,
                       display: "block",
@@ -277,7 +277,7 @@ export const TravelMemoryGeneralInfo: React.FC<TravelMemoryGeneralInfoProps> = (
                     variant="caption"
                     sx={{
                       color: "error.main",
-                      fontSize: "0.75rem",
+                      fontSize: "0.8125rem",
                       lineHeight: 1.25,
                       fontWeight: 500,
                       display: "block",
@@ -335,7 +335,7 @@ export const TravelMemoryGeneralInfo: React.FC<TravelMemoryGeneralInfoProps> = (
                   sx={{
                     color: "text.secondary",
                     display: "block",
-                    fontSize: "0.75rem",
+                    fontSize: "0.8125rem",
                     lineHeight: 1.15,
                     fontWeight: 500,
                   }}

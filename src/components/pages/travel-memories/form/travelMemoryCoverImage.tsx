@@ -135,7 +135,7 @@ export const TravelMemoryCoverImage: React.FC<TravelMemoryCoverImageProps> = ({
             border: "2px dashed",
             borderColor: "divider",
             borderRadius: "12px",
-            bgcolor: "background.default",
+            bgcolor: "surface.subtle",
             textAlign: "center",
             cursor: "pointer",
             transition: "all 0.2s ease",

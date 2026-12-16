@@ -76,6 +76,7 @@ export const Header = ({ onToggleSidebar }: HeaderProps) => {
           height: "100%",
           pointerEvents: "none",
           userSelect: "none",
+          opacity: (theme) => theme.palette.mode === "dark" ? 0.18 : 1,
           overflow: "hidden",
           zIndex: 0,
         }}

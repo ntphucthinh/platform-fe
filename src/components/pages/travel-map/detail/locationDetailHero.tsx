@@ -1,12 +1,7 @@
 import React from "react";
-import {
-  Card,
-  CardMedia,
-  Box,
-  Typography,
-  Chip,
-} from "@mui/material";
+import { Card, CardMedia, Box, Typography, Chip } from "@mui/material";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import { getFilledSemanticColors } from "@/theme/semanticColors";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
 import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
 
@@ -40,8 +35,8 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
         sx={{
           position: "relative",
           width: "100%",
-          height: { xs: 260, sm: 380, md: 440 },
-          bgcolor: "#0F172A",
+          height: isFallback ? { xs: 220, sm: 260, md: 280 } : { xs: 260, sm: 380, md: 440 },
+          bgcolor: "surface.subtle",
         }}
       >
         <CardMedia
@@ -55,7 +50,7 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
             height: "100%",
             objectFit: isFallback ? "contain" : "cover",
             p: isFallback ? 4 : 0,
-            opacity: isFallback ? 0.75 : 1,
+            opacity: 1,
           }}
         />
 
@@ -64,8 +59,7 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
           sx={{
             position: "absolute",
             inset: 0,
-            background:
-              "linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.4) 60%, rgba(15, 23, 42, 0.15) 100%)",
+            background: isFallback ? "linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 70%)" : "linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.4) 60%, rgba(15, 23, 42, 0.15) 100%)",
           }}
         />
 
@@ -85,8 +79,16 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
               label={isVisited ? "Đã ghé thăm" : "Muốn đến"}
               size="small"
               sx={{
-                bgcolor: isVisited ? "#059669" : "#D97706",
-                color: "#FFFFFF",
+                backgroundColor: (theme) =>
+                  getFilledSemanticColors(
+                    theme,
+                    isVisited ? "success" : "warning",
+                  ).backgroundColor,
+                color: (theme) =>
+                  getFilledSemanticColors(
+                    theme,
+                    isVisited ? "success" : "warning",
+                  ).color,
                 fontWeight: 700,
                 fontSize: "0.8rem",
                 borderRadius: "6px",
@@ -143,9 +145,7 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
             </Typography>
             <Typography sx={{ color: "#94A3B8" }}>•</Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-              <LocationOnOutlinedIcon
-                sx={{ fontSize: 18, color: "#60A5FA" }}
-              />
+              <LocationOnOutlinedIcon sx={{ fontSize: 18, color: "#60A5FA" }} />
               <Typography variant="body1">{details.address}</Typography>
             </Box>
           </Box>

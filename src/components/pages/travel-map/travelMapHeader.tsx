@@ -147,7 +147,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                 px: 0.65,
                 py: 0.15,
                 borderRadius: "10px",
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 fontWeight: 700,
                 fontVariantNumeric: "tabular-nums",
                 bgcolor: !selectedStatus
@@ -167,7 +167,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                 width: 7,
                 height: 7,
                 borderRadius: "50%",
-                bgcolor: "#059669",
+                bgcolor: "success.main",
                 mr: 0.75,
                 flexShrink: 0,
               }}
@@ -185,7 +185,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                 px: 0.65,
                 py: 0.15,
                 borderRadius: "10px",
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 fontWeight: 700,
                 fontVariantNumeric: "tabular-nums",
                 bgcolor:
@@ -211,7 +211,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                 width: 7,
                 height: 7,
                 borderRadius: "50%",
-                bgcolor: "#D97706",
+                bgcolor: "warning.main",
                 mr: 0.75,
                 flexShrink: 0,
               }}
@@ -229,7 +229,7 @@ export const TravelMapHeader: React.FC<TravelMapHeaderProps> = ({
                 px: 0.65,
                 py: 0.15,
                 borderRadius: "10px",
-                fontSize: "0.75rem",
+                fontSize: "0.8125rem",
                 fontWeight: 700,
                 fontVariantNumeric: "tabular-nums",
                 bgcolor:
