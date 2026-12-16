@@ -1,10 +1,14 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import { Box, CardMedia, Paper, IconButton, Tooltip } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import { isDefaultNoImage, isVideoMedia } from "@/constants/homestay";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
+import {
+  useThumbnailStripAutoScroll,
+  useGalleryDragSwipe,
+} from "@/hooks/homestays/useHomestayGallery";
 
 const ImageLightbox = React.lazy(() => import("./imageLightbox"));
 
@@ -26,21 +30,17 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
   );
   const fallbackImage = mainImage || validImages[0] || defaultNoImage;
 
-  // Deduplicate and prepare image list
   const allImages =
     validImages.length > 0 ? Array.from(new Set(validImages)) : [fallbackImage];
-
-  // True when gallery has no real images — only showing the placeholder
   const isNoImage = allImages.length === 1 && isDefaultNoImage(allImages[0]);
 
-  const [selectedIndex, setSelectedIndex] = useState<number>(0);
-  const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const mainImageFrameRef = useRef<HTMLDivElement | null>(null);
-  const thumbnailScrollRef = useRef<HTMLDivElement | null>(null);
-  const thumbnailRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const hasDraggedRef = useRef<boolean>(false);
 
-  const [prevKey, setPrevKey] = useState<string>(() => `${mainImage}_${(images || []).join(",")}`);
+  const [prevKey, setPrevKey] = useState(
+    () => `${mainImage}_${(images || []).join(",")}`,
+  );
   const currentKey = `${mainImage}_${(images || []).join(",")}`;
 
   if (currentKey !== prevKey) {
@@ -53,25 +53,31 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
     allImages.length === 0 || allImages.every((url) => isFallback(url));
   const hasNoValidImages = isNoImage || allImagesFailed;
   const showMultipleControls = !hasNoValidImages && allImages.length > 1;
-
   const safeIndex = selectedIndex < allImages.length ? selectedIndex : 0;
 
-  // Scroll active thumbnail into view smoothly
-  useEffect(() => {
-    const activeEl = thumbnailRefs.current[safeIndex];
-    if (activeEl && thumbnailScrollRef.current) {
-      const container = thumbnailScrollRef.current;
-      const elLeft = activeEl.offsetLeft;
-      const elWidth = activeEl.offsetWidth;
-      const containerWidth = container.offsetWidth;
-      const scrollLeft = elLeft - containerWidth / 2 + elWidth / 2;
+  const { thumbnailScrollRef, thumbnailRefs, scrollStrip } =
+    useThumbnailStripAutoScroll({
+      activeIndex: safeIndex,
+      enabled: showMultipleControls,
+    });
 
-      container.scrollTo({
-        left: Math.max(0, scrollLeft),
-        behavior: "smooth",
-      });
-    }
-  }, [safeIndex]);
+  const {
+    dragOffset,
+    isMouseDown,
+    hasDraggedRef,
+    handleTouchStart,
+    handleTouchMove,
+    handleTouchEnd,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+    handleMouseLeave,
+  } = useGalleryDragSwipe({
+    enabled: showMultipleControls,
+    currentIndex: safeIndex,
+    totalItems: allImages.length,
+    onSelectIndex: setSelectedIndex,
+  });
 
   const handlePrev = () => {
     if (!showMultipleControls) return;
@@ -83,137 +89,8 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
     setSelectedIndex((prev) => (prev === allImages.length - 1 ? 0 : prev + 1));
   };
 
-  const handleScrollStrip = (direction: "left" | "right") => {
-    if (!thumbnailScrollRef.current) return;
-    const scrollAmount = 260;
-    thumbnailScrollRef.current.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-  };
-
-  const dragStartX = useRef<number | null>(null);
-  const dragStartY = useRef<number | null>(null);
-  const [dragOffset, setDragOffset] = useState<number>(0);
-  const [isMouseDown, setIsMouseDown] = useState<boolean>(false);
-
-  // Touch handlers for mobile swipe
-  const handleTouchStart = (e: React.TouchEvent) => {
-    hasDraggedRef.current = false;
-    if (!showMultipleControls) return;
-    if (e.touches.length === 1) {
-      dragStartX.current = e.touches[0].clientX;
-      dragStartY.current = e.touches[0].clientY;
-      setDragOffset(0);
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (
-      !showMultipleControls ||
-      dragStartX.current === null ||
-      dragStartY.current === null ||
-      e.touches.length !== 1
-    ) {
-      return;
-    }
-    const currentX = e.touches[0].clientX;
-    const currentY = e.touches[0].clientY;
-    const diffX = currentX - dragStartX.current;
-    const diffY = currentY - dragStartY.current;
-
-    if (Math.abs(diffX) > 6 || Math.abs(diffY) > 6) {
-      hasDraggedRef.current = true;
-    }
-
-    if (Math.abs(diffX) > Math.abs(diffY)) {
-      let effectiveOffset = diffX;
-      if (safeIndex === 0 && diffX > 0) {
-        effectiveOffset = diffX * 0.25;
-      } else if (safeIndex === allImages.length - 1 && diffX < 0) {
-        effectiveOffset = diffX * 0.25;
-      }
-      setDragOffset(effectiveOffset);
-    }
-  };
-
-  const handleTouchEnd = () => {
-    if (!showMultipleControls) return;
-    if (dragStartX.current !== null) {
-      if (dragOffset < -40 && safeIndex < allImages.length - 1) {
-        setSelectedIndex((prev) => prev + 1);
-      } else if (dragOffset > 40 && safeIndex > 0) {
-        setSelectedIndex((prev) => prev - 1);
-      }
-      dragStartX.current = null;
-      dragStartY.current = null;
-      setDragOffset(0);
-    }
-  };
-
-  // Mouse drag handlers for desktop
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return;
-    hasDraggedRef.current = false;
-    if (!showMultipleControls) return;
-    dragStartX.current = e.clientX;
-    dragStartY.current = e.clientY;
-    setIsMouseDown(true);
-    setDragOffset(0);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (
-      !showMultipleControls ||
-      !isMouseDown ||
-      dragStartX.current === null ||
-      dragStartY.current === null
-    ) {
-      return;
-    }
-    const diffX = e.clientX - dragStartX.current;
-    const diffY = e.clientY - dragStartY.current;
-
-    if (Math.abs(diffX) > 6 || Math.abs(diffY) > 6) {
-      hasDraggedRef.current = true;
-    }
-
-    if (Math.abs(diffX) > Math.abs(diffY)) {
-      let effectiveOffset = diffX;
-      if (safeIndex === 0 && diffX > 0) {
-        effectiveOffset = diffX * 0.25;
-      } else if (safeIndex === allImages.length - 1 && diffX < 0) {
-        effectiveOffset = diffX * 0.25;
-      }
-      setDragOffset(effectiveOffset);
-    }
-  };
-
-  const handleMouseUp = () => {
-    if (!showMultipleControls) return;
-    if (isMouseDown && dragStartX.current !== null) {
-      if (dragOffset < -40 && safeIndex < allImages.length - 1) {
-        setSelectedIndex((prev) => prev + 1);
-      } else if (dragOffset > 40 && safeIndex > 0) {
-        setSelectedIndex((prev) => prev - 1);
-      }
-      dragStartX.current = null;
-      dragStartY.current = null;
-      setIsMouseDown(false);
-      setDragOffset(0);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (isMouseDown) {
-      handleMouseUp();
-    }
-  };
-
   const handleClickMainFrame = () => {
-    if (hasDraggedRef.current || hasNoValidImages) {
-      return;
-    }
+    if (hasDraggedRef.current || hasNoValidImages) return;
     setIsLightboxOpen(true);
   };
 
@@ -230,7 +107,7 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
         aria-label={`Xem ảnh phóng to ${title} - ảnh ${safeIndex + 1}`}
         onClick={handleClickMainFrame}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if ((e.key === "Enter" || e.key === " ") && !hasNoValidImages) {
             e.preventDefault();
             setIsLightboxOpen(true);
           }
@@ -271,7 +148,6 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
           },
         })}
       >
-        {/* Fullscreen Expand Button — hidden when no real images */}
         {!hasNoValidImages && (
           <Tooltip title="Xem toàn màn hình (Lightbox)">
             <IconButton
@@ -326,12 +202,11 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
           }}
         >
           {allImages.map((imgUrl, idx) => {
-            const isBroken = isFallback(imgUrl);
-            const isPlaceholder = hasNoValidImages || isBroken;
+            const isPlaceholder = hasNoValidImages || isFallback(imgUrl);
 
             return (
               <Box
-                key={idx}
+                key={imgUrl}
                 sx={{
                   width: "100%",
                   height: "100%",
@@ -440,7 +315,6 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
               <ChevronRightIcon sx={{ fontSize: 28 }} />
             </IconButton>
 
-            {/* Counter Badge */}
             <Box
               sx={{
                 position: "absolute",
@@ -470,10 +344,9 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
         <Box
           sx={{ display: "flex", alignItems: "center", gap: 1, width: "100%" }}
         >
-          {/* Scroll Strip Left Button */}
           <IconButton
             aria-label="Scroll thumbnails left"
-            onClick={() => handleScrollStrip("left")}
+            onClick={() => scrollStrip("left")}
             sx={{
               width: 36,
               height: 36,
@@ -483,13 +356,15 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
               color: "text.primary",
               flexShrink: 0,
               boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-              "&:hover": { bgcolor: "action.hover", borderColor: "text.disabled" },
+              "&:hover": {
+                bgcolor: "action.hover",
+                borderColor: "text.disabled",
+              },
             }}
           >
             <ChevronLeftIcon sx={{ fontSize: 22 }} />
           </IconButton>
 
-          {/* Horizontal Scroll Area */}
           <Box
             ref={thumbnailScrollRef}
             sx={{
@@ -503,19 +378,16 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
               flex: 1,
               scrollbarWidth: "none",
               msOverflowStyle: "none",
-              "&::-webkit-scrollbar": {
-                display: "none",
-              },
+              "&::-webkit-scrollbar": { display: "none" },
             }}
           >
             {allImages.map((imgUrl, index) => {
               const isSelected = index === safeIndex;
-              const isBroken = isFallback(imgUrl);
-              const isPlaceholder = hasNoValidImages || isBroken;
+              const isPlaceholder = hasNoValidImages || isFallback(imgUrl);
 
               return (
                 <Paper
-                  key={index}
+                  key={imgUrl}
                   elevation={0}
                   ref={(el) => {
                     thumbnailRefs.current[index] = el;
@@ -545,7 +417,13 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
                   }}
                 >
                   {isVideoMedia(imgUrl) ? (
-                    <Box sx={{ position: "relative", width: "100%", height: "100%" }}>
+                    <Box
+                      sx={{
+                        position: "relative",
+                        width: "100%",
+                        height: "100%",
+                      }}
+                    >
                       <Box
                         component="video"
                         src={imgUrl}
@@ -558,7 +436,6 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
                           pointerEvents: "none",
                         }}
                       />
-                      {/* Play icon overlay */}
                       <Box
                         sx={{
                           position: "absolute",
@@ -593,10 +470,9 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
             })}
           </Box>
 
-          {/* Scroll Strip Right Button */}
           <IconButton
             aria-label="Scroll thumbnails right"
-            onClick={() => handleScrollStrip("right")}
+            onClick={() => scrollStrip("right")}
             sx={{
               width: 36,
               height: 36,
@@ -606,7 +482,10 @@ export const HomestayGallery: React.FC<HomestayGalleryProps> = ({
               color: "text.primary",
               flexShrink: 0,
               boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-              "&:hover": { bgcolor: "action.hover", borderColor: "text.disabled" },
+              "&:hover": {
+                bgcolor: "action.hover",
+                borderColor: "text.disabled",
+              },
             }}
           >
             <ChevronRightIcon sx={{ fontSize: 22 }} />

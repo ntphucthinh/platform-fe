@@ -6,6 +6,7 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { isVideoMedia } from "@/constants/homestay";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
+import { useThumbnailStripAutoScroll } from "@/hooks/homestays/useHomestayGallery";
 
 export interface ImageLightboxProps {
   isOpen: boolean;
@@ -30,47 +31,44 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     useThemeImageFallback();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const thumbnailScrollRef = useRef<HTMLDivElement | null>(null);
-  const thumbnailRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Touch tracking for mobile swipe
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
-  const touchDeltaX = useRef<number>(0);
-  const isSwiping = useRef<boolean>(false);
+  const touchDeltaX = useRef(0);
+  const isSwiping = useRef(false);
 
-  // Normalize image list and index
-  const validImages = useMemo(() => {
-    return images.length > 0 ? images : [defaultNoImage];
-  }, [images, defaultNoImage]);
+  const validImages = useMemo(
+    () => (images.length > 0 ? images : [defaultNoImage]),
+    [images, defaultNoImage],
+  );
   const safeIndex =
     currentIndex >= 0 && currentIndex < validImages.length ? currentIndex : 0;
   const currentImage = validImages[safeIndex] || defaultNoImage;
   const hasMultipleImages = validImages.length > 1;
 
-  // Navigation handlers with looping
+  const { thumbnailScrollRef, thumbnailRefs } = useThumbnailStripAutoScroll({
+    activeIndex: safeIndex,
+    enabled: isOpen && hasMultipleImages,
+  });
+
   const handlePrev = useCallback(() => {
     if (!hasMultipleImages) return;
-    const nextIndex = safeIndex === 0 ? validImages.length - 1 : safeIndex - 1;
-    onNavigate(nextIndex);
+    onNavigate(safeIndex === 0 ? validImages.length - 1 : safeIndex - 1);
   }, [hasMultipleImages, safeIndex, validImages.length, onNavigate]);
 
   const handleNext = useCallback(() => {
     if (!hasMultipleImages) return;
-    const nextIndex = safeIndex === validImages.length - 1 ? 0 : safeIndex + 1;
-    onNavigate(nextIndex);
+    onNavigate(safeIndex === validImages.length - 1 ? 0 : safeIndex + 1);
   }, [hasMultipleImages, safeIndex, validImages.length, onNavigate]);
 
   // Lock body scroll while open
   useEffect(() => {
     if (!isOpen) return;
-
     const originalOverflow = document.body.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
-
-    // Prevent content jump by compensating scrollbar width
     const scrollbarWidth =
       window.innerWidth - document.documentElement.clientWidth;
+
     if (scrollbarWidth > 0) {
       document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
@@ -82,7 +80,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     };
   }, [isOpen]);
 
-  // Focus management: focus Close button on open, return focus to trigger on close
+  // Focus management
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
@@ -94,12 +92,11 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     }
   }, [isOpen, triggerRef]);
 
-  // Keyboard navigation (ArrowLeft, ArrowRight, Escape)
+  // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Do not intercept if user is typing in form inputs
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -123,42 +120,18 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, handlePrev, handleNext, onClose]);
 
-  // Preload adjacent images for smooth instant transitions
+  // Preload adjacent images
   useEffect(() => {
     if (!isOpen || validImages.length <= 1) return;
     const nextIdx = (safeIndex + 1) % validImages.length;
     const prevIdx = (safeIndex - 1 + validImages.length) % validImages.length;
-
-    const imgNext = new Image();
-    imgNext.src = validImages[nextIdx];
-    const imgPrev = new Image();
-    imgPrev.src = validImages[prevIdx];
+    new Image().src = validImages[nextIdx];
+    new Image().src = validImages[prevIdx];
   }, [isOpen, safeIndex, validImages]);
 
-  // Auto-scroll active thumbnail into view
-  useEffect(() => {
-    if (!isOpen) return;
-    const activeEl = thumbnailRefs.current[safeIndex];
-    if (activeEl && thumbnailScrollRef.current) {
-      const container = thumbnailScrollRef.current;
-      const elLeft = activeEl.offsetLeft;
-      const elWidth = activeEl.offsetWidth;
-      const containerWidth = container.offsetWidth;
-      const scrollLeft = elLeft - containerWidth / 2 + elWidth / 2;
-
-      container.scrollTo({
-        left: Math.max(0, scrollLeft),
-        behavior: "smooth",
-      });
-    }
-  }, [isOpen, safeIndex]);
-
-  // Touch handlers for mobile swipe
   const handleTouchStart = (e: React.TouchEvent) => {
     if (!hasMultipleImages || e.touches.length !== 1) return;
     touchStartX.current = e.touches[0].clientX;
@@ -176,12 +149,8 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     ) {
       return;
     }
-    const currentX = e.touches[0].clientX;
-    const currentY = e.touches[0].clientY;
-    const diffX = currentX - touchStartX.current;
-    const diffY = currentY - touchStartY.current;
-
-    // Only swipe horizontally if movement is more horizontal than vertical
+    const diffX = e.touches[0].clientX - touchStartX.current;
+    const diffY = e.touches[0].clientY - touchStartY.current;
     if (Math.abs(diffX) > Math.abs(diffY)) {
       touchDeltaX.current = diffX;
     }
@@ -189,16 +158,11 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
   const handleTouchEnd = () => {
     if (!isSwiping.current || touchStartX.current === null) return;
-    const swipeThreshold = 45; // Minimum px distance to trigger navigation
-
-    if (touchDeltaX.current < -swipeThreshold) {
-      // Swiped Left -> Next image
+    if (touchDeltaX.current < -45) {
       handleNext();
-    } else if (touchDeltaX.current > swipeThreshold) {
-      // Swiped Right -> Previous image
+    } else if (touchDeltaX.current > 45) {
       handlePrev();
     }
-
     touchStartX.current = null;
     touchStartY.current = null;
     touchDeltaX.current = 0;
@@ -239,7 +203,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         },
       }}
     >
-      {/* 1. Header Bar: Title / Counter / Close Button */}
+      {/* 1. Header Bar */}
       <Box
         onClick={(e) => e.stopPropagation()}
         sx={{
@@ -251,7 +215,6 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           color: "#FFFFFF",
         }}
       >
-        {/* Counter Badge & Homestay Title */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box
             sx={{
@@ -286,7 +249,6 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           </Typography>
         </Box>
 
-        {/* Close Button */}
         <Tooltip title="Đóng (Escape)">
           <IconButton
             ref={closeButtonRef}
@@ -325,7 +287,6 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           overflow: "hidden",
         }}
       >
-        {/* Previous Button (Desktop & Tablet) */}
         {hasMultipleImages && (
           <Tooltip title="Ảnh trước (Mũi tên trái)">
             <IconButton
@@ -358,7 +319,6 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           </Tooltip>
         )}
 
-        {/* Center Main Image (Strictly contained, no crop, no distortion) */}
         <Box
           onClick={(e) => e.stopPropagation()}
           sx={{
@@ -429,7 +389,6 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           )}
         </Box>
 
-        {/* Next Button (Desktop & Tablet) */}
         {hasMultipleImages && (
           <Tooltip title="Ảnh tiếp theo (Mũi tên phải)">
             <IconButton
@@ -463,7 +422,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         )}
       </Box>
 
-      {/* 3. Bottom Thumbnail Strip for Fast Navigation */}
+      {/* 3. Bottom Thumbnail Strip */}
       {hasMultipleImages && (
         <Box
           onClick={(e) => e.stopPropagation()}
@@ -489,16 +448,14 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
               maxWidth: "100%",
               scrollbarWidth: "none",
               msOverflowStyle: "none",
-              "&::-webkit-scrollbar": {
-                display: "none",
-              },
+              "&::-webkit-scrollbar": { display: "none" },
             }}
           >
             {validImages.map((imgUrl, idx) => {
               const isSelected = idx === safeIndex;
               return (
                 <Box
-                  key={idx}
+                  key={imgUrl}
                   ref={(el: HTMLDivElement | null) => {
                     thumbnailRefs.current[idx] = el;
                   }}
@@ -590,7 +547,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         </Box>
       )}
     </Box>,
-    document.body
+    document.body,
   );
 };
 

@@ -18,6 +18,33 @@ export function isDefaultNoImage(url?: string | null): boolean {
 export const MAX_MEDIA_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 export const MAX_MEDIA_FILE_SIZE_MB = 10;
 
+/** Max media items per room */
+export const MAX_ROOM_MEDIA_ITEMS = 50;
+
+export const VALID_HOMESTAY_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/jpg",
+] as const;
+
+export const VALID_HOMESTAY_VIDEO_TYPES = [
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "video/ogg",
+  "video/x-m4v",
+  "video/x-matroska",
+] as const;
+
+export const VALID_HOMESTAY_MEDIA_TYPES: readonly string[] = [
+  ...VALID_HOMESTAY_IMAGE_TYPES,
+  ...VALID_HOMESTAY_VIDEO_TYPES,
+];
+
+export const HOMESTAY_MEDIA_INPUT_ACCEPT =
+  "image/png,image/jpeg,image/webp,image/jpg,video/mp4,video/webm,video/quicktime,video/ogg";
+
 export const HomestayStatus = {
   Active: "Active",
   Maintenance: "Maintenance",
@@ -40,7 +67,7 @@ export const PRICE_UNIT_OPTIONS = [
  */
 export function formatRoomPrice(
   priceAmount?: number | null,
-  priceUnit?: PriceUnit | string | null
+  priceUnit?: PriceUnit | string | null,
 ): string {
   if (
     priceAmount !== null &&
@@ -48,7 +75,9 @@ export function formatRoomPrice(
     !isNaN(Number(priceAmount)) &&
     Number(priceAmount) > 0
   ) {
-    const formattedAmount = new Intl.NumberFormat("vi-VN").format(Number(priceAmount));
+    const formattedAmount = new Intl.NumberFormat("vi-VN").format(
+      Number(priceAmount),
+    );
     if (priceUnit === PriceUnit.PerRoomPerNight) {
       return `${formattedAmount}đ / đêm / phòng`;
     }
@@ -76,4 +105,3 @@ export function isVideoMedia(urlOrPath: string | null | undefined): boolean {
     clean.startsWith("data:video/")
   );
 }
-

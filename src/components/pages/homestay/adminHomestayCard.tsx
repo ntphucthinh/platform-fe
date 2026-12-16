@@ -43,7 +43,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
     onError,
   } = useThemeImageSrc(rawCover);
 
-  const mapUrl = (homestay.googleMapsUrl || homestay.googleMapLink || "").trim();
+  const mapUrl = (homestay.googleMapsUrl || "").trim();
   const roomsCount = (homestay.rooms || []).length;
 
   const roomWithPrice = homestay.rooms?.find(
@@ -244,7 +244,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             }}
             noWrap
           >
-            {homestay.address || homestay.location || "Chưa cập nhật địa chỉ"}
+            {homestay.address || "Chưa cập nhật địa chỉ"}
           </Typography>
         </Box>
 

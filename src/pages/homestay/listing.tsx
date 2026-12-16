@@ -22,16 +22,7 @@ import { PublicFooter } from "@/components/pages/homestay/publicFooter";
 import { HomestayCard } from "@/components/pages/homestay/homestayCard";
 import type { IHomestayItem } from "@/types/pages/homestay/homestay";
 import { useHomestayList } from "@/hooks/homestays/useHomestayList";
-import { formatRoomPrice } from "@/constants/homestay";
-
-function normalizeSearchText(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase()
-    .trim();
-}
+import { filterHomestays } from "@/utils/homestayUtils";
 
 export const HomestayListingPage: React.FC = () => {
   const {
@@ -52,34 +43,10 @@ export const HomestayListingPage: React.FC = () => {
 
   const homestayList = dbHomestays;
 
-  const filteredHomestays = useMemo(() => {
-    const term = normalizeSearchText(searchTerm);
-    if (!term) return homestayList;
-    return homestayList.filter((h) => {
-      const locStr = h.address || h.location || "";
-      const matchesRoom = (h.rooms || []).some((r) => {
-        const formatted = normalizeSearchText(
-          formatRoomPrice(r.priceAmount, r.priceUnit),
-        );
-        return (
-          normalizeSearchText(r.name).includes(term) ||
-          normalizeSearchText(r.description ?? "").includes(term) ||
-          (r.priceAmount ? String(r.priceAmount).includes(term) : false) ||
-          formatted.includes(term)
-        );
-      });
-
-      return (
-        normalizeSearchText(h.name ?? "").includes(term) ||
-        normalizeSearchText(locStr).includes(term) ||
-        normalizeSearchText(h.description ?? "").includes(term) ||
-        (h.shortDescription
-          ? normalizeSearchText(h.shortDescription).includes(term)
-          : false) ||
-        matchesRoom
-      );
-    });
-  }, [homestayList, searchTerm]);
+  const filteredHomestays = useMemo(
+    () => filterHomestays(homestayList, searchTerm),
+    [homestayList, searchTerm],
+  );
 
   const handleResetFilters = () => {
     setSearchTerm("");

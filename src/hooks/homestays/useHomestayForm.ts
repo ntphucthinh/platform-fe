@@ -12,7 +12,19 @@ import { homestaySchema } from "@/schemas/homestay/homestaySchema";
 import {
   MAX_MEDIA_FILE_SIZE_BYTES,
   MAX_MEDIA_FILE_SIZE_MB,
+  MAX_ROOM_MEDIA_ITEMS,
+  VALID_HOMESTAY_MEDIA_TYPES,
 } from "@/constants/homestay";
+import {
+  buildInitialHomestayRooms,
+  getNextHomestayRoomName,
+} from "@/utils/homestayUtils";
+
+export type HomestayRoomEditableField =
+  | "name"
+  | "priceAmount"
+  | "priceUnit"
+  | "description";
 
 export interface UseHomestayFormOptions {
   initialData?: IHomestayItem | null;
@@ -22,81 +34,13 @@ export interface UseHomestayFormOptions {
   ) => Promise<void> | void;
 }
 
-const VALID_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/jpg",
-];
-
-const VALID_VIDEO_TYPES = [
-  "video/mp4",
-  "video/webm",
-  "video/quicktime",
-  "video/ogg",
-  "video/x-m4v",
-  "video/x-matroska",
-];
-
-const VALID_MEDIA_TYPES = [...VALID_IMAGE_TYPES, ...VALID_VIDEO_TYPES];
-
-function buildInitialRooms(
-  initialData?: IHomestayItem | null,
-): IHomestayRoomFormData[] {
-  if (initialData?.rooms && initialData.rooms.length > 0) {
-    return initialData.rooms.map((room, rIdx) => {
-      const imageItems: IRoomFormImageItem[] = (room.imageRecords || []).map(
-        (img, imgIdx) => ({
-          id: `img-${img.id || imgIdx}-${rIdx}-${imgIdx}`,
-          imageId: img.id,
-          url: img.url || "",
-          imagePath: img.imagePath,
-          isObjectUrl: false,
-          sortOrder: img.sortOrder || imgIdx + 1,
-          isCover: Boolean(img.isCover || imgIdx === 0),
-        }),
-      );
-
-      return {
-        id: room.id,
-        name: room.name || `Room ${rIdx + 1}`,
-        description: room.description || "",
-        priceText: room.priceText || "",
-        priceAmount:
-          room.priceAmount !== undefined && room.priceAmount !== null
-            ? room.priceAmount
-            : null,
-        priceUnit: room.priceUnit || PriceUnit.PerRoomPerNight,
-        sortOrder: room.sortOrder || rIdx + 1,
-        images: imageItems.map((img) => img.url),
-        imageItems,
-      };
-    });
-  }
-
-  return [
-    {
-      name: "Room 1",
-      description: "",
-      priceText: "",
-      priceAmount: null,
-      priceUnit: PriceUnit.PerRoomPerNight,
-      sortOrder: 1,
-      images: [],
-      imageItems: [],
-    },
-  ];
-}
-
 export function useHomestayForm({
   initialData,
   onSubmit: handleExternalSubmit,
 }: UseHomestayFormOptions) {
   const isEdit = Boolean(initialData);
 
-  const fileInputRefs = useRef<{ [fieldKey: string]: HTMLInputElement | null }>(
-    {},
-  );
+  const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const createdObjectUrlsRef = useRef<Set<string>>(new Set());
 
   const [formError, setFormError] = useState<string | null>(null);
@@ -125,14 +69,10 @@ export function useHomestayForm({
     resolver: yupResolver(homestaySchema),
     defaultValues: {
       name: initialData?.name || "",
-      address: initialData?.address || initialData?.location || "",
-      location: initialData?.address || initialData?.location || "",
+      address: initialData?.address || "",
       description: initialData?.description || "",
-      googleMapsUrl:
-        initialData?.googleMapsUrl || initialData?.googleMapLink || "",
-      googleMapLink:
-        initialData?.googleMapsUrl || initialData?.googleMapLink || "",
-      rooms: buildInitialRooms(initialData),
+      googleMapsUrl: initialData?.googleMapsUrl || "",
+      rooms: buildInitialHomestayRooms(initialData),
     },
   });
 
@@ -175,33 +115,38 @@ export function useHomestayForm({
     fileInputRefs.current[fieldKey]?.click();
   }, []);
 
-  const isRoomExpanded = (fieldKey: string, index: number) => {
-    if (fieldKey in expandedRoomKeys) {
-      return expandedRoomKeys[fieldKey];
-    }
-    return index === 0;
-  };
+  const syncRoomImageList = useCallback(
+    (index: number, items: IRoomFormImageItem[]) => {
+      const normalized = items.map((img, idx) => ({
+        ...img,
+        sortOrder: idx + 1,
+      }));
+      setValue(`rooms.${index}.imageItems`, normalized, { shouldDirty: true });
+      setValue(
+        `rooms.${index}.images`,
+        normalized.map((img) => img.url),
+        { shouldDirty: true },
+      );
+    },
+    [setValue],
+  );
 
-  const getNextRoomName = () => {
-    const currentRooms = getValues("rooms") ?? [];
-    let maxNumber = 0;
-    currentRooms.forEach((r) => {
-      const match = (r.name || "").match(/^Room\s+(\d+)$/i);
-      if (match) {
-        const num = parseInt(match[1], 10);
-        if (num > maxNumber) maxNumber = num;
-      }
+  const syncRoomSortOrders = useCallback(() => {
+    const current = getValues("rooms") ?? [];
+    current.forEach((_, idx) => {
+      setValue(`rooms.${idx}.sortOrder`, idx + 1, { shouldDirty: true });
     });
-    return `Room ${Math.max(maxNumber + 1, currentRooms.length + 1)}`;
-  };
+  }, [getValues, setValue]);
+
+  const isRoomExpanded = (fieldKey: string, index: number) =>
+    fieldKey in expandedRoomKeys ? expandedRoomKeys[fieldKey] : index === 0;
 
   const handleAddRoom = () => {
     setFormError(null);
     const currentRooms = getValues("rooms") ?? [];
     appendRoom({
-      name: getNextRoomName(),
+      name: getNextHomestayRoomName(currentRooms),
       description: "",
-      priceText: "",
       priceAmount: null,
       priceUnit: PriceUnit.PerRoomPerNight,
       sortOrder: currentRooms.length + 1,
@@ -232,10 +177,7 @@ export function useHomestayForm({
     });
 
     removeRoom(roomToDeleteIndex);
-    const remaining = getValues("rooms") ?? [];
-    remaining.forEach((_, idx) => {
-      setValue(`rooms.${idx}.sortOrder`, idx + 1, { shouldDirty: true });
-    });
+    syncRoomSortOrders();
     setRoomToDeleteIndex(null);
   };
 
@@ -250,17 +192,13 @@ export function useHomestayForm({
     if (direction === "up" && index === 0) return;
     if (direction === "down" && index === rooms.length - 1) return;
 
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    swapRooms(index, targetIndex);
-    const updated = getValues("rooms") ?? [];
-    updated.forEach((_, idx) => {
-      setValue(`rooms.${idx}.sortOrder`, idx + 1, { shouldDirty: true });
-    });
+    swapRooms(index, direction === "up" ? index - 1 : index + 1);
+    syncRoomSortOrders();
   };
 
   const handleRoomFieldChange = (
     index: number,
-    field: "name" | "priceText" | "priceAmount" | "priceUnit" | "description",
+    field: HomestayRoomEditableField,
     value: string | number | PriceUnit | null,
   ) => {
     setFormError(null);
@@ -288,10 +226,6 @@ export function useHomestayForm({
       setValue(`rooms.${index}.description`, String(value ?? ""), {
         shouldDirty: true,
       });
-    } else if (field === "priceText") {
-      setValue(`rooms.${index}.priceText`, String(value ?? ""), {
-        shouldDirty: true,
-      });
     }
   };
 
@@ -302,14 +236,14 @@ export function useHomestayForm({
     const room = getValues(`rooms.${index}`);
     if (!room) return;
     const currentImages = room.imageItems ?? [];
-
     const filesArray = Array.from(files);
+
     if (
-      currentImages.length >= 50 ||
-      currentImages.length + filesArray.length > 50
+      currentImages.length >= MAX_ROOM_MEDIA_ITEMS ||
+      currentImages.length + filesArray.length > MAX_ROOM_MEDIA_ITEMS
     ) {
       setFormError(
-        `Loại phòng "${room.name}" chỉ được phép có tối đa 50 hình ảnh/video.`,
+        `Loại phòng "${room.name}" chỉ được phép có tối đa ${MAX_ROOM_MEDIA_ITEMS} hình ảnh/video.`,
       );
       return;
     }
@@ -320,11 +254,10 @@ export function useHomestayForm({
 
     filesArray.forEach((file) => {
       const fileTypeLower = file.type.toLowerCase();
-      if (!VALID_MEDIA_TYPES.includes(fileTypeLower)) {
+      if (!VALID_HOMESTAY_MEDIA_TYPES.includes(fileTypeLower)) {
         hasTypeError = true;
         return;
       }
-
       if (file.size > MAX_MEDIA_FILE_SIZE_BYTES) {
         hasSizeError = true;
         return;
@@ -340,10 +273,6 @@ export function useHomestayForm({
 
       const objectUrl = URL.createObjectURL(file);
       createdObjectUrlsRef.current.add(objectUrl);
-      const isFirst = currentImages.length === 0 && newItems.length === 0;
-      const mediaType: "image" | "video" = fileTypeLower.startsWith("video/")
-        ? "video"
-        : "image";
 
       newItems.push({
         id: `file-${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
@@ -351,8 +280,8 @@ export function useHomestayForm({
         file,
         isObjectUrl: true,
         sortOrder: currentImages.length + newItems.length + 1,
-        isCover: isFirst,
-        mediaType,
+        isCover: currentImages.length === 0 && newItems.length === 0,
+        mediaType: fileTypeLower.startsWith("video/") ? "video" : "image",
       });
     });
 
@@ -366,18 +295,7 @@ export function useHomestayForm({
     }
 
     if (newItems.length > 0) {
-      const updatedImages = [...currentImages, ...newItems].map((img, idx) => ({
-        ...img,
-        sortOrder: idx + 1,
-      }));
-      setValue(`rooms.${index}.imageItems`, updatedImages, {
-        shouldDirty: true,
-      });
-      setValue(
-        `rooms.${index}.images`,
-        updatedImages.map((img) => img.url),
-        { shouldDirty: true },
-      );
+      syncRoomImageList(index, [...currentImages, ...newItems]);
     }
   };
 
@@ -386,9 +304,8 @@ export function useHomestayForm({
     fieldKey: string,
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    const files = e.target.files;
-    if (files && files.length > 0) {
-      processRoomFiles(index, files);
+    if (e.target.files && e.target.files.length > 0) {
+      processRoomFiles(index, e.target.files);
     }
     if (fileInputRefs.current[fieldKey]) {
       fileInputRefs.current[fieldKey]!.value = "";
@@ -423,9 +340,7 @@ export function useHomestayForm({
     e.preventDefault();
     e.stopPropagation();
     setDraggingRoomKey(null);
-    if (isSubmittingAsync) return;
-
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    if (!isSubmittingAsync && e.dataTransfer.files?.length > 0) {
       processRoomFiles(index, e.dataTransfer.files);
     }
   };
@@ -443,16 +358,10 @@ export function useHomestayForm({
     const wasCover = itemToRemove?.isCover;
     const updated = filtered.map((img, idx) => ({
       ...img,
-      sortOrder: idx + 1,
       isCover: wasCover && idx === 0 ? true : img.isCover,
     }));
 
-    setValue(`rooms.${index}.imageItems`, updated, { shouldDirty: true });
-    setValue(
-      `rooms.${index}.images`,
-      updated.map((img) => img.url),
-      { shouldDirty: true },
-    );
+    syncRoomImageList(index, updated);
   };
 
   const handleSetCover = (index: number, imageId: string) => {
@@ -475,68 +384,33 @@ export function useHomestayForm({
 
     const copy = [...currentImages];
     const targetIndex = direction === "left" ? imgIndex - 1 : imgIndex + 1;
-    const temp = copy[imgIndex];
-    copy[imgIndex] = copy[targetIndex];
-    copy[targetIndex] = temp;
-
-    const updated = copy.map((item, idx) => ({
-      ...item,
-      sortOrder: idx + 1,
-    }));
-    setValue(`rooms.${index}.imageItems`, updated, { shouldDirty: true });
-    setValue(
-      `rooms.${index}.images`,
-      updated.map((img) => img.url),
-      { shouldDirty: true },
-    );
+    [copy[imgIndex], copy[targetIndex]] = [copy[targetIndex], copy[imgIndex]];
+    syncRoomImageList(index, copy);
   };
 
   const handleFormSubmit = async (data: IHomestayFormData) => {
     setFormError(null);
 
-    const formRooms = data.rooms ?? [];
-    if (formRooms.length === 0) {
-      setFormError("Vui lòng thêm ít nhất một loại phòng.");
-      return;
-    }
+    const formattedRooms: IHomestayRoomFormData[] = (data.rooms ?? []).map(
+      (room, rIdx) => {
+        const items = room.imageItems ?? [];
+        return {
+          id: room.id,
+          name: room.name.trim(),
+          description: room.description?.trim() || null,
+          priceAmount:
+            room.priceAmount === null || room.priceAmount === undefined
+              ? null
+              : Number(room.priceAmount),
+          priceUnit: room.priceUnit || null,
+          sortOrder: room.sortOrder ?? rIdx + 1,
+          images: items.map((img) => img.url),
+          imageItems: items,
+        };
+      },
+    );
 
-    for (let i = 0; i < formRooms.length; i++) {
-      const room = formRooms[i];
-      if (!room.name || !room.name.trim()) {
-        setFormError(`Tên loại phòng thứ ${i + 1} không được để trống.`);
-        return;
-      }
-      if ((room.imageItems?.length ?? 0) > 50) {
-        setFormError(
-          `Loại phòng "${room.name}" vượt quá giới hạn 50 hình ảnh.`,
-        );
-        return;
-      }
-    }
-
-    const formattedRooms: IHomestayRoomFormData[] = formRooms.map((r, rIdx) => {
-      const items = r.imageItems ?? [];
-      return {
-        id: r.id,
-        name: r.name.trim(),
-        description: r.description?.trim() || null,
-        priceText: r.priceText?.trim() || null,
-        priceAmount:
-          r.priceAmount === null || r.priceAmount === undefined
-            ? null
-            : Number(r.priceAmount),
-        priceUnit: r.priceUnit || null,
-        sortOrder: r.sortOrder ?? rIdx + 1,
-        images: items.map((img) => img.url),
-        imageItems: items,
-      };
-    });
-
-    const rawMapUrl =
-      typeof data.googleMapsUrl === "string"
-        ? data.googleMapsUrl
-        : data.googleMapLink ?? "";
-    const mapUrlValue = rawMapUrl.trim() ? rawMapUrl.trim() : null;
+    const trimmedMapUrl = data.googleMapsUrl?.trim() || "";
 
     setIsSubmittingAsync(true);
     setUploadProgress(null);
@@ -544,13 +418,10 @@ export function useHomestayForm({
     try {
       await handleExternalSubmit(
         {
-          ...data,
           name: data.name.trim(),
-          address: (data.address || data.location || "").trim(),
-          location: (data.address || data.location || "").trim(),
+          address: data.address.trim(),
           description: data.description?.trim() || null,
-          googleMapsUrl: mapUrlValue,
-          googleMapLink: mapUrlValue,
+          googleMapsUrl: trimmedMapUrl || null,
           rooms: formattedRooms,
         },
         (completed, total) => {
@@ -558,9 +429,11 @@ export function useHomestayForm({
         },
       );
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : "Đã xảy ra lỗi khi lưu thông tin.";
-      setFormError(msg);
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : "Đã xảy ra lỗi khi lưu thông tin.",
+      );
     } finally {
       setIsSubmittingAsync(false);
       setUploadProgress(null);

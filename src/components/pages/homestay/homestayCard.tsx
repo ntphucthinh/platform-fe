@@ -147,7 +147,7 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
             noWrap
             sx={{ color: "text.secondary", fontWeight: 600, fontSize: "0.825rem", minWidth: 0 }}
           >
-            {homestay.location}
+            {homestay.address}
           </Typography>
         </Box>
 

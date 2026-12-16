@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React from "react";
 import { alpha } from "@mui/material/styles";
 import {
   Dialog,
@@ -15,11 +15,11 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
-import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
-import type { IHomestayItem, HomestayRoom } from "@/types/pages/homestay/homestay";
+import type { IHomestayItem } from "@/types/pages/homestay/homestay";
 import { HomestayGallery } from "./homestayGallery";
+import { HomestayRoomSelector } from "./detail/homestayRoomSelector";
 import { formatRoomPrice } from "@/constants/homestay";
-import { useDefaultNoImage } from "@/hooks/common/useDefaultNoImage";
+import { useHomestayRoomPreview } from "@/hooks/homestays/useHomestayRoomPreview";
 
 export interface HomestayDetailDialogProps {
   open: boolean;
@@ -32,34 +32,10 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
   homestay,
   onClose,
 }) => {
-  const defaultNoImage = useDefaultNoImage();
-  const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
-
-  const rooms: HomestayRoom[] = useMemo(() => {
-    if (!homestay || !homestay.rooms) return [];
-    return [...homestay.rooms].sort((a, b) => {
-      const orderA = a.sortOrder ?? 0;
-      const orderB = b.sortOrder ?? 0;
-      if (orderA !== orderB) return orderA - orderB;
-      return a.id - b.id;
-    });
-  }, [homestay]);
-
-  const activeRoom = useMemo(() => {
-    if (rooms.length === 0) return null;
-    const found = rooms.find((r) => r.id === selectedRoomId);
-    return found || rooms[0];
-  }, [rooms, selectedRoomId]);
+  const { rooms, activeRoom, setSelectedRoomId, roomImages, mainImage } =
+    useHomestayRoomPreview(homestay);
 
   if (!homestay) return null;
-
-  const roomCover = activeRoom?.imageRecords?.find((img) => img.isCover);
-  const hasRoomImages = Boolean(activeRoom && activeRoom.images && activeRoom.images.length > 0);
-  const roomImages = hasRoomImages ? activeRoom!.images : [defaultNoImage];
-
-  const mainImage = hasRoomImages
-    ? (roomCover?.url || roomImages[0])
-    : defaultNoImage;
 
   return (
     <Dialog
@@ -154,66 +130,39 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
           minHeight: 0,
         }}
       >
-        {/* Room Selector if multiple rooms */}
-        {rooms.length > 1 && (
-          <Box sx={{ mb: 2.5 }}>
-            <Typography
-              variant="caption"
-              sx={{ fontWeight: 700, color: "text.secondary", textTransform: "uppercase", display: "block", mb: 1 }}
-            >
-              Chọn loại phòng:
-            </Typography>
-            <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-              {rooms.map((room) => {
-                const isSelected = activeRoom?.id === room.id;
-                return (
-                  <Button
-                    key={room.id}
-                    size="small"
-                    variant={isSelected ? "contained" : "outlined"}
-                    onClick={() => setSelectedRoomId(room.id)}
-                    startIcon={<MeetingRoomOutlinedIcon sx={{ fontSize: 16 }} />}
-                    sx={{
-                      borderRadius: "8px",
-                      textTransform: "none",
-                      fontWeight: 700,
-                      fontSize: "0.8rem",
-                      bgcolor: isSelected ? "primary.main" : "background.paper",
-                      color: isSelected ? "primary.contrastText" : "text.primary",
-                      borderColor: isSelected ? "primary.main" : "divider",
-                    }}
-                  >
-                    {room.name}
-                  </Button>
-                );
-              })}
-            </Box>
-          </Box>
-        )}
+        <HomestayRoomSelector
+          rooms={rooms}
+          activeRoomId={activeRoom?.id}
+          onSelectRoom={setSelectedRoomId}
+          variant="compact"
+        />
 
         <Grid container spacing={3}>
-          {/* Gallery Column */}
           <Grid size={{ xs: 12, md: 6 }}>
             <HomestayGallery
-              key={activeRoom?.id ? `dialog-room-${activeRoom.id}` : "dialog-gallery"}
+              key={
+                activeRoom?.id
+                  ? `dialog-room-${activeRoom.id}`
+                  : "dialog-gallery"
+              }
               mainImage={mainImage}
               images={roomImages}
               title={`${homestay.name} - ${activeRoom?.name || ""}`}
             />
           </Grid>
 
-          {/* Details Column */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              {/* Location */}
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                 <LocationOnIcon sx={{ color: "primary.main", fontSize: 20 }} />
-                <Typography variant="body1" sx={{ color: "text.primary", fontWeight: 600 }}>
-                  {homestay.location}
+                <Typography
+                  variant="body1"
+                  sx={{ color: "text.primary", fontWeight: 600 }}
+                >
+                  {homestay.address}
                 </Typography>
               </Box>
 
-              {/* Price */}
               <Box
                 sx={(theme) => ({
                   display: "flex",
@@ -228,22 +177,49 @@ export const HomestayDetailDialog: React.FC<HomestayDetailDialogProps> = ({
               >
                 <AttachMoneyIcon sx={{ color: "primary.main", fontSize: 22 }} />
                 <Box>
-                  <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 700, display: "block" }}>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: "text.secondary",
+                      fontWeight: 700,
+                      display: "block",
+                    }}
+                  >
                     Giá thuê ({activeRoom?.name || "Homestay"})
                   </Typography>
-                  <Typography sx={{ fontWeight: 800, color: "primary.main", fontSize: "1.05rem" }}>
-                    {formatRoomPrice(activeRoom?.priceAmount, activeRoom?.priceUnit)}
+                  <Typography
+                    sx={{
+                      fontWeight: 800,
+                      color: "primary.main",
+                      fontSize: "1.05rem",
+                    }}
+                  >
+                    {formatRoomPrice(
+                      activeRoom?.priceAmount,
+                      activeRoom?.priceUnit,
+                    )}
                   </Typography>
                 </Box>
               </Box>
 
-              {/* Description */}
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, color: "text.primary" }}>
+                <Typography
+                  variant="subtitle2"
+                  sx={{ fontWeight: 700, mb: 0.5, color: "text.primary" }}
+                >
                   Mô Tả Loại Phòng {activeRoom ? `(${activeRoom.name})` : ""}
                 </Typography>
-                <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.7, whiteSpace: "pre-line" }}>
-                  {activeRoom?.description || homestay.description || "Chưa có thông tin mô tả chi tiết."}
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: "text.secondary",
+                    lineHeight: 1.7,
+                    whiteSpace: "pre-line",
+                  }}
+                >
+                  {activeRoom?.description ||
+                    homestay.description ||
+                    "Chưa có thông tin mô tả chi tiết."}
                 </Typography>
               </Box>
             </Box>

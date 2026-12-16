@@ -1,9 +1,11 @@
 export type HomestayStatus = "Active" | "Maintenance" | "Inactive";
 
-export enum PriceUnit {
-  PerRoomPerNight = "night_per_room",
-  PerHousePerNight = "night_per_house",
-}
+export const PriceUnit = {
+  PerRoomPerNight: "night_per_room",
+  PerHousePerNight: "night_per_house",
+} as const;
+
+export type PriceUnit = (typeof PriceUnit)[keyof typeof PriceUnit];
 
 /**
  * HomestayRoomImage — image metadata associated with a room in homestay_images table.
@@ -20,9 +22,6 @@ export interface HomestayRoomImage {
   mediaType?: "image" | "video";
 }
 
-/** Legacy alias for HomestayRoomImage */
-export type HomestayImage = HomestayRoomImage;
-
 /**
  * HomestayRoom — room type belonging to a homestay in homestay_rooms table.
  */
@@ -31,11 +30,7 @@ export interface HomestayRoom {
   homestayId: number;
   name: string;
   description: string | null;
-  /** Legacy flexible price string, retained for backward compatibility */
-  priceText: string | null;
-  /** Numeric price amount */
   priceAmount: number | null;
-  /** Price unit */
   priceUnit: PriceUnit | null;
   sortOrder: number;
   createdAt?: string;
@@ -50,32 +45,19 @@ export interface IHomestayItem {
   id: number;
   name: string;
   address: string;
-  /** Location alias for address (backwards compatibility for UI components) */
-  location: string;
   description: string | null;
-  /** Flexible representative price string, e.g. "430k - 450k / đêm / phòng" */
+  /** Flexible representative price string, e.g. "450.000đ / đêm / phòng" */
   price: string | null;
   /** Google Maps URL, nullable */
   googleMapsUrl: string | null;
-  /** Google Map Link alias for UI components */
-  googleMapLink?: string | null;
   /** Room types belonging to this homestay */
   rooms: HomestayRoom[];
-  /** Aggregated or representative images for backwards compatibility */
+  /** Aggregated or representative images */
   images: string[];
   /** Raw database image records with raw storage path or URL */
   imageRecords?: HomestayRoomImage[];
-  // Optional metadata for public card rendering compatibility
-  shortDescription?: string;
   mainImage?: string;
-  pricePerNight?: number;
-  capacity?: number;
-  bedrooms?: number;
-  bathrooms?: number;
-  amenities?: string[];
   status?: HomestayStatus;
-  rating?: number;
-  reviewCount?: number;
   featured?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -97,18 +79,11 @@ export interface IRoomFormImageItem {
   mediaType?: "image" | "video";
 }
 
-/** Legacy alias for form image item */
-export type IHomestayFormImageItem = IRoomFormImageItem;
-
 export interface IHomestayRoomFormData {
   id?: number;
   name: string;
   description?: string | null;
-  /** Legacy flexible price string, retained for backward compatibility */
-  priceText?: string | null;
-  /** Numeric price amount */
   priceAmount?: number | null;
-  /** Price unit */
   priceUnit?: PriceUnit | null;
   sortOrder: number;
   images: string[];
@@ -118,20 +93,34 @@ export interface IHomestayRoomFormData {
 export interface IHomestayFormData {
   name: string;
   address: string;
-  /** Location field alias for compatibility */
-  location?: string;
   description?: string | null;
-  /** Flexible representative price string */
-  price?: string | null;
-  /** Google Maps URL, nullable */
   googleMapsUrl?: string | null;
-  googleMapLink?: string | null;
-  /** Rooms belonging to this homestay */
   rooms: IHomestayRoomFormData[];
-  /** Display image URLs/paths for compatibility */
-  images?: string[];
-  /** Detailed image items for compatibility */
-  imageItems?: IRoomFormImageItem[];
+}
+
+export interface IHomestayMutationImagePayload {
+  id?: number;
+  imagePath: string;
+  sortOrder: number;
+  isCover: boolean;
+}
+
+export interface IHomestayMutationRoomPayload {
+  id?: number;
+  name: string;
+  description: string | null;
+  priceAmount: number | null;
+  priceUnit: PriceUnit | null;
+  sortOrder: number;
+  images: IHomestayMutationImagePayload[];
+}
+
+export interface IHomestayMutationPayload {
+  name: string;
+  address: string;
+  description: string | null;
+  googleMapsUrl: string | null;
+  rooms: IHomestayMutationRoomPayload[];
 }
 
 export interface DbHomestayImage {
