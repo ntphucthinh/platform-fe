@@ -25,11 +25,10 @@ When communicating with the backend or fetching data, adhere to the following st
 - Reuse hooks across components whenever multiple components share the same API or data source.
 
 ### Scope of Application
-- Currently, this hook-based architecture is strictly enforced for:
-  - **`auth`** (Authentication)
-  - **`geo`** (Geographical and location data)
-  - **`homestays`** (Homestay CRUD and media upload)
-- Do not expand this scope or refactor other modules unless explicitly requested.
+- This hook-based architecture is the shared standard for all current and future modules, including CRUD, media uploads, external lookups, and other asynchronous data flows.
+- Keep feature-specific hooks and business logic under `src/hooks/<feature>/`. Place reusable hooks shared across modules under `src/hooks/common/`; keep feature-specific behavior in its feature folder.
+- New modules must follow this architecture from the start. When changing an existing API/data-fetching flow, bring the affected flow into compliance without refactoring unrelated modules.
+- The Auth and Geographical Data rules below supplement this shared architecture for their respective domains.
 
 ## Authentication (Auth) Rules
 
