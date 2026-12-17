@@ -209,7 +209,6 @@ export const UserForm: React.FC<UserFormProps> = ({
               px: 3,
               textTransform: "none",
               fontWeight: 600,
-              boxShadow: "0 2px 4px rgba(37, 99, 235, 0.15)",
               width: { xs: "100%", sm: "auto" },
               minHeight: 42,
             }}

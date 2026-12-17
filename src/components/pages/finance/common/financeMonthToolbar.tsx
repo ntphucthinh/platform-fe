@@ -134,6 +134,7 @@ export const FinanceMonthToolbar: React.FC<FinanceMonthToolbarProps> = ({
         <Tooltip title="Tháng trước">
           <IconButton
             size="small"
+            aria-label="Tháng trước"
             onClick={() => onChangeMonth(-1)}
             sx={navButtonSx}
           >
@@ -161,6 +162,7 @@ export const FinanceMonthToolbar: React.FC<FinanceMonthToolbarProps> = ({
         <Tooltip title="Tháng sau">
           <IconButton
             size="small"
+            aria-label="Tháng sau"
             onClick={() => onChangeMonth(1)}
             sx={navButtonSx}
           >

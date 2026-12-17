@@ -470,6 +470,7 @@ export const ItineraryDayActivitiesList: React.FC<
                   <Tooltip title="Chỉnh sửa hoạt động">
                     <IconButton
                       size="small"
+                      aria-label="Chỉnh sửa hoạt động"
                       onClick={() => onEditActivity(dayIndex, actIndex, act)}
                       sx={{ color: "text.secondary" }}
                     >
@@ -481,6 +482,7 @@ export const ItineraryDayActivitiesList: React.FC<
                     <IconButton
                       size="small"
                       color="error"
+                      aria-label="Xóa hoạt động"
                       onClick={() => onDeleteActivity(dayIndex, actIndex)}
                     >
                       <DeleteOutlinedIcon fontSize="small" />

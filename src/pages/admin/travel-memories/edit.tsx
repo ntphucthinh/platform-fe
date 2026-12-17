@@ -70,10 +70,6 @@ export const TravelMemoryEditPage: React.FC = () => {
             textTransform: "none",
             fontWeight: 600,
             boxShadow: "none",
-            "&:focus-visible": {
-              outline: "2px solid #1976D2",
-              outlineOffset: 2,
-            },
           }}
         >
           Quay lại danh sách

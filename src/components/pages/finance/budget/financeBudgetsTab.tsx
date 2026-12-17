@@ -109,10 +109,6 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
                 fontSize: "0.85rem",
                 textTransform: "none",
                 whiteSpace: "nowrap",
-                boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
-                "&:hover": {
-                  boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
-                },
               }}
             >
               {hasBudget ? "Sửa ngân sách" : "Thêm ngân sách"}
@@ -120,7 +116,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
             {hasBudget && activeBudget.id && (
               <Tooltip title="Xóa ngân sách">
                 <Button
-                  variant="contained"
+                  variant="outlined"
                   color="error"
                   aria-label="Xóa ngân sách"
                   disabled={isMutating || isLoadingBudget}

@@ -341,10 +341,8 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
             fontSize: '0.86rem',
             textTransform: 'none',
             bgcolor: 'primary.main',
-            boxShadow: '0 2px 8px -1px rgba(25, 118, 210, 0.25)',
             '&:hover': {
               bgcolor: 'primary.dark',
-              boxShadow: '0 4px 14px rgba(25, 118, 210, 0.35)',
             },
             '&.Mui-disabled': {
               bgcolor: 'action.disabledBackground',

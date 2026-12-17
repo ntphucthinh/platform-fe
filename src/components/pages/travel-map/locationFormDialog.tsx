@@ -118,6 +118,7 @@ const LocationFormInner: React.FC<
 
         <IconButton
           size="small"
+          aria-label="Đóng biểu mẫu điểm đến"
           onClick={onClose}
           disabled={isSubmitting}
           sx={{ color: "text.secondary" }}

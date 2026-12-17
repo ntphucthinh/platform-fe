@@ -352,7 +352,6 @@ export const FinanceTransactionForm: React.FC<FinanceTransactionFormProps> = ({
               fontWeight: 600,
               fontSize: "0.85rem",
               textTransform: "none",
-              boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
             }}
           >
             {isSubmitting

@@ -280,6 +280,7 @@ export const HomestayRoomMediaSection: React.FC<
                   >
                     <IconButton
                       size="small"
+                      aria-label={img.isCover ? "Ảnh bìa hiện tại" : "Đặt làm ảnh bìa"}
                       onClick={(e) => {
                         e.stopPropagation();
                         onSetCover(index, img.id);
@@ -301,6 +302,7 @@ export const HomestayRoomMediaSection: React.FC<
                     {imgIndex > 0 && (
                       <IconButton
                         size="small"
+                        aria-label="Chuyển ảnh sang trái"
                         onClick={(e) => {
                           e.stopPropagation();
                           onReorderImage(index, imgIndex, "left");
@@ -314,6 +316,7 @@ export const HomestayRoomMediaSection: React.FC<
                     {imgIndex < imageItems.length - 1 && (
                       <IconButton
                         size="small"
+                        aria-label="Chuyển ảnh sang phải"
                         onClick={(e) => {
                           e.stopPropagation();
                           onReorderImage(index, imgIndex, "right");

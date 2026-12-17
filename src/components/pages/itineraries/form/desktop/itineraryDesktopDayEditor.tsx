@@ -158,6 +158,7 @@ export const ItineraryDesktopDayEditor: React.FC<
               <IconButton
                 size="small"
                 color="error"
+                aria-label="Xóa ngày này"
                 onClick={() => setDayToDelete(safeActiveDayIndex)}
                 sx={(theme) => ({
                   border: `1px solid ${alpha(theme.palette.error.main, 0.35)}`,

@@ -216,10 +216,6 @@ export const ItineraryFilterToolbar: React.FC<ItineraryFilterToolbarProps> =
                 fontSize: "0.85rem",
                 whiteSpace: "nowrap",
                 flexShrink: 0,
-                boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
-                "&:hover": {
-                  boxShadow: "0 2px 6px 0 rgba(25, 118, 210, 0.35)",
-                },
               }}
             >
               Tạo lịch trình

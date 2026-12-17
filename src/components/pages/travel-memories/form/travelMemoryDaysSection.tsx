@@ -6,7 +6,6 @@ import {
   Box,
   Button,
   Chip,
-  IconButton,
   TextField,
   Collapse,
   Snackbar,
@@ -260,8 +259,8 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                         fontSize: "0.75rem",
                       })}
                     />
-                    <IconButton
-                      size="small"
+                    <Box
+                      aria-hidden="true"
                       sx={{
                         ml: "auto",
                         color: "text.secondary",
@@ -271,10 +270,9 @@ export const TravelMemoryDaysSection: React.FC<TravelMemoryDaysSectionProps> = (
                         transition: "transform 0.2s",
                         flexShrink: 0,
                       }}
-                      tabIndex={-1}
                     >
                       <KeyboardArrowDownIcon fontSize="small" />
-                    </IconButton>
+                    </Box>
                   </Box>
 
                   {/* Hidden Day File Input */}

@@ -407,7 +407,6 @@ const FinanceBudgetDialogForm: React.FC<FinanceBudgetDialogFormProps> = ({
             fontWeight: 600,
             fontSize: "0.85rem",
             textTransform: "none",
-            boxShadow: "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
           }}
         >
           Lưu ngân sách

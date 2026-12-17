@@ -152,9 +152,6 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
                     fontWeight: 600,
                     textTransform: "none",
                     flexShrink: 0,
-                    boxShadow: isQuickLogOpen
-                      ? "none"
-                      : "0 1px 3px 0 rgba(25, 118, 210, 0.25)",
                   }}
                 >
                   {isQuickLogOpen ? "Thu gọn" : "Ghi chép"}

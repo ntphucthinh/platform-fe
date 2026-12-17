@@ -161,6 +161,7 @@ export const LocationFormCoordinates: React.FC<
                   <IconButton
                     size="small"
                     edge="end"
+                    aria-label="Mở xem trên Google Maps trong tab mới"
                     onClick={() => {
                       try {
                         window.open(

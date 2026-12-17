@@ -572,12 +572,9 @@ export const Login: React.FC = () => {
                   textTransform: "none",
                   mt: 0.5,
                   bgcolor: "primary.main",
-                  boxShadow: "0 6px 16px -4px rgba(25, 118, 210, 0.35)",
-                  transition:
-                    "background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease",
+                  transition: "background-color 0.2s ease, transform 0.15s ease",
                   "&:hover": {
                     bgcolor: "primary.dark",
-                    boxShadow: "0 8px 20px -4px rgba(21, 101, 192, 0.45)",
                   },
                   "&:active": {
                     transform: "translateY(1px)",

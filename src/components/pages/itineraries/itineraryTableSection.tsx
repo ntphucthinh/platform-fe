@@ -251,7 +251,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
 
                   <Tooltip title="Chỉnh sửa lịch trình">
                     <Button
-                      variant="contained"
+                      variant="outlined"
                       color="primary"
                       aria-label="Chỉnh sửa lịch trình"
                       onClick={() => onEdit(row)}
@@ -270,7 +270,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
 
                   <Tooltip title="Xóa lịch trình">
                     <Button
-                      variant="contained"
+                      variant="outlined"
                       color="error"
                       aria-label="Xóa lịch trình"
                       onClick={() => onDelete(row)}

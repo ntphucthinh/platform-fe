@@ -178,6 +178,7 @@ export const HomestayRoomCard: React.FC<HomestayRoomCardProps> = React.memo(
                 <span>
                   <IconButton
                     size="small"
+                    aria-label="Di chuyển loại phòng lên"
                     disabled={index === 0 || disabled}
                     onClick={() => onMoveRoom(index, "up")}
                   >
@@ -190,6 +191,7 @@ export const HomestayRoomCard: React.FC<HomestayRoomCardProps> = React.memo(
                 <span>
                   <IconButton
                     size="small"
+                    aria-label="Di chuyển loại phòng xuống"
                     disabled={index === totalRooms - 1 || disabled}
                     onClick={() => onMoveRoom(index, "down")}
                   >
@@ -209,6 +211,7 @@ export const HomestayRoomCard: React.FC<HomestayRoomCardProps> = React.memo(
                   <IconButton
                     size="small"
                     color="error"
+                    aria-label="Xóa loại phòng"
                     disabled={isOnlyRoom || disabled}
                     onClick={() => onRequestDeleteRoom(index)}
                   >
@@ -219,6 +222,7 @@ export const HomestayRoomCard: React.FC<HomestayRoomCardProps> = React.memo(
 
               <IconButton
                 size="small"
+                aria-label={expanded ? "Thu gọn loại phòng" : "Mở rộng loại phòng"}
                 onClick={() => onToggleExpand(fieldKey, index)}
               >
                 {expanded ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}

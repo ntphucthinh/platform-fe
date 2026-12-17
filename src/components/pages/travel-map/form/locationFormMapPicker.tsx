@@ -288,7 +288,6 @@ export const LocationFormMapPicker: React.FC<LocationFormMapPickerProps> = ({
                     border: "1px solid",
                     borderColor: alpha(theme.palette.primary.main, 0.35),
                     borderRadius: "4px",
-                    boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
                     "&:hover": {
                       bgcolor: "action.selected",
                       borderColor: "primary.main",

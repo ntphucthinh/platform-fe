@@ -315,8 +315,8 @@ export function UsersList() {
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Tooltip title="Edit user">
             <Button
-              variant="contained"
-              color="info"
+              variant="outlined"
+              color="primary"
               aria-label="Edit user"
               onClick={() => navigate(`/users/edit/${row.id}`)}
               sx={{
@@ -333,7 +333,7 @@ export function UsersList() {
 
           <Tooltip title="Delete user">
             <Button
-              variant="contained"
+              variant="outlined"
               color="error"
               aria-label="Delete user"
               onClick={() => handleDeleteClick(row)}

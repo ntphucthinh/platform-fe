@@ -333,6 +333,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
                     <Tooltip title="Xóa ngày này">
                       <IconButton
                         size="small"
+                        aria-label="Xóa ngày này"
                         onClick={(e) => {
                           e.stopPropagation();
                           setDayToDelete(dayIndex);

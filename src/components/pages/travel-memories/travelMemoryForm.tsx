@@ -144,10 +144,6 @@ export const TravelMemoryForm: React.FC<TravelMemoryFormProps> = ({
               color: "text.secondary",
               flex: { xs: 1, sm: "none" },
               minHeight: 40,
-              "&:focus-visible": {
-                outline: "2px solid #1976D2",
-                outlineOffset: 2,
-              },
             }}
           >
             Quay lại
@@ -172,10 +168,6 @@ export const TravelMemoryForm: React.FC<TravelMemoryFormProps> = ({
               boxShadow: "none",
               flex: { xs: 1, sm: "none" },
               minHeight: 40,
-              "&:focus-visible": {
-                outline: "2px solid #1976D2",
-                outlineOffset: 2,
-              },
             }}
           >
             {isLoading
@@ -269,10 +261,6 @@ export const TravelMemoryForm: React.FC<TravelMemoryFormProps> = ({
             color: "text.secondary",
             minHeight: 40,
             px: 3,
-            "&:focus-visible": {
-              outline: "2px solid #1976D2",
-              outlineOffset: 2,
-            },
           }}
         >
           Hủy bỏ
@@ -297,10 +285,6 @@ export const TravelMemoryForm: React.FC<TravelMemoryFormProps> = ({
             boxShadow: "none",
             minHeight: 40,
             px: 4,
-            "&:focus-visible": {
-              outline: "2px solid #1976D2",
-              outlineOffset: 2,
-            },
           }}
         >
           {isLoading

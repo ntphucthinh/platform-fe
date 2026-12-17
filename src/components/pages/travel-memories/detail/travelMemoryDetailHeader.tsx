@@ -36,10 +36,6 @@ export const TravelMemoryDetailHeader: React.FC<
           color: "text.secondary",
           width: { xs: "100%", sm: "auto" },
           minHeight: 40,
-          "&:focus-visible": {
-            outline: "2px solid #1976D2",
-            outlineOffset: 2,
-          },
         }}
       >
         Quay lại danh sách
@@ -64,10 +60,6 @@ export const TravelMemoryDetailHeader: React.FC<
             fontWeight: 600,
             flex: { xs: 1, sm: "initial" },
             minHeight: 40,
-            "&:focus-visible": {
-              outline: "2px solid #DC2626",
-              outlineOffset: 2,
-            },
           }}
         >
           Xóa chuyến đi
@@ -85,10 +77,6 @@ export const TravelMemoryDetailHeader: React.FC<
             boxShadow: "none",
             flex: { xs: 1, sm: "initial" },
             minHeight: 40,
-            "&:focus-visible": {
-              outline: "2px solid #1976D2",
-              outlineOffset: 2,
-            },
           }}
         >
           Chỉnh sửa chuyến đi

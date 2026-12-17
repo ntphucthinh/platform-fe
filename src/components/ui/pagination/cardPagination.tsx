@@ -299,7 +299,8 @@ export const CardPagination: React.FC<CardPaginationProps> = ({
                 cursor: "pointer",
                 borderRadius: "4px",
                 "&:focus-visible": {
-                  outline: "2px solid #1976D2",
+                  outline: "2px solid",
+                  outlineColor: "primary.main",
                   outlineOffset: 2,
                 },
               }}

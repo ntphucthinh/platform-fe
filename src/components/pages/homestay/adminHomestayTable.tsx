@@ -268,8 +268,8 @@ export const AdminHomestayTable: React.FC<AdminHomestayTableProps> = React.memo(
 
               <Tooltip title="Chỉnh sửa homestay">
                 <Button
-                  variant="contained"
-                  color="info"
+                  variant="outlined"
+                  color="primary"
                   aria-label="Chỉnh sửa homestay"
                   onClick={() => onEdit(row)}
                   sx={{
@@ -286,7 +286,7 @@ export const AdminHomestayTable: React.FC<AdminHomestayTableProps> = React.memo(
 
               <Tooltip title="Xóa homestay">
                 <Button
-                  variant="contained"
+                  variant="outlined"
                   color="error"
                   aria-label="Xóa homestay"
                   onClick={() => onDelete(row)}
