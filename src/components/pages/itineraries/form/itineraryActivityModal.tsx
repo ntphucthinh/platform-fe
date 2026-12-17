@@ -48,7 +48,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
   activityImageInputRef,
   handleActivityImageUpload,
 }) => {
-  const { resolveSrc, markFailed } = useThemeImageFallback();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
@@ -416,7 +416,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
                   width: 64,
                   height: 52,
                   borderRadius: "8px",
-                  objectFit: "cover",
+                  objectFit: isFallback(activityModal.image) ? "contain" : "cover",
                 }}
               />
             )}

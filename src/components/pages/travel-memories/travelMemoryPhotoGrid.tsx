@@ -30,7 +30,7 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
   emptyMessage = "Chưa có hình ảnh nào cho ngày này.",
   isDragOver = false,
 }) => {
-  const { resolveSrc, markFailed } = useThemeImageFallback();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
   if (photos.length === 0) {
     if (isDragOver) {
@@ -199,7 +199,7 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
                 left: 0,
                 width: "100%",
                 height: "100%",
-                objectFit: "cover",
+                objectFit: isFallback(photo.imageUrl) ? "contain" : "cover",
               }}
             />
 

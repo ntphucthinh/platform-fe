@@ -22,7 +22,7 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
   itinerary,
   onSelectDay,
 }) => {
-  const { resolveSrc, markFailed } = useThemeImageFallback()
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback()
   const totalActivities = (itinerary.days || []).reduce(
     (acc, day) => acc + (day.activities?.length || 0),
     0
@@ -168,7 +168,7 @@ export const ItineraryOverview: React.FC<ItineraryOverviewProps> = ({
                       width: '100%',
                       height: '100%',
                       bgcolor: 'action.hover',
-                      objectFit: 'cover',
+                      '& img': { objectFit: isFallback(day.coverImage) ? 'contain' : 'cover' },
                       objectPosition: 'center',
                     }}
                   />

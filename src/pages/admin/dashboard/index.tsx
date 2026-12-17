@@ -52,7 +52,7 @@ interface RecentlyUpdatedItem {
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const { resolveSrc, markFailed } = useThemeImageFallback();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
   // 1. Data States
   const { data: homestays } = useHomestayList();
@@ -766,7 +766,7 @@ export function DashboardPage() {
                           left: 0,
                           width: "100%",
                           height: "100%",
-                          objectFit: "cover",
+                          objectFit: isFallback(memory.coverImage) ? "contain" : "cover",
                         }}
                       />
                       <Box

@@ -23,7 +23,7 @@ export const TravelMemoryCoverImage: React.FC<TravelMemoryCoverImageProps> = ({
   onCoverFileChange,
   onRemoveCover,
 }) => {
-  const { src: coverSrc, onError: handleCoverError } =
+  const { src: coverSrc, isFallback: isNoCover, onError: handleCoverError } =
     useThemeImageSrc(coverImage);
 
   return (
@@ -102,7 +102,7 @@ export const TravelMemoryCoverImage: React.FC<TravelMemoryCoverImageProps> = ({
             sx={{
               width: "100%",
               height: "100%",
-              objectFit: "cover",
+              objectFit: isNoCover ? "contain" : "cover",
             }}
           />
           <Button

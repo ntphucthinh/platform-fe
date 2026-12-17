@@ -81,7 +81,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
       onExport,
       onDelete,
     }) => {
-      const { resolveSrc, markFailed } = useThemeImageFallback();
+      const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
       const columns: GridColDef<IItineraryListItem>[] = useMemo(
         () => [
@@ -109,6 +109,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
                     borderRadius: "8px",
                     bgcolor: "action.hover",
                     flexShrink: 0,
+                    "& img": { objectFit: isFallback(row.coverImage) ? "contain" : "cover" },
                   }}
                 />
                 <Box sx={{ minWidth: 0 }}>
@@ -290,7 +291,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
             },
           },
         ],
-        [exportingId, markFailed, onDelete, onEdit, onExport, onView, resolveSrc],
+        [exportingId, isFallback, markFailed, onDelete, onEdit, onExport, onView, resolveSrc],
       );
 
       return (

@@ -1,5 +1,4 @@
-import noImageAvailable from "@/assets/thumb/no-image-available.jpg";
-import legacyNoImageAvailableDark from "@/assets/thumb/no-image-available-darktheme.png";
+import noImageAvailable from "@/assets/thumb/noImageAvailable.svg";
 import noImageAvailableDark from "@/assets/thumb/noImageAvailableDark.svg";
 import { PriceUnit } from "@/types/pages/homestay/homestay";
 
@@ -15,7 +14,7 @@ export function isDefaultNoImage(url?: string | null): boolean {
   return (
     url === DEFAULT_NO_IMAGE ||
     url === DEFAULT_NO_IMAGE_DARK ||
-    url === legacyNoImageAvailableDark
+    /\/(?:no-image-available(?:-darktheme)?(?:-[\w-]+)?\.(?:jpg|png))(?:[?#].*)?$/.test(url)
   );
 }
 

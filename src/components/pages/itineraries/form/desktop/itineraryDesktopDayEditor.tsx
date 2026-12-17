@@ -66,7 +66,7 @@ export const ItineraryDesktopDayEditor: React.FC<
   handleOpenEditActivity,
   handleDeleteActivity,
 }) => {
-  const { resolveSrc, markFailed } = useThemeImageFallback();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
   return (
     <Box
@@ -263,7 +263,7 @@ export const ItineraryDesktopDayEditor: React.FC<
                   width: { xs: "100%", sm: 140 },
                   height: 95,
                   borderRadius: "8px",
-                  objectFit: "cover",
+                  objectFit: isFallback(currentActiveDay.coverImage) ? "contain" : "cover",
                   border: 1,
                   borderColor: "divider",
                   bgcolor: "action.hover",

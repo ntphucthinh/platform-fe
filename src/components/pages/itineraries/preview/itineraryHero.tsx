@@ -1,9 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Box, Typography, Chip } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
-import { isDefaultNoImage } from '@/constants/homestay'
-import { useDefaultNoImage } from '@/hooks/common/useDefaultNoImage'
+import { useThemeImageSrc } from '@/hooks/common/useDefaultNoImage'
 
 interface ItineraryHeroProps {
   coverImage: string
@@ -20,15 +19,7 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
   duration,
   description,
 }) => {
-  const defaultNoImage = useDefaultNoImage()
-  const resolvedCover = isDefaultNoImage(coverImage) ? defaultNoImage : coverImage
-  const [prevCover, setPrevCover] = useState(coverImage)
-  const [imgSrc, setImgSrc] = useState(resolvedCover)
-
-  if (coverImage !== prevCover) {
-    setPrevCover(coverImage)
-    setImgSrc(resolvedCover)
-  }
+  const { src: imgSrc, isFallback, onError } = useThemeImageSrc(coverImage)
 
   return (
     <Box
@@ -36,11 +27,11 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
         position: 'relative',
         width: '100%',
         minHeight: { xs: 260, sm: 300, md: 340 },
-        height: '100%',
+        height: isFallback ? 'auto' : '100%',
         borderRadius: '16px',
         overflow: 'hidden',
         boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.12)',
-        bgcolor: '#1E293B',
+        bgcolor: 'surface.subtle',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -50,16 +41,16 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
       {/* Background Image */}
       <Box
         component="img"
-        src={isDefaultNoImage(imgSrc) ? defaultNoImage : imgSrc}
+        src={imgSrc}
         alt={title}
-        onError={() => setImgSrc(defaultNoImage)}
+        onError={onError}
         sx={{
-          position: 'absolute',
+          position: isFallback ? 'relative' : 'absolute',
           top: 0,
           left: 0,
           width: '100%',
-          height: '100%',
-          objectFit: 'cover',
+          height: isFallback ? 140 : '100%',
+          objectFit: isFallback ? 'contain' : 'cover',
           zIndex: 0,
           transition: 'transform 0.4s ease',
         }}
@@ -73,7 +64,7 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
           left: 0,
           right: 0,
           bottom: 0,
-          background:
+          background: isFallback ? 'none' :
             'linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.4) 40%, rgba(0, 0, 0, 0.85) 100%)',
           zIndex: 1,
         }}
@@ -107,11 +98,11 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
           component="h1"
           sx={{
             fontWeight: 800,
-            color: '#FFFFFF',
+            color: isFallback ? 'text.primary' : '#FFFFFF',
             fontSize: { xs: '1.4rem', sm: '1.9rem', md: '2.5rem' },
             letterSpacing: '-0.02em',
             lineHeight: 1.2,
-            textShadow: '0 2px 10px rgba(0,0,0,0.5)',
+            textShadow: isFallback ? 'none' : '0 2px 10px rgba(0,0,0,0.5)',
             wordBreak: 'break-word',
           }}
         >
@@ -122,12 +113,12 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
           variant="h6"
           component="div"
           sx={{
-            color: 'rgba(255, 255, 255, 0.95)',
+            color: isFallback ? 'text.primary' : 'rgba(255, 255, 255, 0.95)',
             fontWeight: 700,
             fontSize: { xs: '1.1rem', sm: '1.25rem' },
             mt: 0.5,
             mb: 1.5,
-            textShadow: '0 1px 4px rgba(0,0,0,0.5)',
+            textShadow: isFallback ? 'none' : '0 1px 4px rgba(0,0,0,0.5)',
             wordBreak: 'break-word',
           }}
         >
@@ -137,11 +128,11 @@ export const ItineraryHero: React.FC<ItineraryHeroProps> = ({
         <Typography
           variant="body1"
           sx={{
-            color: 'rgba(255, 255, 255, 0.88)',
+            color: isFallback ? 'text.secondary' : 'rgba(255, 255, 255, 0.88)',
             fontSize: { xs: '0.9rem', sm: '0.95rem' },
             lineHeight: 1.6,
             maxWidth: '620px',
-            textShadow: '0 1px 4px rgba(0,0,0,0.5)',
+            textShadow: isFallback ? 'none' : '0 1px 4px rgba(0,0,0,0.5)',
             wordBreak: 'break-word',
           }}
         >

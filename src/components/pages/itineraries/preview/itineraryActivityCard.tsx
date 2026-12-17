@@ -18,7 +18,7 @@ interface ItineraryActivityCardProps {
 export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
   activity,
 }) => {
-  const { resolveSrc, markFailed } = useThemeImageFallback()
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback()
   const colors = getActivityCategoryStyle(activity.category || activity.type)
 
   return (
@@ -254,7 +254,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                   sx={{
                     width: '100%',
                     height: '100%',
-                    objectFit: 'cover',
+                    objectFit: isFallback(activity.image) ? 'contain' : 'cover',
                     objectPosition: 'center',
                     display: 'block',
                     transition: 'transform 0.25s ease',

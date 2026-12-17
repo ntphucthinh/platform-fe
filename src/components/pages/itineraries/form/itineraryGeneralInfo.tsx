@@ -76,7 +76,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
   onToggleExpand,
   summaryTitle = "",
 }) => {
-  const { resolveSrc, markFailed } = useThemeImageFallback();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
   const [isMobileExtrasOpen, setIsMobileExtrasOpen] = useState(false);
 
   const errorCount = (
@@ -198,7 +198,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
               width: { xs: "100%", sm: 180 },
               height: 120,
               borderRadius: "8px",
-              objectFit: "cover",
+              objectFit: isFallback(coverImage) ? "contain" : "cover",
               bgcolor: "action.hover",
             }}
           />

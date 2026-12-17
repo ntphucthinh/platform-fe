@@ -38,7 +38,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
   onExport,
   isExporting = false,
 }) => {
-  const { resolveSrc, markFailed } = useThemeImageFallback();
+  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
   return (
     <Card
@@ -74,7 +74,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
             left: 0,
             width: "100%",
             height: "100%",
-            objectFit: "cover",
+            objectFit: isFallback(item.coverImage) ? "contain" : "cover",
             bgcolor: "action.hover",
           }}
         />

@@ -38,7 +38,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const { src: coverImageSrc, onError: handleCoverImageError } =
+  const { src: coverImageSrc, isFallback: isNoCover, onError: handleCoverImageError } =
     useThemeImageSrc(memory.coverImage);
   const duration = calculateCalendarDuration(
     memory.startDate,
@@ -86,7 +86,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             left: 0,
             width: "100%",
             height: "100%",
-            objectFit: "cover",
+            objectFit: isNoCover ? "contain" : "cover",
             bgcolor: "action.hover",
           }}
         />

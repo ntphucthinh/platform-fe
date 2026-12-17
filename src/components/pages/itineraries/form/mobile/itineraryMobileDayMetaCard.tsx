@@ -44,7 +44,7 @@ export const ItineraryMobileDayMetaCard: React.FC<
     dayImageInputRef,
     onDayImageUpload,
   }) => {
-    const { resolveSrc, markFailed } = useThemeImageFallback();
+    const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
     return (
       <Box
@@ -220,7 +220,7 @@ export const ItineraryMobileDayMetaCard: React.FC<
                     width: "100%",
                     height: 110,
                     borderRadius: "8px",
-                    objectFit: "cover",
+                    objectFit: isFallback(day.coverImage) ? "contain" : "cover",
                     bgcolor: "action.hover",
                   }}
                 />
