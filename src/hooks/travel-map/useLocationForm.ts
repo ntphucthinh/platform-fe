@@ -79,7 +79,7 @@ export function useLocationForm({
     }
 
     const legacy = findLegacyDestination(
-      initialData.locationName || initialData.name || initialData.address,
+      initialData.locationName,
     );
     if (legacy) {
       return { country: legacy.country };

@@ -83,7 +83,7 @@ export function TravelMapLocationCard({
           decoding="async"
           height="140"
           image={resolveSrc(loc.coverImage)}
-          alt={loc.locationName || loc.name}
+          alt={loc.locationName}
           onError={() => markFailed(loc.coverImage)}
           sx={{
             objectFit: fallback ? "contain" : "cover",
@@ -163,7 +163,7 @@ export function TravelMapLocationCard({
                 minWidth: 0,
               }}
             >
-              {loc.locationName || loc.name}
+              {loc.locationName}
             </Typography>
           </Box>
 
@@ -194,7 +194,7 @@ export function TravelMapLocationCard({
                 minWidth: 0,
               }}
             >
-              {loc.address}
+              {loc.countryName}
             </Typography>
           </Box>
 

@@ -97,7 +97,7 @@ export const LocationDetailItineraries: React.FC<
                   <MapOutlinedIcon sx={{ fontSize: 22 }} />
                 </Box>
                 <Chip
-                  label={it.duration || `${it.durationDays} ngày`}
+                  label={it.duration}
                   size="small"
                   sx={{
                     bgcolor: "action.hover",
@@ -117,24 +117,8 @@ export const LocationDetailItineraries: React.FC<
                   mb: 0.5,
                 }}
               >
-                {it.itineraryName}
+                {it.title}
               </Typography>
-
-              {it.description && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: "text.secondary",
-                    lineHeight: 1.5,
-                    display: "-webkit-box",
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                  }}
-                >
-                  {it.description}
-                </Typography>
-              )}
             </Box>
 
             <Box

@@ -19,7 +19,6 @@ import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import {
   calculateCalendarDuration,
-  countTotalPhotos,
   formatDateRangeVietnamese,
 } from "@/utils/travelMemoryUtils";
 
@@ -138,10 +137,7 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {details.memories.map((mem) => {
             const fallback = isFallback(mem.coverImage);
-            const photoCount =
-              typeof mem.photoCount === "number"
-                ? mem.photoCount
-                : countTotalPhotos(mem.days);
+            const photoCount = mem.photoCount;
             const duration = calculateCalendarDuration(
               mem.startDate,
               mem.endDate,
@@ -262,22 +258,6 @@ export const LocationDetailMemories: React.FC<LocationDetailMemoriesProps> = ({
                     >
                       {mem.title}
                     </Typography>
-
-                    {mem.description && (
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "text.secondary",
-                          lineHeight: 1.6,
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {mem.description}
-                      </Typography>
-                    )}
                   </Box>
 
                   <Box

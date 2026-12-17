@@ -62,7 +62,7 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
               wordBreak: "break-word",
             }}
           >
-            {location.locationName || location.name}
+            {location.locationName}
           </Typography>
         </Box>
 
@@ -83,7 +83,7 @@ export const LocationPanelInfo: React.FC<LocationPanelInfoProps> = ({
             variant="body2"
             sx={{ color: "text.secondary", wordBreak: "break-word" }}
           >
-            {location.address}
+            {location.countryName}
           </Typography>
         </Box>
 

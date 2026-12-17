@@ -39,13 +39,13 @@ export const LocationDetailNotes: React.FC<LocationDetailNotesProps> = ({
             variant="caption"
             sx={{ fontWeight: 600, color: "text.secondary" }}
           >
-            Địa chỉ chi tiết
+            Địa điểm
           </Typography>
           <Typography
             variant="body1"
             sx={{ color: "text.primary", fontWeight: 500, mt: 0.25 }}
           >
-            {details.address}
+            {`${details.locationName}, ${details.countryName}`}
           </Typography>
         </Box>
 

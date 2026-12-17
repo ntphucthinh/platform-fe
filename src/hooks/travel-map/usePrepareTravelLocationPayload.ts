@@ -4,7 +4,10 @@ import type {
   ILocationFormData,
   ILocationPayload,
 } from "@/types/pages/travel-map/travelMap";
-import { buildTravelLocationPayload } from "@/utils/travelMapUtils";
+import {
+  buildTravelLocationPayload,
+  extractTravelLocationImagePath,
+} from "@/utils/travelMapUtils";
 
 export function usePrepareTravelLocationPayload() {
   const { uploadFile } = useUploadFile();
@@ -24,10 +27,21 @@ export function usePrepareTravelLocationPayload() {
             "travel_location",
           );
           if (result.error) return { payload: null, error: result.error };
-          if (result.path) uploadedPath = result.path;
+          if (!result.path) {
+            return { payload: null, error: "Phản hồi upload thiếu đường dẫn ảnh." };
+          }
+          uploadedPath = result.path;
         } finally {
           setIsUploading(false);
         }
+      }
+
+      const imagePath = uploadedPath || formData.imagePath;
+      if (imagePath?.trim() && !extractTravelLocationImagePath(imagePath)) {
+        return {
+          payload: null,
+          error: "Đường dẫn ảnh địa điểm không hợp lệ. Vui lòng tải ảnh lên lại.",
+        };
       }
 
       return {

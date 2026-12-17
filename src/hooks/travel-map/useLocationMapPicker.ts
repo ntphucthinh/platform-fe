@@ -392,7 +392,7 @@ export function useLocationMapPicker({
       const locLng = Number(loc.longitude);
       const isVisited = loc.status === LocationStatus.Visited;
       const markerColor = isVisited ? "#059669" : "#D97706";
-      const locName = loc.locationName || loc.name || "Địa điểm";
+      const locName = loc.locationName || "Địa điểm";
 
       const dotIcon = createExistingLocationIcon(markerColor);
 

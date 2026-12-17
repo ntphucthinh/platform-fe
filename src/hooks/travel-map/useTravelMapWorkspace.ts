@@ -229,7 +229,7 @@ export function useTravelMapWorkspace() {
     const loc = locations.find((l) => l.id === id);
     setLocationToDelete({
       id,
-      name: name || loc?.locationName || loc?.name || "",
+      name: name || loc?.locationName || "",
     });
     setDeleteConfirmOpen(true);
   };

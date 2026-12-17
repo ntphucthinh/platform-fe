@@ -43,7 +43,7 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
           component="img"
           loading="eager"
           image={coverSrc}
-          alt={details.locationName || details.name}
+          alt={details.locationName}
           onError={handleCoverError}
           sx={{
             width: "100%",
@@ -108,7 +108,7 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
               wordBreak: "break-word",
             }}
           >
-            {details.locationName || details.name}
+            {details.locationName}
           </Typography>
 
           <Box
@@ -146,7 +146,7 @@ export const LocationDetailHero: React.FC<LocationDetailHeroProps> = ({
             <Typography sx={{ color: "#94A3B8" }}>•</Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
               <LocationOnOutlinedIcon sx={{ fontSize: 18, color: "#60A5FA" }} />
-              <Typography variant="body1">{details.address}</Typography>
+              <Typography variant="body1">{details.locationName}</Typography>
             </Box>
           </Box>
         </Box>

@@ -15,7 +15,6 @@ import { useNavigate } from "react-router-dom";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import {
-  countTotalPhotos,
   formatDateRangeVietnamese,
 } from "@/utils/travelMemoryUtils";
 
@@ -137,10 +136,7 @@ export const LocationPanelMemories: React.FC<LocationPanelMemoriesProps> = ({
         >
           {location.memories.map((mem) => {
             const fallback = isFallback(mem.coverImage);
-            const photosCount =
-              typeof mem.photoCount === "number"
-                ? mem.photoCount
-                : countTotalPhotos(mem.days);
+            const photosCount = mem.photoCount;
             const dateText = formatDateRangeVietnamese(
               mem.startDate,
               mem.endDate,

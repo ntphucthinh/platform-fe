@@ -209,7 +209,7 @@ export function createTravelLocationIcon(
                 ? `<img src="https://flagcdn.com/${loc.countryCode.toLowerCase()}.svg" width="11" height="8" style="border-radius: 1px; object-fit: cover;" onerror="this.style.display='none'" />`
                 : ""
             }
-            <span>${loc.locationName || loc.name}</span>
+            <span>${loc.locationName}</span>
           </div>
         </div>
       `;

@@ -3,14 +3,14 @@ import type {
   ILocation,
   ILocationFormData,
 } from "@/types/pages/travel-map/travelMap";
-import { extractRelativeImagePath } from "@/utils/travelMapUtils";
+import { getPublicImageUrl } from "@/utils/homestayUtils";
 
 export function getInitialLocationFormData(
   initialData?: ILocation | null,
   initialCountry?: IGlobalCountry | null,
 ): ILocationFormData {
   if (initialData) {
-    const locName = initialData.locationName || initialData.name || "";
+    const locName = initialData.locationName || "";
     return {
       countryCode: initialData.countryCode || initialCountry?.iso2,
       countryName: initialData.countryName || initialCountry?.name,
@@ -23,11 +23,9 @@ export function getInitialLocationFormData(
         initialData.longitude !== undefined && initialData.longitude !== null
           ? initialData.longitude
           : "",
-      coverImage: initialData.coverImage || "",
+      coverImage: getPublicImageUrl(initialData.imagePath),
       imageFile: null,
-      imagePath:
-        initialData.imagePath ||
-        extractRelativeImagePath(initialData.coverImage),
+      imagePath: initialData.imagePath || undefined,
       status: initialData.status ?? null,
       description: initialData.description || "",
       notes: initialData.notes || "",

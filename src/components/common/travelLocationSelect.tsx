@@ -113,7 +113,6 @@ export const TravelLocationSelect: React.FC<TravelLocationSelectProps> = ({
         const newOption: ITravelLocationOption = {
           value: created.id,
           label:
-            created.name ||
             created.locationName ||
             formData.locationName ||
             "",

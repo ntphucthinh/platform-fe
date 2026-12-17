@@ -111,7 +111,7 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
       <CardMedia
         component="img"
         image={coverSrc}
-        alt={location.locationName || location.name}
+        alt={location.locationName}
         onError={handleCoverError}
         sx={{
           height: isFallback ? { xs: 130, sm: 150 } : { xs: 160, sm: 200 },
@@ -204,7 +204,7 @@ export const LocationPanelHero: React.FC<LocationPanelHeroProps> = ({
               onClick={() =>
                 onDelete(
                   location.id,
-                  location.locationName || location.name || "",
+                  location.locationName || "",
                 )
               }
               sx={{

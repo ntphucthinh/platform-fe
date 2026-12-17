@@ -163,7 +163,7 @@ export const LocationDetailPanel: React.FC<LocationDetailPanelProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`Chi tiết địa điểm ${
-            location.locationName || location.name
+            location.locationName
           }`}
           sx={{
             position: "fixed",

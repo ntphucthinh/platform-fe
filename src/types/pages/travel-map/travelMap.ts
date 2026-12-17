@@ -1,7 +1,5 @@
 import type { LocationStatus } from "@/constants/travelMap";
 import type { IGlobalCountry } from "@/hooks/common/useGlobalGeo";
-import type { ITravelItinerary } from "@/types/pages/itineraries/itinerary";
-import type { ITravelMemory } from "@/types/pages/travel-memories/travelMemory";
 
 export interface ILocationStatusCounts {
   visited: number;
@@ -14,16 +12,29 @@ export interface ITravelLocationListApiResponse {
   total?: number;
 }
 
+export interface ILocationMemorySummary {
+  id: number;
+  title: string;
+  coverImagePath: string;
+  coverImage?: string;
+  startDate: string;
+  endDate: string;
+  photoCount: number;
+}
+
+export interface ILocationItinerarySummary {
+  id: number;
+  title: string;
+  duration: string;
+}
+
 export interface ILocation {
   id: number;
   countryCode: string;
   countryName: string;
   locationName: string;
-  name?: string;
-  address: string;
   latitude: number | null;
   longitude: number | null;
-  coverImage: string;
   imagePath?: string | null;
   status: LocationStatus;
   description?: string | null;
@@ -31,10 +42,8 @@ export interface ILocation {
   googleMapsUrl?: string | null;
   visitCount?: number;
   itineraryCount?: number;
-  latestVisitDate?: string | null;
-  totalPhotos?: number;
-  memories?: ITravelMemory[];
-  itineraries?: ITravelItinerary[];
+  memories?: ILocationMemorySummary[];
+  itineraries?: ILocationItinerarySummary[];
 }
 
 export interface ILocationPayload {
@@ -78,12 +87,13 @@ export interface ITravelMapSummary {
 }
 
 export interface ILocationWithDetails extends ILocation {
+  coverImage: string;
   visitCount: number;
   itineraryCount: number;
   latestVisitDate: string | null;
   totalPhotos: number;
-  memories: ITravelMemory[];
-  itineraries: ITravelItinerary[];
+  memories: ILocationMemorySummary[];
+  itineraries: ILocationItinerarySummary[];
 }
 
 export interface ITravelLeafletMapOptions {

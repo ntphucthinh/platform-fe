@@ -5,7 +5,6 @@ import {
   VIETNAM_DEFAULT_ZOOM,
 } from "@/constants/travelMap";
 import { findCountryByCode } from "@/hooks/common/useGlobalGeo";
-import type { ITravelItinerary } from "@/types/pages/itineraries/itinerary";
 import type {
   ILocation,
   ILocationFilterState,
@@ -14,11 +13,7 @@ import type {
   ILocationWithDetails,
   ITravelMapSummary,
 } from "@/types/pages/travel-map/travelMap";
-import type {
-  ITravelMemory,
-} from "@/types/pages/travel-memories/travelMemory";
 import { getPublicImageUrl } from "@/utils/homestayUtils";
-import { countTotalPhotos } from "@/utils/travelMemoryUtils";
 
 /**
  * Dynamically generates Google Maps URL from latitude and longitude.
@@ -55,97 +50,26 @@ export function mapApiLocationToItem(raw: ILocation): ILocationWithDetails {
   const locName = raw.locationName || "";
   const dynamicMapUrl = getGoogleMapsUrl(raw.latitude, raw.longitude);
 
-  // Map memories list
-  const memories: ITravelMemory[] = Array.isArray(raw.memories)
-    ? raw.memories.map((mem) => {
-        const rawCover = mem.coverImage || mem.coverImagePath || "";
-        const coverImage = rawCover ? getPublicImageUrl(rawCover) : "";
-        const days = Array.isArray(mem.days) ? mem.days : [];
+  const memories = (raw.memories || []).map((memory) => ({
+    ...memory,
+    coverImage: getPublicImageUrl(memory.coverImagePath),
+  }));
+  const itineraries = raw.itineraries || [];
 
-        return {
-          id: mem.id,
-          locationId: mem.locationId ?? raw.id,
-          locationName: mem.locationName ?? locName,
-          location: mem.location,
-          title: mem.title || "",
-          countryCode: raw.countryCode,
-          startDate: mem.startDate || "",
-          endDate: mem.endDate || "",
-          description: mem.description ?? null,
-          coverImagePath: mem.coverImagePath || undefined,
-          coverImage,
-          photoCount: mem.photoCount,
-          days,
-        };
-      })
-    : [];
-
-  // Map itineraries list
-  const itineraries: ITravelItinerary[] = Array.isArray(raw.itineraries)
-    ? raw.itineraries.map((it) => {
-        const itineraryName = it.itineraryName || "";
-        const rawCover = it.coverImage || it.coverImagePath || "";
-        const coverImage = rawCover ? getPublicImageUrl(rawCover) : "";
-        const duration =
-          it.duration ||
-          (typeof it.durationDays === "number"
-            ? `${it.durationDays} ngày`
-            : "");
-
-        return {
-          id: it.id,
-          locationId: it.locationId ?? raw.id,
-          locationName: it.locationName ?? locName,
-          itineraryName,
-          duration,
-          durationDays: it.durationDays,
-          durationNights: it.durationNights,
-          description: it.description || "",
-          coverImagePath: it.coverImagePath ?? null,
-          coverImage,
-          themes: it.themes || [],
-          days: it.days || [],
-          featuredImages: it.featuredImages || [],
-          travelTips: it.travelTips || [],
-        };
-      })
-    : [];
-
-  const visitCount =
-    typeof raw.visitCount === "number" && raw.visitCount > 0
-      ? raw.visitCount
-      : memories.length;
-
-  const itineraryCount =
-    typeof raw.itineraryCount === "number" && raw.itineraryCount > 0
-      ? raw.itineraryCount
-      : itineraries.length;
-
+  const visitCount = raw.visitCount ?? memories.length;
+  const itineraryCount = raw.itineraryCount ?? itineraries.length;
   const latestVisitDate =
-    raw.latestVisitDate ||
-    (memories.length > 0
-      ? memories[0].endDate || memories[0].startDate || null
-      : null);
-
-  const totalPhotos =
-    typeof raw.totalPhotos === "number"
-      ? raw.totalPhotos
-      : memories.reduce(
-          (sum, m) =>
-            sum +
-            (typeof m.photoCount === "number"
-              ? m.photoCount
-              : countTotalPhotos(m.days)),
-          0,
-        );
+    memories.length > 0 ? memories[0].endDate || memories[0].startDate : null;
+  const totalPhotos = memories.reduce(
+    (sum, memory) => sum + memory.photoCount,
+    0,
+  );
 
   return {
     id: raw.id, // Strictly number, not converted to string
     countryCode: raw.countryCode,
     countryName: raw.countryName,
     locationName: locName,
-    name: locName,
-    address: raw.countryName ? `${locName}, ${raw.countryName}` : locName,
     latitude: raw.latitude ?? null,
     longitude: raw.longitude ?? null,
     coverImage: getPublicImageUrl(raw.imagePath),
@@ -281,58 +205,37 @@ export function getAvailableVisitYears(
   return Array.from(yearsSet).sort((a, b) => b - a);
 }
 
-/**
- * Extracts clean relative storage path from any URL or path string.
- * Strips Cloudinary origin/folder prefix, local absolute leading slashes, etc.
- * Example:
- *  - "https://res.cloudinary.com/aapohgop/image/upload/dev/travel_location/550e...png" -> "travel_location/550e...png"
- *  - "travel_location/550e...png" -> "travel_location/550e...png"
- *  - "/images/locations/tokyo.jpg" -> "images/locations/tokyo.jpg"
- */
-export function extractRelativeImagePath(
+/** Extracts the storage path accepted by the travel location API. */
+export function extractTravelLocationImagePath(
   pathOrUrl?: string | null,
 ): string | undefined {
   if (!pathOrUrl || !pathOrUrl.trim()) return undefined;
   const trimmed = pathOrUrl.trim();
+  if (trimmed.startsWith("data:") || trimmed.startsWith("blob:")) return undefined;
 
-  // If local base64 or blob, not a remote path
-  if (trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
-    return undefined;
-  }
-
-  // 1. Cloudinary upload URL pattern
-  // Matches: https://res.cloudinary.com/<cloudName>/image/upload/(transforms/)?(v\d+/)?(env/)?(actual_path)
-  const cloudinaryUploadIndex = trimmed.indexOf("/image/upload/");
-  if (cloudinaryUploadIndex !== -1) {
-    const afterUpload = trimmed.substring(
-      cloudinaryUploadIndex + "/image/upload/".length,
-    );
-    // Strip transforms (e.g. c_scale,w_500/), version (e.g. v1234567890/), and env prefix (dev/|prod/|production/|staging/|stg/|test/)
-    const pathWithoutEnv = afterUpload
-      .replace(/^(?:[a-z]_[^/]+\/)+/i, "") // e.g. w_500,f_auto/
-      .replace(/^v\d+\//, "") // e.g. v1689234123/
-      .replace(/^(?:dev|prod|production|staging|stg|test)\//i, ""); // e.g. dev/ or stg/
-
-    return pathWithoutEnv.replace(/^\/+/, "");
-  }
-
-  // 2. Generic HTTP URL with known resource folders
+  let path = trimmed;
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
     try {
-      const url = new URL(trimmed);
-      const match = url.pathname.match(
-        /\/(travel_location\/.+|homestays\/.+|images\/.+)/i,
-      );
-      if (match && match[1]) {
-        return match[1];
-      }
+      path = new URL(trimmed).pathname;
     } catch {
-      // ignore
+      return undefined;
     }
   }
 
-  // 3. Relative path (strip leading slash)
-  return trimmed.replace(/^\/+/, "");
+  const match = path.match(/(?:^|\/)travel_location\/([^?#]+)/);
+  if (!match) return undefined;
+
+  const relativePath = match[1];
+  if (
+    relativePath.includes("\\") ||
+    relativePath
+      .split("/")
+      .some((segment) => !segment || segment === "." || segment === "..")
+  ) {
+    return undefined;
+  }
+
+  return `travel_location/${relativePath}`;
 }
 
 /**
@@ -374,21 +277,9 @@ export function buildTravelLocationPayload(
       ? LocationStatus.Wishlist
       : LocationStatus.Visited;
 
-  let rawPath: string | undefined = undefined;
-
-  if (uploadedImagePath) {
-    rawPath = uploadedImagePath;
-  } else if (formData.imagePath !== undefined && formData.imagePath !== null) {
-    rawPath = formData.imagePath.trim() ? formData.imagePath.trim() : undefined;
-  } else if (
-    formData.coverImage &&
-    !formData.coverImage.startsWith("data:") &&
-    !formData.coverImage.startsWith("blob:")
-  ) {
-    rawPath = formData.coverImage.trim();
-  }
-
-  const imagePath = extractRelativeImagePath(rawPath);
+  const imagePath = extractTravelLocationImagePath(
+    uploadedImagePath || formData.imagePath,
+  );
   const dynamicGoogleMapsUrl = getGoogleMapsUrl(lat, lng);
   const googleMapsUrl =
     formData.googleMapsUrl?.trim() || dynamicGoogleMapsUrl || undefined;

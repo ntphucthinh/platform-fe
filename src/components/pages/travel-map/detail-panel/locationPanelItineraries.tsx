@@ -1,17 +1,9 @@
 import React from "react";
-import {
-  Box,
-  Typography,
-  Card,
-  CardMedia,
-  CardContent,
-  Chip,
-} from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { Box, Typography, Card, CardContent } from "@mui/material";
+import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import { useNavigate } from "react-router-dom";
 import type { ILocationWithDetails } from "@/types/pages/travel-map/travelMap";
-import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 
 export interface LocationPanelItinerariesProps {
   location: ILocationWithDetails;
@@ -21,7 +13,6 @@ export const LocationPanelItineraries: React.FC<
   LocationPanelItinerariesProps
 > = ({ location }) => {
   const navigate = useNavigate();
-  const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
   if (location.itineraries.length === 0) {
     return null;
@@ -72,10 +63,8 @@ export const LocationPanelItineraries: React.FC<
           }),
         })}
       >
-        {location.itineraries.map((it) => {
-          const fallback = isFallback(it.coverImage);
-          return (
-            <Card
+        {location.itineraries.map((it) => (
+          <Card
             key={it.id}
             elevation={0}
             onClick={() => navigate(`/admin/itineraries/${it.id}`)}
@@ -95,21 +84,19 @@ export const LocationPanelItineraries: React.FC<
               },
             }}
           >
-            <CardMedia
-              component="img"
-              image={resolveSrc(it.coverImage)}
-              alt={it.itineraryName}
-              onError={() => markFailed(it.coverImage)}
+            <Box
               sx={{
-                width: 90,
-                minHeight: 85,
-                objectFit: fallback ? "contain" : "cover",
-                p: fallback ? 1 : 0,
-                bgcolor: fallback ? "transparent" : "action.hover",
-                boxSizing: "border-box",
+                width: 72,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "primary.main",
+                bgcolor: "action.hover",
                 flexShrink: 0,
               }}
-            />
+            >
+              <MapOutlinedIcon aria-hidden="true" />
+            </Box>
 
             <CardContent
               sx={{
@@ -132,7 +119,7 @@ export const LocationPanelItineraries: React.FC<
                     mb: 0.5,
                   }}
                 >
-                  {it.itineraryName}
+                  {it.title}
                 </Typography>
 
                 <Box
@@ -145,46 +132,12 @@ export const LocationPanelItineraries: React.FC<
                   }}
                 >
                   <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
-                  {it.duration ||
-                    (it.durationDays !== undefined
-                      ? `${it.durationDays} ngày ${Math.max(
-                          0,
-                          it.durationDays - 1,
-                        )} đêm`
-                      : "—")}
+                  {it.duration}
                 </Box>
               </Box>
-
-              {it.themes && it.themes.length > 0 && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 0.5,
-                    flexWrap: "wrap",
-                    mt: 1,
-                  }}
-                >
-                  {it.themes.slice(0, 2).map((t, idx) => (
-                    <Chip
-                      key={t.id || idx}
-                      label={t.name}
-                      size="small"
-                      sx={(theme) => ({
-                        height: 20,
-                        fontSize: "0.75rem",
-                        bgcolor: alpha(theme.palette.primary.main, 0.1),
-                        color: "primary.main",
-                        fontWeight: 600,
-                      })}
-                    />
-                  ))}
-                </Box>
-              )}
             </CardContent>
           </Card>
-          );
-        })}
+        ))}
       </Box>
     </Box>
   );

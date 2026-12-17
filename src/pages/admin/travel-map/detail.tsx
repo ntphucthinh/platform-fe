@@ -59,7 +59,7 @@ export const TravelMapDetailPage: React.FC = () => {
   }
 
   const isVisited = details.status === LocationStatus.Visited;
-  const displayName = details.locationName || details.name || "";
+  const displayName = details.locationName || "";
 
   return (
     <Box
