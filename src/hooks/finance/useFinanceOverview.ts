@@ -12,8 +12,9 @@ import { getTransactionCategory } from "@/utils/financeUtils";
 import type {
   ICategoryBreakdownItem,
   IFinanceMonthlySummary,
+  IFinanceApiResponse,
   IFinanceOverviewApiData,
-  IFinanceTransaction,
+  IFinanceOverviewRecentTransactionApiItem,
 } from "@/types/pages/finance/finance";
 import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 
@@ -38,8 +39,8 @@ export interface UseFinanceOverviewOptions {
 export interface UseFinanceOverviewResult {
   monthlySummary: IFinanceMonthlySummary;
   categoryBreakdowns: ICategoryBreakdownItem[];
-  recentExpenses: IFinanceTransaction[];
-  recentIncomes: IFinanceTransaction[];
+  recentExpenses: IFinanceOverviewRecentTransactionApiItem[];
+  recentIncomes: IFinanceOverviewRecentTransactionApiItem[];
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
@@ -53,7 +54,7 @@ export function useFinanceOverview(
     isEnabled && month && memberId !== null && memberId > 0,
   );
 
-  const { query, result } = useCustom<IFinanceOverviewApiData>({
+  const { query, result } = useCustom<IFinanceApiResponse<IFinanceOverviewApiData>>({
     url: AppResource.FinanceOverview,
     method: "get",
     meta: {
@@ -69,20 +70,7 @@ export function useFinanceOverview(
     },
   });
 
-  const apiData = useMemo<IFinanceOverviewApiData | undefined>(() => {
-    const response = (result?.data ?? query.data?.data) as
-      | IFinanceOverviewApiData
-      | { data?: IFinanceOverviewApiData }
-      | undefined;
-
-    if (!response) return undefined;
-
-    if ("summary" in response && "budget" in response) {
-      return response as IFinanceOverviewApiData;
-    }
-
-    return response.data;
-  }, [query.data?.data, result?.data]);
+  const apiData = result?.data?.data;
 
   const monthlySummary = useMemo<IFinanceMonthlySummary>(() => {
     const targetMonth = apiData?.month || month;
@@ -115,11 +103,9 @@ export function useFinanceOverview(
       hasBudget,
       monthlyBudgetLimit,
       remainingBudget,
-      budgetUsagePercentage,
       budgetStatus: computeBudgetStatus(hasBudget, budgetUsagePercentage),
       averageDailyExpense:
         totalDaysInMonth > 0 ? totalExpense / totalDaysInMonth : 0,
-      totalDaysInMonth,
       transactionCount,
     };
   }, [apiData, month]);
@@ -184,33 +170,8 @@ export function useFinanceOverview(
     });
   }, [apiData, monthlySummary.totalExpense]);
 
-  const recentExpenses = useMemo<IFinanceTransaction[]>(() => {
-    const rawList = apiData?.recentExpense ?? [];
-    return rawList.map((tx, idx) => ({
-      id: idx + 1,
-      memberId: memberId ?? undefined,
-      type: tx.type || TransactionType.Expense,
-      amount: tx.amount,
-      category: tx.category,
-      note: tx.note ?? "",
-      date: tx.date,
-      createdAt: tx.createdAt,
-    }));
-  }, [apiData, memberId]);
-
-  const recentIncomes = useMemo<IFinanceTransaction[]>(() => {
-    const rawList = apiData?.recentIncome ?? [];
-    return rawList.map((tx, idx) => ({
-      id: idx + 1001,
-      memberId: memberId ?? undefined,
-      type: tx.type || TransactionType.Income,
-      amount: tx.amount,
-      category: tx.category,
-      note: tx.note ?? "",
-      date: tx.date,
-      createdAt: tx.createdAt,
-    }));
-  }, [apiData, memberId]);
+  const recentExpenses = apiData?.recentExpense ?? [];
+  const recentIncomes = apiData?.recentIncome ?? [];
 
   const refetchQuery = query.refetch;
 

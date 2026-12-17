@@ -10,11 +10,11 @@ import {
 } from "@mui/material";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import type { IFinanceMember } from "@/types/pages/finance/finance";
+import type { IFinanceMemberSelectionItem } from "@/hooks/selections/useFinanceMemberSelection";
 
 export interface FinanceMemberSwitcherProps {
-  members: IFinanceMember[];
-  activeMember: IFinanceMember;
+  members: IFinanceMemberSelectionItem[];
+  activeMember: IFinanceMemberSelectionItem;
   onSelectMember: (memberId: number) => void;
 }
 

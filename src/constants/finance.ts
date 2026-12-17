@@ -100,7 +100,6 @@ export const TRANSACTION_CATEGORY_OPTIONS = [
 export enum BudgetHealthStatus {
   Safe = "safe",
   Warning = "warning",
-  Danger = "danger",
   Exceeded = "exceeded",
   None = "none",
 }
@@ -150,7 +149,6 @@ export const BUDGET_STATUS_CONFIG: Record<
     advice:
       "Ngân sách tháng đã sử dụng trên 80%. Hãy kiểm soát các khoản chi không cấp thiết trong những ngày cuối tháng.",
   },
-  [BudgetHealthStatus.Danger]: SAFE_BUDGET_STATUS_META,
   [BudgetHealthStatus.Safe]: SAFE_BUDGET_STATUS_META,
 };
 

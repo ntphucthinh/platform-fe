@@ -94,8 +94,7 @@ export function useFinanceTransactionsWorkspace({
 
   const handleUpdateTransaction = async (formData: IFinanceQuickFormData) => {
     if (!editingTransaction) return;
-    const targetMemberId =
-      formData.memberId ?? editingTransaction.memberId ?? activeMemberId;
+    const targetMemberId = formData.memberId ?? activeMemberId;
     if (!targetMemberId) {
       handleShowError("Vui lòng chọn thành viên.");
       return;

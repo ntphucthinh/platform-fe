@@ -22,41 +22,34 @@ export interface IFinanceCategoryStats {
   transactionCount: number;
 }
 
-export interface IFinanceTransactionFields {
+export interface IFinanceTransactionCore {
   type: TransactionType;
   amount: number;
   category: TransactionCategory;
-  note: string;
 }
 
-// ============================================================================
-// Members
-// ============================================================================
-
-export interface IFinanceMember {
-  id: number;
-  name: string;
-  createdAt?: string;
+export interface IFinanceTransactionFields extends IFinanceTransactionCore {
+  note: string;
 }
 
 // ============================================================================
 // Transactions
 // ============================================================================
 
-export interface IFinanceTransactionApiItem extends IFinanceTransactionFields {
+export interface IFinanceTransactionApiItem extends IFinanceTransactionCore {
   id: number;
+  note: string | null;
 }
 
 export interface IFinanceOverviewRecentTransactionApiItem
-  extends IFinanceTransactionFields {
+  extends IFinanceTransactionCore {
+  note: string | null;
   date: string;
   createdAt: string;
 }
 
-export interface IFinanceTransaction
-  extends IFinanceOverviewRecentTransactionApiItem {
-  id: number;
-  memberId?: number;
+export interface IFinanceTransaction extends IFinanceTransactionApiItem {
+  date: string;
 }
 
 export interface ICreateFinanceTransactionPayload
@@ -112,7 +105,6 @@ export interface IMonthlyBudgetFormData {
 
 export interface IMonthlyBudget extends IMonthlyBudgetFormData {
   id?: number;
-  hasBudget?: boolean;
 }
 
 export interface IFinanceBudgetRecord extends IUpdateFinanceBudgetPayload {
@@ -165,10 +157,8 @@ export interface IFinanceMonthlySummary extends IFinanceOverviewSummaryApiData {
   hasBudget: boolean;
   monthlyBudgetLimit: number;
   remainingBudget: number;
-  budgetUsagePercentage: number;
   budgetStatus: BudgetHealthStatus;
   averageDailyExpense: number;
-  totalDaysInMonth: number;
 }
 
 export interface IFinanceWorkspaceOptions {

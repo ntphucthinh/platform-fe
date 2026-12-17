@@ -13,7 +13,7 @@ import {
 } from "@/constants/finance";
 import type {
   IFinanceMonthlySummary,
-  IFinanceTransaction,
+  IFinanceOverviewRecentTransactionApiItem,
 } from "@/types/pages/finance/finance";
 import {
   formatVndCurrency,
@@ -22,8 +22,8 @@ import {
 
 export interface FinanceOverviewBottomRowProps {
   monthlySummary: IFinanceMonthlySummary;
-  recentExpenses: IFinanceTransaction[];
-  recentIncomes: IFinanceTransaction[];
+  recentExpenses: IFinanceOverviewRecentTransactionApiItem[];
+  recentIncomes: IFinanceOverviewRecentTransactionApiItem[];
   onNavigateTab: (tab: FinanceViewTab) => void;
 }
 
@@ -46,7 +46,7 @@ export const FinanceOverviewBottomRow: React.FC<
   const displayedRecentCount = visibleExpenses.length + visibleIncomes.length;
 
   const renderRecentTransactionColumn = (
-    items: IFinanceTransaction[],
+    items: IFinanceOverviewRecentTransactionApiItem[],
     type: TransactionType,
   ) => {
     const isExpense = type === TransactionType.Expense;
@@ -142,7 +142,7 @@ export const FinanceOverviewBottomRow: React.FC<
 
               return (
                 <Box
-                  key={`${type}-${tx.id}-${idx}`}
+                  key={`${type}-${tx.createdAt}-${idx}`}
                   sx={{
                     display: "flex",
                     alignItems: "center",
@@ -295,7 +295,7 @@ export const FinanceOverviewBottomRow: React.FC<
                     }}
                   >
                     Hiển thị {displayedRecentCount} /{" "}
-                    {monthlySummary.transactionCount || totalRecentCount} giao
+                    {monthlySummary.transactionCount} giao
                     dịch trong tháng
                   </Typography>
                 </Box>

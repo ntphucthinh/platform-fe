@@ -51,9 +51,7 @@ export function useFinanceBudgetWorkspace({
   const isMutating = isCreating || isUpdating || isDeleting;
 
   // Check if selected month has a configured budget
-  const hasBudget = Boolean(
-    activeBudget.hasBudget && activeBudget.monthlyLimit > 0,
-  );
+  const hasBudget = activeBudget.id !== undefined;
 
   const handleOpenAddBudgetModal = useCallback(() => {
     setBudgetModalMode("add");

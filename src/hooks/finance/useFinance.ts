@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { FinanceViewTab } from "@/constants/finance";
 import { useFinanceMemberSelection } from "@/hooks/selections/useFinanceMemberSelection";
-import type { IFinanceMember } from "@/types/pages/finance/finance";
+import type { IFinanceMemberSelectionItem } from "@/hooks/selections/useFinanceMemberSelection";
 
 const SELECTED_MEMBER_STORAGE_KEY = "finance_selected_member_id";
 
@@ -36,10 +36,7 @@ export function useFinance() {
   const { data: memberSelections, isLoading: isLoadingMembers } =
     useFinanceMemberSelection();
 
-  const members = useMemo<IFinanceMember[]>(
-    () => memberSelections.map((m) => ({ id: m.id, name: m.name })),
-    [memberSelections],
-  );
+  const members = memberSelections;
 
   const activeMemberId = useMemo<number | null>(() => {
     if (
@@ -51,7 +48,7 @@ export function useFinance() {
     return members[0]?.id ?? null;
   }, [selectedMemberId, members]);
 
-  const activeMember = useMemo<IFinanceMember>(() => {
+  const activeMember = useMemo<IFinanceMemberSelectionItem>(() => {
     if (activeMemberId !== null) {
       const found = members.find((m) => m.id === activeMemberId);
       if (found) return found;

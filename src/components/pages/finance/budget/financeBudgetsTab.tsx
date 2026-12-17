@@ -353,7 +353,7 @@ export const FinanceBudgetsTab: React.FC<FinanceBudgetsTabProps> = ({
         {/* Middle Section: Budget Usage Progress */}
         <BudgetUsageCard
           budget={
-            activeBudget.id !== undefined || activeBudget.hasBudget
+            activeBudget.id !== undefined
               ? activeBudget
               : null
           }

@@ -3,7 +3,6 @@ import { useCustom } from "@refinedev/core";
 import { AppResource } from "@/constants/resources";
 import type {
   IFinanceTransaction,
-  IFinanceTransactionsApiData,
   IFinanceTransactionsApiResponse,
 } from "@/types/pages/finance/finance";
 
@@ -15,7 +14,6 @@ export interface UseFinanceTransactionListOptions {
 
 export interface UseFinanceTransactionListResult {
   transactions: IFinanceTransaction[];
-  monthlyStats?: IFinanceTransactionsApiData["monthlyStats"];
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
@@ -44,22 +42,7 @@ export function useFinanceTransactionList(
     },
   });
 
-  const apiData = useMemo<IFinanceTransactionsApiData | undefined>(() => {
-    const response = (result?.data ?? query.data?.data) as
-      | IFinanceTransactionsApiResponse
-      | IFinanceTransactionsApiData
-      | undefined;
-
-    if (!response) return undefined;
-
-    if ("calendarData" in response) {
-      return response;
-    }
-
-    return response.data && "calendarData" in response.data
-      ? response.data
-      : undefined;
-  }, [result?.data, query.data?.data]);
+  const apiData = result?.data?.data;
 
   const transactions = useMemo<IFinanceTransaction[]>(() => {
     if (!apiData?.calendarData) return [];
@@ -67,14 +50,8 @@ export function useFinanceTransactionList(
     return Object.entries(apiData.calendarData)
       .flatMap(([date, dayData]) =>
         (dayData?.transactions ?? []).map((tx) => ({
-          id: tx.id,
-          memberId: memberId ?? undefined,
-          type: tx.type,
-          amount: tx.amount,
-          category: tx.category,
-          note: tx.note,
+          ...tx,
           date,
-          createdAt: date,
         })),
       )
       .sort((a, b) => {
@@ -82,7 +59,7 @@ export function useFinanceTransactionList(
 
         return dateDiff !== 0 ? dateDiff : b.id - a.id;
       });
-  }, [apiData, memberId]);
+  }, [apiData]);
 
   const refetchQuery = query.refetch;
 
@@ -92,7 +69,6 @@ export function useFinanceTransactionList(
 
   return {
     transactions,
-    monthlyStats: apiData?.monthlyStats,
     isLoading: query.isLoading,
     error: query.error?.message ?? null,
     refetch,

@@ -5,13 +5,13 @@ import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import TrackChangesOutlinedIcon from "@mui/icons-material/TrackChangesOutlined";
 import { FinanceViewTab } from "@/constants/finance";
 import { FinanceMemberSwitcher } from "@/components/pages/finance/common/financeMemberSwitcher";
-import type { IFinanceMember } from "@/types/pages/finance/finance";
+import type { IFinanceMemberSelectionItem } from "@/hooks/selections/useFinanceMemberSelection";
 
 export interface FinanceHeaderTabsProps {
   activeTab: FinanceViewTab;
   onNavigateTab: (tab: FinanceViewTab) => void;
-  members: IFinanceMember[];
-  activeMember: IFinanceMember;
+  members: IFinanceMemberSelectionItem[];
+  activeMember: IFinanceMemberSelectionItem;
   onSelectMember: (id: number) => void;
 }
 

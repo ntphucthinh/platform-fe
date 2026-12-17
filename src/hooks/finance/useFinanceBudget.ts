@@ -3,6 +3,7 @@ import { useCustom } from "@refinedev/core";
 import { AppResource } from "@/constants/resources";
 import type {
   IFinanceBudgetApiData,
+  IFinanceApiResponse,
   IMonthlyBudget,
 } from "@/types/pages/finance/finance";
 import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
@@ -29,7 +30,7 @@ export function useFinanceBudget(
 
   const enabled = Boolean(month && memberId !== null && memberId > 0);
 
-  const { query, result } = useCustom<IFinanceBudgetApiData>({
+  const { query, result } = useCustom<IFinanceApiResponse<IFinanceBudgetApiData>>({
     url: AppResource.FinanceBudgets,
     method: "get",
     meta: {
@@ -45,20 +46,7 @@ export function useFinanceBudget(
     },
   });
 
-  const apiData = useMemo(() => {
-    const response = (result?.data ?? query.data?.data) as
-      | IFinanceBudgetApiData
-      | { data?: IFinanceBudgetApiData }
-      | undefined;
-
-    if (!response) return undefined;
-
-    if ("summary" in response || "budget" in response) {
-      return response as IFinanceBudgetApiData;
-    }
-
-    return response.data;
-  }, [result?.data, query.data?.data]);
+  const apiData = result?.data?.data;
 
   const budget = useMemo<IMonthlyBudget>(() => {
     const rawBudget = apiData?.budget;
@@ -68,7 +56,6 @@ export function useFinanceBudget(
       memberId: rawBudget?.memberId ?? memberId ?? undefined,
       month: apiData?.month || month,
       monthlyLimit: rawBudget?.monthlyLimit ?? 0,
-      hasBudget: (rawBudget?.monthlyLimit ?? 0) > 0,
     };
   }, [apiData, memberId, month]);
 

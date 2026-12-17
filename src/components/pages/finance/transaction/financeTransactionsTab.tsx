@@ -179,12 +179,11 @@ export const FinanceTransactionsTab: React.FC<FinanceTransactionsTabProps> = ({
         initialValues={
           editingTransaction
             ? {
-                memberId:
-                  editingTransaction.memberId ?? activeMemberId ?? undefined,
+                memberId: activeMemberId ?? undefined,
                 type: editingTransaction.type,
                 amount: editingTransaction.amount,
                 category: editingTransaction.category,
-                note: editingTransaction.note,
+                note: editingTransaction.note ?? "",
                 date: editingTransaction.date,
               }
             : undefined
