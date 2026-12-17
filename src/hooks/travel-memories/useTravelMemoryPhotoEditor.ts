@@ -172,10 +172,7 @@ export function useTravelMemoryPhotoEditor({
       .map((file) => ({
         id: Date.now() + Math.floor(Math.random() * 10000),
         imageUrl: registerObjectUrl(URL.createObjectURL(file)),
-        fileName: file.name,
-        fileSize: file.size,
         file,
-        caption: "",
       }));
     if (newPhotos.length) {
       setPhotosByDate((prev) => ({ ...prev, [date]: [...(prev[date] || []), ...newPhotos] }));

@@ -16,7 +16,6 @@ import type {
 } from "@/types/pages/travel-map/travelMap";
 import type {
   ITravelMemory,
-  ITravelMemoryDay,
 } from "@/types/pages/travel-memories/travelMemory";
 import { getPublicImageUrl } from "@/utils/homestayUtils";
 import { countTotalPhotos } from "@/utils/travelMemoryUtils";
@@ -61,26 +60,7 @@ export function mapApiLocationToItem(raw: ILocation): ILocationWithDetails {
     ? raw.memories.map((mem) => {
         const rawCover = mem.coverImage || mem.coverImagePath || "";
         const coverImage = rawCover ? getPublicImageUrl(rawCover) : "";
-        const rawPhotoCount =
-          typeof mem.photoCount === "number"
-            ? mem.photoCount
-            : typeof mem.totalPhotos === "number"
-            ? mem.totalPhotos
-            : 0;
-
-        const days: ITravelMemoryDay[] =
-          Array.isArray(mem.days) && mem.days.length > 0
-            ? mem.days
-            : rawPhotoCount > 0
-            ? [
-                {
-                  date: mem.startDate || "",
-                  photos: Array.from({ length: rawPhotoCount }, (_, idx) => ({
-                    id: idx + 1,
-                  })),
-                },
-              ]
-            : [];
+        const days = Array.isArray(mem.days) ? mem.days : [];
 
         return {
           id: mem.id,
@@ -88,15 +68,13 @@ export function mapApiLocationToItem(raw: ILocation): ILocationWithDetails {
           locationName: mem.locationName ?? locName,
           location: mem.location,
           title: mem.title || "",
-          destination: mem.destination || locName,
-          countryCode: mem.countryCode || raw.countryCode,
+          countryCode: raw.countryCode,
           startDate: mem.startDate || "",
           endDate: mem.endDate || "",
           description: mem.description ?? null,
           coverImagePath: mem.coverImagePath || undefined,
           coverImage,
-          photoCount: rawPhotoCount || countTotalPhotos(days),
-          totalPhotos: rawPhotoCount || countTotalPhotos(days),
+          photoCount: mem.photoCount,
           days,
         };
       })

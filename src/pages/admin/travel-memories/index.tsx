@@ -9,7 +9,7 @@ import { useTravelMemoryList } from "@/hooks/travel-memories/useTravelMemoryList
 import { useDeleteTravelMemory } from "@/hooks/travel-memories/useDeleteTravelMemory";
 import { useTravelMemoryFilters } from "@/hooks/travel-memories/useTravelMemoryFilters";
 import { DeleteConfirmDialog } from "@/components/common/deleteConfirmDialog";
-import { countTotalPhotos } from "@/utils/travelMemoryUtils";
+import { countTotalPhotos, getTravelMemoryLocationName } from "@/utils/travelMemoryUtils";
 import { TravelMemoryFilterBar } from "@/components/pages/travel-memories/travelMemoryFilterBar";
 import { TravelMemoryEmptyState } from "@/components/pages/travel-memories/travelMemoryEmptyState";
 import { TravelMemoryCardList } from "@/components/pages/travel-memories/travelMemoryCardList";
@@ -104,8 +104,8 @@ export const TravelMemoryListPage: React.FC = () => {
     memories.forEach((m) => {
       if (m.locationId) {
         destSet.add(m.locationId);
-      } else if (m.destination?.trim()) {
-        destSet.add(m.destination.trim().toLowerCase());
+      } else if (getTravelMemoryLocationName(m).trim()) {
+        destSet.add(getTravelMemoryLocationName(m).trim().toLowerCase());
       }
     });
     return destSet.size;

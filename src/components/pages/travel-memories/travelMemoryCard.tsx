@@ -21,6 +21,7 @@ import type { ITravelMemory } from "@/types/pages/travel-memories/travelMemory";
 import {
   calculateCalendarDuration,
   countTotalPhotos,
+  getTravelMemoryLocationName,
   formatDateRangeVietnamese,
 } from "@/utils/travelMemoryUtils";
 import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
@@ -206,7 +207,7 @@ export const TravelMemoryCard: React.FC<TravelMemoryCardProps> = ({
             }}
             noWrap
           >
-            {memory.destination}
+            {getTravelMemoryLocationName(memory)}
           </Typography>
         </Box>
 

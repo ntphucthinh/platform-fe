@@ -134,7 +134,7 @@ export function useTravelMemoryForm({
     defaultValues: {
       title: initialData?.title || "",
       locationId: initialLocationId,
-      destination: initialData?.destination || initialData?.locationName || "",
+      destination: initialData?.location?.locationName || initialData?.locationName || "",
       startDate: initialData?.startDate || "",
       endDate: initialData?.endDate || "",
       description: initialData?.description || "",

@@ -174,33 +174,25 @@ export function findRemovedDatesWithPhotos(
   return removed.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export function getTravelMemoryLocationName(memory: ITravelMemory): string {
+  return memory.location?.locationName || memory.locationName || "";
+}
+
 /**
  * Maps/normalizes a Travel Memory response into the standard ITravelMemory model.
  * Resolves public storage image URLs for coverImage and daily photos.
  */
 export function normalizeTravelMemory(raw: ITravelMemory): ITravelMemory {
-  const destination =
-    raw.destination ||
-    raw.location?.locationName ||
-    raw.locationName ||
-    "";
-
-  const countryCode =
-    raw.countryCode ||
-    raw.location?.countryCode ||
-    undefined;
-
   const rawCover = raw.coverImage || raw.coverImagePath || "";
   const coverImage = rawCover ? getPublicImageUrl(rawCover) : "";
 
   return {
     id: raw.id,
     locationId: raw.locationId ?? raw.location?.id,
-    locationName: raw.locationName ?? raw.location?.locationName,
+    locationName: raw.locationName,
     location: raw.location,
     title: raw.title || "",
-    destination,
-    countryCode,
+    countryCode: raw.countryCode,
     startDate: raw.startDate,
     endDate: raw.endDate,
     description: raw.description ?? undefined,
@@ -222,8 +214,6 @@ export function normalizeTravelMemory(raw: ITravelMemory): ITravelMemory {
             imagePath: p.imagePath,
             imageUrl: rawPhoto ? getPublicImageUrl(rawPhoto) : "",
             sortOrder: p.sortOrder,
-            caption: p.caption,
-            altText: p.altText,
           };
         }),
     })),

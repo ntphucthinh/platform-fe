@@ -193,7 +193,7 @@ export const TravelMemoryPhotoLightbox: React.FC<
         <Box
           component="img"
           src={photoSrc}
-          alt={currentPhoto.altText || currentPhoto.caption || "Travel photo"}
+          alt={"Travel photo"}
           onError={handlePhotoError}
           sx={{
             maxWidth: "100%",
@@ -235,24 +235,7 @@ export const TravelMemoryPhotoLightbox: React.FC<
         )}
       </DialogContent>
 
-      {/* Caption footer if exists */}
-      {currentPhoto.caption && (
-        <Box
-          sx={{
-            px: 3,
-            py: 1.5,
-            borderTop: "1px solid rgba(255, 255, 255, 0.1)",
-            textAlign: "center",
-          }}
-        >
-          <Typography
-            variant="body2"
-            sx={{ color: "#CBD5E1", fontStyle: "italic" }}
-          >
-            {currentPhoto.caption}
-          </Typography>
-        </Box>
-      )}
+
     </Dialog>
   );
 };

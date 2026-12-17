@@ -9,6 +9,7 @@ import { DeleteConfirmDialog } from "@/components/common/deleteConfirmDialog";
 import {
   calculateCalendarDuration,
   countTotalPhotos,
+  getTravelMemoryLocationName,
   formatDateRangeVietnamese,
 } from "@/utils/travelMemoryUtils";
 import type { ITravelMemoryPhoto } from "@/types/pages/travel-memories/travelMemory";
@@ -142,7 +143,7 @@ export const TravelMemoryDetailPage: React.FC = () => {
       <TravelMemoryHero
         title={memory.title}
         coverImage={memory.coverImage}
-        destination={memory.destination}
+        destination={getTravelMemoryLocationName(memory)}
         durationLabel={duration.label}
         dateRangeLabel={dateRangeLabel}
         totalPhotos={totalPhotos}

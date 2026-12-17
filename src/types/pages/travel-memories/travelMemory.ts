@@ -7,10 +7,6 @@ export interface ITravelMemoryPhoto {
   memoryDayId?: number;
   imagePath?: string;
   imageUrl?: string;
-  caption?: string;
-  altText?: string;
-  fileName?: string;
-  fileSize?: number;
   sortOrder?: number;
   file?: File;
 }
@@ -36,7 +32,6 @@ export interface ITravelMemory {
   locationName?: string;
   location?: ITravelMemoryLocation;
   title: string;
-  destination: string;
   countryCode?: string;
   startDate: string; // ISO date string 'YYYY-MM-DD'
   endDate: string; // ISO date string 'YYYY-MM-DD'
@@ -44,7 +39,6 @@ export interface ITravelMemory {
   coverImagePath?: string;
   coverImage: string;
   photoCount?: number;
-  totalPhotos?: number;
   days: ITravelMemoryDay[];
 }
 
@@ -125,7 +119,5 @@ export interface IUpdateTravelMemoryPayload extends ITravelMemoryBasePayload {
 
 // Form submit data extending base form schema data
 export interface ITravelMemoryFormSubmitData extends ITravelMemoryFormData {
-  coverImagePath?: string | null;
-  coverImageFile?: File | null;
   days: ITravelMemoryDay[];
 }

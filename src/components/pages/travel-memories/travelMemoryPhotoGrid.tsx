@@ -191,7 +191,7 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
               loading="lazy"
               decoding="async"
               src={resolveSrc(photo.imageUrl)}
-              alt={photo.altText || photo.caption || `Ảnh ${index + 1}`}
+              alt={`Ảnh ${index + 1}`}
               onError={() => markFailed(photo.imageUrl)}
               sx={{
                 position: "absolute",
@@ -311,28 +311,7 @@ export const TravelMemoryPhotoGrid: React.FC<TravelMemoryPhotoGridProps> = ({
               </Tooltip>
             )}
 
-            {/* Bottom small caption if present */}
-            {photo.caption && (
-              <Box
-                sx={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  p: 0.5,
-                  bgcolor: "rgba(15, 23, 42, 0.7)",
-                  color: "#FFFFFF",
-                  fontSize: "0.8125rem",
-                  lineHeight: 1.2,
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  textAlign: "center",
-                }}
-              >
-                {photo.caption}
-              </Box>
-            )}
+
           </Box>
         );
       })}

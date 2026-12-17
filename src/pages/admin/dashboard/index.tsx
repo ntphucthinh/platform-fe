@@ -34,6 +34,7 @@ import { useTravelMemoryList } from "@/hooks/travel-memories/useTravelMemoryList
 import { useHomestayList } from "@/hooks/homestays/useHomestayList";
 import {
   countTotalPhotos,
+  getTravelMemoryLocationName,
   formatDateRangeVietnamese,
   calculateCalendarDuration,
 } from "@/utils/travelMemoryUtils";
@@ -858,7 +859,7 @@ export function DashboardPage() {
                               whiteSpace: "nowrap",
                             }}
                           >
-                            {memory.destination}
+                            {getTravelMemoryLocationName(memory)}
                           </Typography>
                         </Box>
 
