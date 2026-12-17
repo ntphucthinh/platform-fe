@@ -3,9 +3,9 @@ import { useList } from "@refinedev/core";
 import { AppResource } from "@/constants/resources";
 import type {
   IHomestayItem,
-  DbHomestay,
+  IHomestayApiItem,
 } from "@/types/pages/homestay/homestay";
-import { mapDbHomestayToItem } from "@/utils/homestayUtils";
+import { mapApiHomestayToItem } from "@/utils/homestayUtils";
 
 export interface PaginationModel {
   page: number; // 0-based for MUI DataGrid
@@ -46,7 +46,7 @@ export function useHomestayList(
     options?.initialPageSize ?? 10,
   );
 
-  const { query, result } = useList<DbHomestay>({
+  const { query, result } = useList<IHomestayApiItem>({
     resource: AppResource.Homestay,
     pagination: {
       currentPage: page,
@@ -56,7 +56,7 @@ export function useHomestayList(
 
   const data = useMemo(() => {
     const rawList = result?.data ?? [];
-    return rawList.map(mapDbHomestayToItem);
+    return rawList.map(mapApiHomestayToItem);
   }, [result?.data]);
 
   const total = result?.total ?? query.data?.total ?? 0;

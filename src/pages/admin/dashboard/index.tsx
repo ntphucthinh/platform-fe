@@ -43,9 +43,9 @@ import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 interface RecentlyUpdatedItem {
   id: string;
   title: string;
-  type: "homestay" | "itinerary" | "memory";
+  type: "itinerary" | "memory";
   typeLabel: string;
-  typeColor: "primary" | "success" | "info";
+  typeColor: "success" | "info";
   dateDisplay: string;
   rawDate: number;
   targetUrl: string;
@@ -125,26 +125,8 @@ export function DashboardPage() {
       }
     });
 
-    // Homestays
-    homestays.forEach((hs) => {
-      const timeStr = hs.updatedAt || hs.createdAt;
-      if (timeStr) {
-        const parsed = dayjs(timeStr);
-        items.push({
-          id: `hs-${hs.id}`,
-          title: hs.name,
-          type: "homestay",
-          typeLabel: "Homestay",
-          typeColor: "primary",
-          dateDisplay: parsed.isValid() ? parsed.format("DD/MM/YYYY") : timeStr,
-          rawDate: parsed.isValid() ? parsed.valueOf() : 0,
-          targetUrl: `/admin/homestay`,
-        });
-      }
-    });
-
     return items.sort((a, b) => b.rawDate - a.rawDate).slice(0, 5);
-  }, [memories, itineraries, homestays]);
+  }, [memories, itineraries]);
 
   // Summary statistics cards definition
   const summaryCards = [
@@ -977,7 +959,7 @@ export function DashboardPage() {
                 variant="body2"
                 sx={{ color: "text.secondary", mt: 0.25 }}
               >
-                Các mục homestay, lịch trình và kỷ niệm được chỉnh sửa gần nhất.
+                Lịch trình và kỷ niệm được chỉnh sửa gần nhất.
               </Typography>
             </Box>
           </Box>

@@ -67,6 +67,18 @@ export function usePrepareHomestayPayload() {
         }
       }
 
+      const hasMissingImagePath = rooms.some((room) =>
+        (room.imageItems ?? []).some(
+          (image) => !uploadedMap.get(image.id) && !image.imagePath,
+        ),
+      );
+      if (hasMissingImagePath) {
+        return {
+          payload: null,
+          error: "Có ảnh chưa có đường dẫn lưu trữ. Vui lòng tải ảnh lên lại.",
+        };
+      }
+
       const payload = buildHomestayMutationPayload(
         formData,
         uploadedMap,

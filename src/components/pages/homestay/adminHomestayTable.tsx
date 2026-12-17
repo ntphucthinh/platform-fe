@@ -20,6 +20,7 @@ import { CardPagination } from "@/components/ui/pagination/cardPagination";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import type { PaginationModel } from "@/hooks/homestays/useHomestayList";
 import type { IHomestayItem } from "@/types/pages/homestay/homestay";
+import { getHomestayCoverImage } from "@/utils/homestayUtils";
 import { AdminHomestayCard } from "./adminHomestayCard";
 
 function CustomNoRowsOverlay() {
@@ -106,11 +107,7 @@ export const AdminHomestayTable: React.FC<AdminHomestayTableProps> = React.memo(
           sortable: false,
           filterable: false,
           renderCell: ({ row }) => {
-            const firstImage =
-              row.mainImage ||
-              (row.images && row.images.length > 0 && row.images[0]
-                ? row.images[0]
-                : null);
+            const firstImage = getHomestayCoverImage(row);
             return (
               <Box
                 sx={{ display: "flex", alignItems: "center", height: "100%" }}

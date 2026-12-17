@@ -33,11 +33,9 @@ const roomImageItemSchema: ObjectSchema<IRoomFormImageItem> = object().shape({
         !(value instanceof File) ||
         value.size <= MAX_MEDIA_FILE_SIZE_BYTES,
     ),
-  isObjectUrl: boolean().optional(),
   imagePath: string().optional(),
   sortOrder: number().required(),
   isCover: boolean().required(),
-  mediaType: string<"image" | "video">().optional(),
 });
 
 const roomSchema: ObjectSchema<IHomestayRoomFormData> = object().shape({
@@ -64,14 +62,6 @@ const roomSchema: ObjectSchema<IHomestayRoomFormData> = object().shape({
     .nullable()
     .optional(),
   sortOrder: number().required(),
-  images: array()
-    .of(string().required())
-    .max(
-      MAX_ROOM_MEDIA_ITEMS,
-      `Mỗi loại phòng chỉ được phép có tối đa ${MAX_ROOM_MEDIA_ITEMS} hình ảnh.`,
-    )
-    .optional()
-    .default([]),
   imageItems: array()
     .of(roomImageItemSchema)
     .max(

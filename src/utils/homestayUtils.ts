@@ -8,8 +8,7 @@ import {
   type IRoomFormImageItem,
   type IHomestayMutationPayload,
   type HomestayRoom,
-  type HomestayRoomImage,
-  type DbHomestay,
+  type IHomestayApiItem,
 } from "@/types/pages/homestay/homestay";
 
 // ---------------------------------------------------------------------------
@@ -64,32 +63,31 @@ export function getPublicImageUrl(path: string | null | undefined): string {
 // Sorting, Search & Room Helpers
 // ---------------------------------------------------------------------------
 
-export function sortHomestayRooms(
-  rooms?: readonly HomestayRoom[] | null,
-): HomestayRoom[] {
-  if (!rooms || rooms.length === 0) return [];
-  return [...rooms].sort((a, b) => {
-    const orderA = a.sortOrder ?? 0;
-    const orderB = b.sortOrder ?? 0;
-    if (orderA !== orderB) return orderA - orderB;
-    return a.id - b.id;
-  });
-}
-
 export function resolveRoomGalleryMedia(
   activeRoom: HomestayRoom | null,
   fallbackImage: string,
 ): { roomImages: string[]; mainImage: string } {
-  const roomCover = activeRoom?.imageRecords?.find((img) => img.isCover);
-  const hasRoomImages = Boolean(
-    activeRoom && activeRoom.images && activeRoom.images.length > 0,
-  );
-  const roomImages = hasRoomImages ? activeRoom!.images : [fallbackImage];
-  const mainImage = hasRoomImages
-    ? roomCover?.url || roomImages[0]
-    : fallbackImage;
+  const roomImages =
+    activeRoom?.imageRecords.map((image) =>
+      getPublicImageUrl(image.imagePath),
+    ) ?? [];
+  const cover = activeRoom?.imageRecords.find((image) => image.isCover);
+  const mainImage = cover
+    ? getPublicImageUrl(cover.imagePath)
+    : roomImages[0] || fallbackImage;
 
-  return { roomImages, mainImage };
+  return {
+    roomImages: roomImages.length > 0 ? roomImages : [fallbackImage],
+    mainImage,
+  };
+}
+
+export function getHomestayCoverImage(homestay: IHomestayItem): string {
+  const images =
+    homestay.rooms.find((room) => room.imageRecords.length > 0)?.imageRecords ??
+    [];
+  const cover = images.find((image) => image.isCover) ?? images[0];
+  return getPublicImageUrl(cover?.imagePath);
 }
 
 export function normalizeHomestaySearchText(value: string): string {
@@ -139,16 +137,15 @@ export function buildInitialHomestayRooms(
 ): IHomestayRoomFormData[] {
   if (initialData?.rooms && initialData.rooms.length > 0) {
     return initialData.rooms.map((room, rIdx) => {
-      const imageItems: IRoomFormImageItem[] = (room.imageRecords || []).map(
+      const hasCover = room.imageRecords.some((image) => image.isCover);
+      const imageItems: IRoomFormImageItem[] = room.imageRecords.map(
         (img, imgIdx) => ({
           id: `img-${img.id || imgIdx}-${rIdx}-${imgIdx}`,
           imageId: img.id,
-          url: img.url || "",
+          url: getPublicImageUrl(img.imagePath),
           imagePath: img.imagePath,
-          isObjectUrl: false,
-          sortOrder: img.sortOrder || imgIdx + 1,
-          isCover: Boolean(img.isCover || imgIdx === 0),
-          mediaType: img.mediaType,
+          sortOrder: img.sortOrder,
+          isCover: img.isCover || (!hasCover && imgIdx === 0),
         }),
       );
 
@@ -161,8 +158,7 @@ export function buildInitialHomestayRooms(
             ? room.priceAmount
             : null,
         priceUnit: room.priceUnit || PriceUnit.PerRoomPerNight,
-        sortOrder: room.sortOrder || rIdx + 1,
-        images: imageItems.map((img) => img.url),
+        sortOrder: room.sortOrder,
         imageItems,
       };
     });
@@ -175,7 +171,6 @@ export function buildInitialHomestayRooms(
       priceAmount: null,
       priceUnit: PriceUnit.PerRoomPerNight,
       sortOrder: 1,
-      images: [],
       imageItems: [],
     },
   ];
@@ -252,8 +247,7 @@ export function buildHomestayMutationPayload(
             : undefined;
         return {
           ...(imageId ? { id: imageId } : {}),
-          imagePath:
-            uploadedMap.get(img.id) || img.imagePath || img.url || "",
+          imagePath: uploadedMap.get(img.id) || img.imagePath || "",
           sortOrder: img.sortOrder ?? imgIdx + 1,
           isCover: Boolean(img.isCover),
         };
@@ -281,144 +275,28 @@ export function buildHomestayMutationPayload(
 // Response Model Mapper
 // ---------------------------------------------------------------------------
 
-export function mapDbHomestayToItem(dbRow: DbHomestay): IHomestayItem {
-  const rawRooms = dbRow.rooms ?? dbRow.homestayRooms ?? [];
-
-  const sortedRooms = [...rawRooms].sort((a, b) => {
-    const orderA = a.sortOrder ?? 0;
-    const orderB = b.sortOrder ?? 0;
-    if (orderA !== orderB) return orderA - orderB;
-    return a.id - b.id;
-  });
-
-  const rooms: HomestayRoom[] = sortedRooms.map((room) => {
-    const rawImages = room.images ?? room.homestayImages ?? [];
-
-    const sortedImages = [...rawImages].sort((a, b) => {
-      const orderA = a.sortOrder ?? 0;
-      const orderB = b.sortOrder ?? 0;
-      if (orderA !== orderB) return orderA - orderB;
-      return a.id - b.id;
-    });
-
-    const imageRecords: HomestayRoomImage[] = sortedImages.map((img) => {
-      const path = img.imagePath || img.url || "";
-      return {
-        id: img.id,
-        roomId: img.roomId ?? room.id,
-        homestayId: img.homestayId ?? room.homestayId ?? dbRow.id,
-        imagePath: path,
-        sortOrder: img.sortOrder ?? 1,
-        isCover: Boolean(img.isCover),
-        createdAt: img.createdAt,
-        url: img.url || getPublicImageUrl(path),
-        mediaType: img.mediaType,
-      };
-    });
-
-    const images = imageRecords
-      .map((img) => img.url || getPublicImageUrl(img.imagePath))
-      .filter((url): url is string => Boolean(url && url.trim().length > 0));
-
-    const priceAmount =
-      room.priceAmount !== undefined &&
-      room.priceAmount !== null &&
-      !isNaN(Number(room.priceAmount))
-        ? Number(room.priceAmount)
-        : null;
-
-    return {
+export function mapApiHomestayToItem(dbRow: IHomestayApiItem): IHomestayItem {
+  const rooms: HomestayRoom[] = [...dbRow.homestayRooms]
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
+    .map((room) => ({
       id: room.id,
-      homestayId: room.homestayId ?? dbRow.id,
-      name: room.name ?? "",
+      homestayId: room.homestayId,
+      name: room.name,
       description: room.description ?? null,
-      priceAmount,
-      priceUnit: (room.priceUnit as PriceUnit) || null,
-      sortOrder: room.sortOrder ?? 1,
-      createdAt: room.createdAt,
-      updatedAt: room.updatedAt,
-      images,
-      imageRecords,
-    };
-  });
-
-  const allRoomImages: string[] = [];
-  const allImageRecords: HomestayRoomImage[] = [];
-  let detectedCoverUrl: string | null = null;
-
-  rooms.forEach((room) => {
-    room.imageRecords.forEach((imgRec) => {
-      allImageRecords.push(imgRec);
-      const url = imgRec.url || getPublicImageUrl(imgRec.imagePath);
-      if (url) {
-        allRoomImages.push(url);
-        if (imgRec.isCover && !detectedCoverUrl) {
-          detectedCoverUrl = url;
-        }
-      }
-    });
-  });
-
-  const directImages = dbRow.images ?? dbRow.homestayImages ?? [];
-  if (directImages.length > 0 && allImageRecords.length === 0) {
-    directImages.forEach((img) => {
-      const path = img.imagePath || img.url || "";
-      const isCover = Boolean(img.isCover);
-      const url = img.url || getPublicImageUrl(path);
-      if (url) {
-        allRoomImages.push(url);
-        allImageRecords.push({
-          id: img.id,
-          roomId: img.roomId ?? 0,
-          homestayId: img.homestayId ?? dbRow.id,
-          imagePath: path,
-          sortOrder: img.sortOrder ?? 1,
-          isCover,
-          createdAt: img.createdAt,
-          url,
-          mediaType: img.mediaType,
-        });
-        if (isCover && !detectedCoverUrl) {
-          detectedCoverUrl = url;
-        }
-      }
-    });
-  }
-
-  const representativePrice =
-    rooms.length > 0
-      ? formatRoomPrice(rooms[0].priceAmount, rooms[0].priceUnit)
-      : "Chưa cập nhật giá";
-
-  const firstRoom = rooms[0];
-  const firstRoomCover = firstRoom?.imageRecords.find((img) => img.isCover);
-  const mainImage =
-    firstRoomCover?.url ||
-    (firstRoomCover ? getPublicImageUrl(firstRoomCover.imagePath) : null) ||
-    detectedCoverUrl ||
-    (firstRoom?.images && firstRoom.images.length > 0
-      ? firstRoom.images[0]
-      : null) ||
-    (allRoomImages.length > 0 ? allRoomImages[0] : "") ||
-    "";
-
-  const images =
-    firstRoom?.images && firstRoom.images.length > 0
-      ? firstRoom.images
-      : allRoomImages;
+      priceAmount: room.priceAmount ?? null,
+      priceUnit: room.priceUnit ?? null,
+      sortOrder: room.sortOrder,
+      imageRecords: [...room.homestayImages].sort(
+        (a, b) => a.sortOrder - b.sortOrder || a.id - b.id,
+      ),
+    }));
 
   return {
     id: dbRow.id,
-    name: dbRow.name ?? "",
-    address: dbRow.address ?? dbRow.location ?? "",
+    name: dbRow.name,
+    address: dbRow.address,
     description: dbRow.description ?? null,
-    price: representativePrice,
     googleMapsUrl: dbRow.googleMapsUrl ?? null,
     rooms,
-    images,
-    imageRecords: allImageRecords,
-    mainImage,
-    createdAt: dbRow.createdAt,
-    updatedAt: dbRow.updatedAt,
   };
 }

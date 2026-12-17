@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useOne } from "@refinedev/core";
 import { AppResource } from "@/constants/resources";
-import type { IHomestayItem, DbHomestay } from "@/types/pages/homestay/homestay";
-import { mapDbHomestayToItem } from "@/utils/homestayUtils";
+import type { IHomestayItem, IHomestayApiItem } from "@/types/pages/homestay/homestay";
+import { mapApiHomestayToItem } from "@/utils/homestayUtils";
 
 export interface UseHomestayDetailResult {
   data: IHomestayItem | null;
@@ -20,7 +20,7 @@ export function useHomestayDetail(
   const numericId = id ? Number(id) : NaN;
   const isValidId = !isNaN(numericId) && numericId > 0;
 
-  const { query, result } = useOne<DbHomestay>({
+  const { query, result } = useOne<IHomestayApiItem>({
     resource: AppResource.Homestay,
     id: isValidId ? numericId : "",
     queryOptions: {
@@ -30,7 +30,7 @@ export function useHomestayDetail(
 
   const data = useMemo(() => {
     if (!isValidId || !result) return null;
-    return mapDbHomestayToItem(result);
+    return mapApiHomestayToItem(result);
   }, [isValidId, result]);
 
   const refetch = async () => {

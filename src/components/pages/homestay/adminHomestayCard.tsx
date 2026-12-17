@@ -21,6 +21,7 @@ import { getFilledSemanticColors } from "@/theme/semanticColors";
 import type { IHomestayItem } from "@/types/pages/homestay/homestay";
 import { formatRoomPrice } from "@/constants/homestay";
 import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
+import { getHomestayCoverImage } from "@/utils/homestayUtils";
 
 export interface AdminHomestayCardProps {
   homestay: IHomestayItem;
@@ -35,9 +36,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const rawCover =
-    homestay.mainImage ||
-    (homestay.images && homestay.images.length > 0 ? homestay.images[0] : null);
+  const rawCover = getHomestayCoverImage(homestay);
   const {
     src: coverImage,
     isFallback: isNoCover,
@@ -52,7 +51,7 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
   );
   const priceDisplay = roomWithPrice
     ? formatRoomPrice(roomWithPrice.priceAmount, roomWithPrice.priceUnit)
-    : homestay.price;
+    : "Chưa cập nhật giá";
 
   return (
     <Card
@@ -97,26 +96,6 @@ export const AdminHomestayCard: React.FC<AdminHomestayCardProps> = ({
             bgcolor: "action.hover",
           }}
         />
-
-        {/* Featured Tag */}
-        {homestay.featured && (
-          <Chip
-            label="Nổi Bật"
-            size="small"
-            sx={{
-              position: "absolute",
-              top: { xs: 5, sm: 8 },
-              left: { xs: 5, sm: 8 },
-              bgcolor: "rgba(15, 23, 42, 0.85)",
-              color: "#F8FAFC",
-              backdropFilter: "blur(4px)",
-              fontWeight: 700,
-              fontSize: { xs: "0.75rem", sm: "0.75rem" },
-              height: { xs: 18, sm: 22 },
-              borderRadius: "4px",
-            }}
-          />
-        )}
 
         {/* Google Maps Chip */}
         {mapUrl && (

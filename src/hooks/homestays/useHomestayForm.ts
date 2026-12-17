@@ -122,11 +122,6 @@ export function useHomestayForm({
         sortOrder: idx + 1,
       }));
       setValue(`rooms.${index}.imageItems`, normalized, { shouldDirty: true });
-      setValue(
-        `rooms.${index}.images`,
-        normalized.map((img) => img.url),
-        { shouldDirty: true },
-      );
     },
     [setValue],
   );
@@ -150,7 +145,6 @@ export function useHomestayForm({
       priceAmount: null,
       priceUnit: PriceUnit.PerRoomPerNight,
       sortOrder: currentRooms.length + 1,
-      images: [],
       imageItems: [],
     });
   };
@@ -170,7 +164,7 @@ export function useHomestayForm({
     if (roomToDeleteIndex === null) return;
     const targetRoom = getValues(`rooms.${roomToDeleteIndex}`);
     (targetRoom?.imageItems ?? []).forEach((item) => {
-      if (item.isObjectUrl && item.url) {
+      if (item.url.startsWith("blob:")) {
         URL.revokeObjectURL(item.url);
         createdObjectUrlsRef.current.delete(item.url);
       }
@@ -278,10 +272,8 @@ export function useHomestayForm({
         id: `file-${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
         url: objectUrl,
         file,
-        isObjectUrl: true,
         sortOrder: currentImages.length + newItems.length + 1,
         isCover: currentImages.length === 0 && newItems.length === 0,
-        mediaType: fileTypeLower.startsWith("video/") ? "video" : "image",
       });
     });
 
@@ -349,7 +341,7 @@ export function useHomestayForm({
     setFormError(null);
     const currentImages = getValues(`rooms.${index}.imageItems`) ?? [];
     const itemToRemove = currentImages.find((img) => img.id === imageId);
-    if (itemToRemove?.isObjectUrl) {
+    if (itemToRemove?.url.startsWith("blob:")) {
       URL.revokeObjectURL(itemToRemove.url);
       createdObjectUrlsRef.current.delete(itemToRemove.url);
     }
@@ -404,7 +396,6 @@ export function useHomestayForm({
               : Number(room.priceAmount),
           priceUnit: room.priceUnit || null,
           sortOrder: room.sortOrder ?? rIdx + 1,
-          images: items.map((img) => img.url),
           imageItems: items,
         };
       },

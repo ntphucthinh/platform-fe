@@ -18,6 +18,7 @@ import type { IRoomFormImageItem } from "@/types/pages/homestay/homestay";
 import {
   HOMESTAY_MEDIA_INPUT_ACCEPT,
   MAX_ROOM_MEDIA_ITEMS,
+  isVideoMedia,
 } from "@/constants/homestay";
 
 export interface HomestayRoomMediaSectionProps {
@@ -201,7 +202,8 @@ export const HomestayRoomMediaSection: React.FC<
                   },
                 }}
               >
-                {img.mediaType === "video" ? (
+                {img.file?.type.startsWith("video/") ||
+                isVideoMedia(img.imagePath ?? img.url) ? (
                   <Box
                     component="video"
                     src={img.url}

@@ -49,12 +49,6 @@ export const VALID_HOMESTAY_MEDIA_TYPES: readonly string[] = [
 export const HOMESTAY_MEDIA_INPUT_ACCEPT =
   "image/png,image/jpeg,image/webp,image/jpg,video/mp4,video/webm,video/quicktime,video/ogg";
 
-export const HomestayStatus = {
-  Active: "Active",
-  Maintenance: "Maintenance",
-  Inactive: "Inactive",
-} as const;
-
 export const PRICE_UNIT_LABELS: Record<PriceUnit, string> = {
   [PriceUnit.PerRoomPerNight]: "Đêm / phòng",
   [PriceUnit.PerHousePerNight]: "Đêm / căn",

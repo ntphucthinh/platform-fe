@@ -2,12 +2,7 @@ import { useState, useCallback } from "react";
 import { useCreate } from "@refinedev/core";
 import { getErrorMessage } from "@/hooks/common/useCustomOpenNotification";
 import { AppResource } from "@/constants/resources";
-import type {
-  IHomestayFormData,
-  IHomestayItem,
-  DbHomestay,
-} from "@/types/pages/homestay/homestay";
-import { mapDbHomestayToItem } from "@/utils/homestayUtils";
+import type { IHomestayFormData } from "@/types/pages/homestay/homestay";
 import { usePrepareHomestayPayload } from "./usePrepareHomestayPayload";
 
 export interface UseCreateHomestayResult {
@@ -15,7 +10,6 @@ export interface UseCreateHomestayResult {
     formData: IHomestayFormData,
     onProgress?: (completed: number, total: number) => void,
   ) => Promise<{
-    data: IHomestayItem | null;
     error: string | null;
     rawError?: unknown;
   }>;
@@ -28,7 +22,7 @@ export interface UseCreateHomestayResult {
  */
 export function useCreateHomestay(): UseCreateHomestayResult {
   const { preparePayload, isUploading } = usePrepareHomestayPayload();
-  const { mutateAsync: createMutate, mutation } = useCreate<DbHomestay>({
+  const { mutateAsync: createMutate, mutation } = useCreate<{ message: string }>({
     successNotification: false,
     errorNotification: false,
   });
@@ -49,25 +43,21 @@ export function useCreateHomestay(): UseCreateHomestayResult {
 
         if (prepError || !payload) {
           setError(prepError);
-          return { data: null, error: prepError };
+          return { error: prepError };
         }
 
-        const response = await createMutate({
+        await createMutate({
           resource: AppResource.Homestay,
           values: payload,
           successNotification: false,
           errorNotification: false,
         });
 
-        const createdItem = response.data
-          ? mapDbHomestayToItem(response.data)
-          : null;
-
-        return { data: createdItem, error: null };
+        return { error: null };
       } catch (err: unknown) {
         const message = getErrorMessage(err, "Lỗi khi tạo homestay.");
         setError(message);
-        return { data: null, error: message, rawError: err };
+        return { error: message, rawError: err };
       }
     },
     [preparePayload, createMutate],

@@ -5,7 +5,6 @@ import {
   Typography,
   Grid,
   Button,
-  Chip,
   Breadcrumbs,
   Link as MuiLink,
   CircularProgress,
@@ -153,14 +152,6 @@ export const HomestayDetailPage: React.FC = () => {
               >
                 {homestay.name}
               </Typography>
-              {homestay.featured && (
-                <Chip
-                  label="Homestay Nổi Bật"
-                  color="primary"
-                  size="small"
-                  sx={{ fontWeight: 700, borderRadius: "6px" }}
-                />
-              )}
             </Box>
 
             <Box

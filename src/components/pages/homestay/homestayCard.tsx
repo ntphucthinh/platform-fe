@@ -5,7 +5,6 @@ import {
   CardContent,
   Typography,
   Box,
-  Chip,
   Button,
 } from "@mui/material";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
@@ -16,6 +15,7 @@ import type { IHomestayItem } from "@/types/pages/homestay/homestay";
 
 import { formatRoomPrice } from "@/constants/homestay";
 import { useThemeImageSrc } from "@/hooks/common/useDefaultNoImage";
+import { getHomestayCoverImage } from "@/utils/homestayUtils";
 
 export interface HomestayCardProps {
   homestay: IHomestayItem;
@@ -23,9 +23,7 @@ export interface HomestayCardProps {
 
 export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
   const navigate = useNavigate();
-  const rawCover =
-    homestay.mainImage ||
-    (homestay.images && homestay.images.length > 0 ? homestay.images[0] : null);
+  const rawCover = getHomestayCoverImage(homestay);
   const coverSrc = rawCover && rawCover.trim() !== "" ? rawCover : null;
   const {
     src: currentCover,
@@ -109,25 +107,6 @@ export const HomestayCard: React.FC<HomestayCardProps> = ({ homestay }) => {
           }}
         />
 
-        {/* Featured Tag */}
-        {homestay.featured && (
-          <Chip
-            label="Nổi Bật"
-            size="small"
-            sx={{
-              position: "absolute",
-              top: 14,
-              left: 14,
-              bgcolor: "rgba(15, 23, 42, 0.85)",
-              color: "#F8FAFC",
-              backdropFilter: "blur(6px)",
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              borderRadius: "8px",
-              height: 26,
-            }}
-          />
-        )}
       </Box>
 
       {/* Content */}
