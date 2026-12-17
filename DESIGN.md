@@ -21,9 +21,12 @@ typography:
   fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif"
 rounded:
   sm: "4px"
+  compact: "6px"
   md: "8px"
+  soft: "10px"
   lg: "12px"
   xl: "14px"
+  panel: "16px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -60,28 +63,30 @@ This design system governs the administrative interface for managing homestays, 
 - **Primary Typeface**: `Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`.
 - **Headings**: Semi-bold (`fontWeight: 600`), tight line heights, natural letter-spacing.
 - **Body & Labels**: `0.875rem` to `1rem` base sizes. Form labels and table cells maintain consistent 1.4375em line heights.
-- **Captions & Metadata**: `0.75rem` (`fontWeight: 500`) for helper texts and badges.
+- **Captions & Metadata**: `0.8125rem` (13px) for captions and helper text. Compact badges may use `0.75rem` (12px); keep supporting labels at 13px or above.
 
 ## Layout
 - **Admin Shell**: Responsive `AdminLayout` featuring:
   - Sticky header (`MuiAppBar`) with subtle gradient `#58AAF8` → `#2589F2`.
   - Permanent sidebar drawer on desktop (`md+`), collapsible drawer on mobile.
   - Page title context managed via `<HeaderTitle>`.
-- **Grid Structure**: 12-column responsive MUI `Grid` with standardized spacing (`gap: 2` to `2.5`).
+- **Page Layout**: MUI Grid and flex layouts adapt cards, filters, and forms to the available width. The admin shell uses compact spacing on mobile; wide data tables retain horizontal scrolling within their own container.
 
 ## Elevation & Depth
 - **Restraint Over Drama**: Flat surfaces with subtle borders (`1px solid #E2E8F0` or `#E7ECF2`).
-- **Cards**: Subtle box shadow `0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03)` with no border.
+- **Cards**: White surfaces use subtle borders, the shared low shadow `0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03)`, or both when a section needs separation. Dark cards use restrained borders and tonal contrast.
 - **Dialogs & Modals**: Soft elevation 24 with backdrop blur.
 
 ## Shapes
 - **Standard Radius**: `8px` (`borderRadius: 8`) for buttons, form inputs (`MuiOutlinedInput`, `DatePicker`), chips, and table containers.
-- **Cards & Dialogs**: `12px` to `14px` for prominent content cards and image previews.
+- **Compact Details**: `6px` for small controls and badges; `10px` for nested panels and controls that need a softer edge.
+- **Cards & Panels**: `12px` to `14px` for ordinary cards and dialogs; `16px` for prominent dashboard panels and itinerary preview surfaces. Use these values by component role rather than treating every radius as interchangeable.
 
 ## Components
 - **Buttons**: Flat design, `textTransform: 'none'`, `fontWeight: 600`, zero default shadow.
 - **Form Controls**: Outlined inputs standardized at `50px` height (`MuiOutlinedInput`, `TextField`, `DatePicker`), matching border radius of `8px`.
-- **DataGrid Tables**: Reusable `tableSx` styling with clean zebra/hover states, sticky pagination, and customized empty states.
+- **DataGrid Tables**: Reuse `tableSx` for 13px uppercase column labels, row hover feedback, compact pagination, horizontal scrolling, and customized empty states. Rows use plain surfaces separated by subtle dividers.
+- **Long Forms**: Group related fields into clear sections. On narrow screens, keep essential submit and cancel actions accessible when a form extends beyond the viewport.
 - **Badges & Chips**: Soft pastel backgrounds (`#EFF6FF` for blue chips, `#F8FAFC` for neutral) with high-contrast text.
 
 ## Do's and Don'ts
