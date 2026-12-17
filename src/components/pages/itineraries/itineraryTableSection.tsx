@@ -97,7 +97,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
                 <Avatar
                   variant="rounded"
                   src={resolveSrc(row.coverImage)}
-                  alt={row.title}
+                  alt={row.itineraryName}
                   slotProps={{
                     img: {
                       onError: () => markFailed(row.coverImage),
@@ -122,7 +122,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
                       lineHeight: 1.3,
                     }}
                   >
-                    {row.title}
+                    {row.itineraryName}
                   </Typography>
                   <Typography
                     noWrap
@@ -229,7 +229,7 @@ export const ItineraryTableSection: React.FC<ItineraryTableSectionProps> =
                     <Button
                       variant="outlined"
                       color="primary"
-                      aria-label={`Xuất lịch trình ${row.title}`}
+                      aria-label={`Xuất lịch trình ${row.itineraryName}`}
                       disabled={exportingId !== null}
                       onClick={() => onExport(row)}
                       sx={(theme) => ({

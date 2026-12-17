@@ -117,7 +117,7 @@ export const LocationDetailItineraries: React.FC<
                   mb: 0.5,
                 }}
               >
-                {it.title}
+                {it.itineraryName}
               </Typography>
 
               {it.description && (

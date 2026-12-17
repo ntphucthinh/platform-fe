@@ -3,6 +3,7 @@ import { Box, Typography, Tooltip } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
+import { getItineraryActivityLabel } from '@/constants/itinerary'
 import type { IItineraryActivity } from '@/types/pages/itineraries/itinerary'
 import {
   getActivityCategoryStyle,
@@ -19,7 +20,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
   activity,
 }) => {
   const { resolveSrc, markFailed, isFallback } = useThemeImageFallback()
-  const colors = getActivityCategoryStyle(activity.category || activity.type)
+  const colors = getActivityCategoryStyle(activity.activityCategory)
 
   return (
     <Box
@@ -84,10 +85,10 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                   color: 'text.primary',
                 }}
               >
-                {activity.time}
+                {activity.startTime}
               </Typography>
 
-              {activity.duration && (
+              {activity.durationMinutes && (
                 <Typography
                   sx={{
                     color: 'text.secondary',
@@ -95,11 +96,11 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                     fontWeight: 500,
                   }}
                 >
-                  ({formatMinutesToDuration(activity.duration) || activity.duration})
+                  ({formatMinutesToDuration(activity.durationMinutes) || activity.durationMinutes})
                 </Typography>
               )}
 
-              {activity.type && (
+              {activity.activityCategory && (
                 <Box
                   component="span"
                   sx={{
@@ -116,14 +117,14 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                     alignItems: 'center',
                   }}
                 >
-                  {activity.type}
+                  {getItineraryActivityLabel(activity.activityCategory)}
                 </Box>
               )}
             </Box>
 
             {/* Right: Location */}
             {activity.location &&
-              (activity.mapUrl ? (
+              (activity.googleMapsUrl ? (
                 <Tooltip
                   title="Mở địa điểm trên Google Maps (tab mới)"
                   arrow
@@ -131,7 +132,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                 >
                   <Box
                     component="a"
-                    href={activity.mapUrl}
+                    href={activity.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     sx={(theme) => ({

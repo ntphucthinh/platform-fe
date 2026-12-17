@@ -1,5 +1,5 @@
 import { isDefaultNoImage } from "@/constants/homestay";
-import { ITINERARY_ACTIVITY_CATEGORIES } from "@/constants/itinerary";
+import { getItineraryActivityCategory } from "@/constants/itinerary";
 import type { ITravelLocationSelectionItem } from "@/hooks/selections/useTravelLocationSelection";
 import type { ITravelThemeSelectionItem } from "@/hooks/selections/useTravelThemeSelection";
 import type {
@@ -8,17 +8,11 @@ import type {
   IItineraryActivity,
   IItineraryDay,
   IItineraryFormData,
-  IItineraryGalleryImage,
   IItineraryMutationDayPayload,
   IItineraryMutationPayload,
   IItineraryTheme,
-  ItineraryActivityType,
   ITravelItinerary,
 } from "@/types/pages/itineraries/itinerary";
-import {
-  formatMinutesToDuration,
-  parseDurationToMinutes,
-} from "./itineraryUtils";
 
 export const DEFAULT_ITINERARY_SUITABLE_FOR = "Cặp đôi, nhóm bạn, gia đình";
 
@@ -37,7 +31,7 @@ export function createEmptyActivityModalState(
     activityIndex: null,
     time: "08:00",
     title: "",
-    type: null,
+    activityCategory: null,
     duration: "60",
     location: "",
     mapUrl: "",
@@ -234,27 +228,19 @@ export function buildActivityModalFromExisting(
   actIndex: number,
   act: IItineraryActivity,
 ): ActivityModalState {
-  const actTypeLower = (act.type || "").trim().toLowerCase();
-  const actCatLower = (act.category || "").trim().toLowerCase();
-  const matchedCategory = ITINERARY_ACTIVITY_CATEGORIES.find(
-    (c) =>
-      c.label.toLowerCase() === actTypeLower ||
-      c.value.toLowerCase() === actCatLower,
-  );
+  const category = getItineraryActivityCategory(act.activityCategory);
   const hasValidActImage = !isDefaultNoImage(act.image);
 
   return {
     open: true,
     dayIndex,
     activityIndex: actIndex,
-    time: act.time || "08:00",
+    time: act.startTime || "08:00",
     title: act.title || "",
-    type: (matchedCategory?.label ||
-      act.type ||
-      "Tham quan") as ItineraryActivityType,
-    duration: parseDurationToMinutes(act.duration) || "60",
+    activityCategory: category ?? null,
+    duration: String(act.durationMinutes ?? 60),
     location: act.location || "",
-    mapUrl: act.mapUrl || "",
+    mapUrl: act.googleMapsUrl || "",
     description: act.description || "",
     notes: act.notes || "",
     image: hasValidActImage ? act.image : "",
@@ -267,17 +253,7 @@ export function buildSavedActivityFromModal(
   modal: ActivityModalState,
   existingId?: number,
 ): IItineraryActivity {
-  const formattedDuration =
-    formatMinutesToDuration(modal.duration) ||
-    (modal.duration ? `${modal.duration} phút` : "1 giờ");
   const numMinutes = parseInt(modal.duration, 10);
-
-  const typeLower = (modal.type || "").trim().toLowerCase();
-  const matchedCategory = ITINERARY_ACTIVITY_CATEGORIES.find(
-    (c) =>
-      c.label.toLowerCase() === typeLower ||
-      c.value.toLowerCase() === typeLower,
-  );
 
   const hasActImage = !isDefaultNoImage(modal.image);
   const trimmedTime = modal.time.trim();
@@ -285,19 +261,12 @@ export function buildSavedActivityFromModal(
 
   return {
     id: existingId || Date.now(),
-    time: trimmedTime,
     startTime: trimmedTime,
     title: modal.title.trim(),
-    type: (matchedCategory?.label ||
-      modal.type ||
-      "Tham quan") as ItineraryActivityType,
-    category: matchedCategory?.value,
-    activityCategory: matchedCategory?.value,
-    duration: formattedDuration,
+    activityCategory: modal.activityCategory,
     durationMinutes:
-      !isNaN(numMinutes) && numMinutes > 0 ? numMinutes : undefined,
+      !isNaN(numMinutes) && numMinutes > 0 ? numMinutes : null,
     location: modal.location.trim(),
-    mapUrl: trimmedMapUrl,
     googleMapsUrl: trimmedMapUrl,
     description: modal.description.trim(),
     notes: modal.notes.trim(),
@@ -311,7 +280,6 @@ export function buildItinerarySubmitInput(
   values: IItineraryFormData,
   selectedLocation: { label: string; value: string | number } | null,
   resolvedThemeIds: number[],
-  initialFeaturedImages?: IItineraryGalleryImage[],
 ): ICreateItineraryInput {
   const formDays = values.days || [];
   const resolvedLocationId =
@@ -324,18 +292,11 @@ export function buildItinerarySubmitInput(
     .filter(Boolean);
 
   const hasValidCoverImage = !isDefaultNoImage(values.coverImage);
-  const finalDays = formDays.length;
-  const finalNights = Math.max(0, finalDays - 1);
 
   return {
     title: values.title.trim(),
-    destination: (values.destination || "").trim(),
     locationId: resolvedLocationId,
-    durationDays: finalDays,
-    durationNights: finalNights,
-    duration: `${finalDays} ngày ${finalNights} đêm`,
     description: (values.description || "").trim(),
-    coverImage: hasValidCoverImage ? values.coverImage : "",
     coverImagePath: hasValidCoverImage
       ? (values.coverImagePath ?? null)
       : null,
@@ -343,18 +304,9 @@ export function buildItinerarySubmitInput(
       ? (values.coverImageFile ?? null)
       : null,
     suitableFor: values.suitableFor,
-    themes: values.themes || [],
     themeIds: resolvedThemeIds,
     days: formDays,
     travelTips: tips,
-    featuredImages: initialFeaturedImages || [
-      {
-        id: 1,
-        title: values.title.trim(),
-        url: hasValidCoverImage ? values.coverImage : "",
-        caption: (values.destination || values.title || "").trim(),
-      },
-    ],
   };
 }
 
@@ -382,8 +334,8 @@ export function buildLivePreviewItinerary(params: {
     locationId:
       params.locationId ??
       (params.selectedLocation ? Number(params.selectedLocation.value) : null),
-    title: params.title || "Lịch trình chưa đặt tên",
-    destination: params.destination || "Địa điểm chưa xác định",
+    itineraryName: params.title || "Lịch trình chưa đặt tên",
+    locationName: params.destination || "Địa điểm chưa xác định",
     duration: `${livePreviewDays} ngày ${livePreviewNights} đêm`,
     durationDays: livePreviewDays,
     durationNights: livePreviewNights,
@@ -391,7 +343,10 @@ export function buildLivePreviewItinerary(params: {
       params.description || "Mô tả tổng quan hành trình đang được cập nhật.",
     coverImage: cleanCover,
     suitableFor: params.suitableFor,
-    themes: params.themes,
+    themes: params.themes.map((name) => ({
+      id: params.initialData?.themes.find((theme) => theme.name === name)?.id ?? 0,
+      name,
+    })),
     days: params.days,
     featuredImages: params.initialData?.featuredImages || [
       {
@@ -456,31 +411,16 @@ export function buildItineraryMutationPayload(
         ? (uploadedActImages.get(actKey) ?? null)
         : (act.imagePath || null);
 
-      const rawCat = (
-        act.activityCategory ||
-        act.category ||
-        act.type ||
-        ""
-      )
-        .trim()
-        .toLowerCase();
-      const matchedCat = ITINERARY_ACTIVITY_CATEGORIES.find(
-        (c) =>
-          c.value.toLowerCase() === rawCat ||
-          c.label.toLowerCase() === rawCat,
-      );
-      const activityCategory = matchedCat ? matchedCat.value : null;
+      const activityCategory = getItineraryActivityCategory(act.activityCategory) ?? null;
 
       const rawMinutes =
         act.durationMinutes !== undefined && act.durationMinutes !== null
           ? Number(act.durationMinutes)
-          : act.duration
-            ? Number(parseDurationToMinutes(act.duration))
-            : NaN;
+          : NaN;
       const durationMinutes =
         !isNaN(rawMinutes) && rawMinutes >= 1 ? Math.round(rawMinutes) : null;
 
-      const rawTime = (act.startTime || act.time || "08:00").trim();
+      const rawTime = (act.startTime || "08:00").trim();
       const startTime = rawTime.length >= 5 ? rawTime.slice(0, 5) : rawTime;
 
       return {
@@ -490,7 +430,7 @@ export function buildItineraryMutationPayload(
         activityCategory,
         durationMinutes,
         location: act.location?.trim() || null,
-        googleMapsUrl: (act.googleMapsUrl || act.mapUrl || "").trim() || null,
+        googleMapsUrl: act.googleMapsUrl?.trim() || null,
         description: act.description?.trim() || null,
         notes: act.notes?.trim() || null,
         imagePath: actImagePath,

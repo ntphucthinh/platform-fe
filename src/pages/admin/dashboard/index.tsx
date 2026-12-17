@@ -113,7 +113,7 @@ export function DashboardPage() {
         ]);
         items.push({
           id: `it-${it.id}`,
-          title: it.title,
+          title: it.itineraryName,
           type: "itinerary",
           typeLabel: "Lịch trình",
           typeColor: "success",

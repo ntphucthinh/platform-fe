@@ -80,7 +80,7 @@ export const ItineraryListPage: React.FC = () => {
       if (exportingId !== null) return;
       setExportingId(item.id);
       try {
-        const result = await exportItinerary(item.id, item.title);
+        const result = await exportItinerary(item.id, item.itineraryName);
         if (result.success) {
           showSuccess("Xuất lịch trình thành công.");
         } else {

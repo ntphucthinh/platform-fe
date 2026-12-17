@@ -76,18 +76,18 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
       >
         <ItineraryHero
           coverImage={itinerary.coverImage}
-          destination={itinerary.destination}
-          title={itinerary.title}
+          destination={itinerary.locationName || undefined}
+          title={itinerary.itineraryName}
           duration={durationLabel}
           description={itinerary.description}
         />
 
         <ItineraryInfoPanel
           duration={durationLabel}
-          destination={itinerary.destination}
+          destination={itinerary.locationName || undefined}
           suitableFor={itinerary.suitableFor || DEFAULT_ITINERARY_SUITABLE_FOR}
           totalActivities={totalActivities}
-          themes={itinerary.themes}
+          themes={itinerary.themes.map((theme) => theme.name)}
         />
       </Box>
 

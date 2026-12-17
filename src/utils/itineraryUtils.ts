@@ -1,47 +1,24 @@
 import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
 import { getPublicImageUrl } from "@/utils/homestayUtils";
 import {
-  ITINERARY_ACTIVITY_CATEGORIES,
   ItineraryActivityCategory,
   ITINERARY_CATEGORY_COLORS,
+  getItineraryActivityCategory,
 } from "@/constants/itinerary";
 import type {
   IItineraryListItem,
   ITravelItinerary,
-  ItineraryActivityType,
 } from "@/types/pages/itineraries/itinerary";
 
 /**
  * Lấy style màu sắc (bg, text, border) cho loại hoạt động lịch trình.
  */
-export function getActivityCategoryStyle(categoryOrType: string | undefined): {
+export function getActivityCategoryStyle(category: ItineraryActivityCategory | null | undefined): {
   bg: string;
   text: string;
   border: string;
 } {
-  if (!categoryOrType) {
-    return ITINERARY_CATEGORY_COLORS[ItineraryActivityCategory.Other];
-  }
-
-  const trimmed = categoryOrType.trim();
-
-  // 1. Kiểm tra trực tiếp theo enum value trong ITINERARY_CATEGORY_COLORS
-  if (trimmed in ITINERARY_CATEGORY_COLORS) {
-    return ITINERARY_CATEGORY_COLORS[trimmed as ItineraryActivityCategory];
-  }
-
-  // 2. Tra cứu theo value hoặc label định nghĩa trong ITINERARY_ACTIVITY_CATEGORIES
-  const matched = ITINERARY_ACTIVITY_CATEGORIES.find(
-    (c) =>
-      c.value === trimmed ||
-      c.label.toLowerCase() === trimmed.toLowerCase(),
-  );
-
-  if (matched) {
-    return ITINERARY_CATEGORY_COLORS[matched.value];
-  }
-
-  return ITINERARY_CATEGORY_COLORS[ItineraryActivityCategory.Other];
+  return ITINERARY_CATEGORY_COLORS[category ?? ItineraryActivityCategory.Other];
 }
 
 /**
@@ -144,17 +121,14 @@ export function parseDurationToMinutes(
 
 /**
  * Maps raw backend item from GET /itineraries to frontend IItineraryListItem.
- * Handles both backend schema (itineraryName, locationName, coverImagePath)
- * and legacy/mock schema (title, destination, coverImage).
+ * Converts backend fields into image URLs used by the UI.
  */
 export function mapApiItineraryListItem(
   raw: IItineraryListItem | Record<string, unknown>,
 ): IItineraryListItem {
   const id = Number(raw.id || 0);
-  const itineraryName = (raw.itineraryName as string) || (raw.title as string) || "";
-  const title = itineraryName;
-  const locationName = (raw.locationName as string) || (raw.destination as string) || "";
-  const destination = locationName;
+  const itineraryName = (raw.itineraryName as string) || "";
+  const locationName = (raw.locationName as string) || "";
   const locationId =
     raw.locationId !== undefined && raw.locationId !== null
       ? Number(raw.locationId)
@@ -180,18 +154,14 @@ export function mapApiItineraryListItem(
     locationId,
     locationName,
     itineraryName,
-    title,
-    destination,
     duration,
     durationDays,
     durationNights,
-    daysCount: durationDays,
     activityCount,
     updatedAt,
     description,
     coverImagePath,
     coverImage,
-    hasDetailPreview: true,
   };
 }
 
@@ -203,10 +173,8 @@ export function mapApiItineraryDetail(
   raw: ITravelItinerary | Record<string, unknown>,
 ): ITravelItinerary {
   const id = Number(raw.id || 0);
-  const itineraryName = (raw.itineraryName as string) || (raw.title as string) || "";
-  const title = itineraryName;
-  const locationName = (raw.locationName as string) || (raw.destination as string) || null;
-  const destination = locationName || "";
+  const itineraryName = (raw.itineraryName as string) || "";
+  const locationName = (raw.locationName as string) || null;
   const locationId =
     raw.locationId !== undefined && raw.locationId !== null
       ? Number(raw.locationId)
@@ -233,19 +201,11 @@ export function mapApiItineraryDetail(
     : [];
 
   const rawThemes = Array.isArray(raw.themes) ? raw.themes : [];
-  const themes = rawThemes.map((t: unknown) => {
-    if (typeof t === "string") return t;
-    if (t && typeof t === "object" && "name" in t) {
-      return String((t as { name: unknown }).name);
-    }
-    return "";
-  }).filter(Boolean);
-
-  const themeObjects = rawThemes
-    .filter((t: unknown): t is { id: number; name: string } =>
-      Boolean(t && typeof t === "object" && "id" in t && "name" in t),
+  const themes = rawThemes
+    .filter((theme: unknown): theme is { id: number; name: string } =>
+      Boolean(theme && typeof theme === "object" && "id" in theme && "name" in theme),
     )
-    .map((t) => ({ id: Number(t.id), name: String(t.name) }));
+    .map((theme) => ({ id: Number(theme.id), name: String(theme.name) }));
 
   const rawImages = Array.isArray(raw.featuredImages) ? raw.featuredImages : [];
   const featuredImages = rawImages.map((img: unknown, idx: number) => {
@@ -280,47 +240,19 @@ export function mapApiItineraryDetail(
       const act = (a && typeof a === "object" ? a : {}) as Record<string, unknown>;
       const actId =
         act.id !== undefined && act.id !== null ? Number(act.id) : actIdx + 1;
-      const startTime =
-        (act.startTime as string) || (act.time as string) || "";
+      const startTime = (act.startTime as string) || "";
       const actTitle = (act.title as string) || "";
 
-      const rawCategory =
-        (act.activityCategory as string) || (act.category as string);
-      const rawType = (act.type as string) || "";
-      const lowerRaw = (rawCategory || "").trim().toLowerCase();
-      const lowerType = rawType.trim().toLowerCase();
-
-      const matchedCategory = ITINERARY_ACTIVITY_CATEGORIES.find(
-        (c) =>
-          c.value.toLowerCase() === lowerRaw ||
-          c.label.toLowerCase() === lowerRaw ||
-          c.label.toLowerCase() === lowerType,
-      );
-
       const categoryEnum =
-        matchedCategory?.value ||
-        (rawCategory as ItineraryActivityCategory) ||
-        ItineraryActivityCategory.Other;
-
-      const typeLabel =
-        matchedCategory?.label || rawType || "Tham quan";
+        getItineraryActivityCategory(act.activityCategory as string | undefined) ?? null;
 
       const durationMinutes =
         act.durationMinutes !== undefined && act.durationMinutes !== null
           ? Number(act.durationMinutes)
-          : act.duration
-            ? parseDurationToMinutes(act.duration as string)
-            : undefined;
-
-      const durationText =
-        (act.duration as string) ||
-        (durationMinutes !== undefined
-          ? formatMinutesToDuration(durationMinutes)
-          : "");
+          : null;
 
       const location = (act.location as string) || "";
-      const googleMapsUrl =
-        (act.googleMapsUrl as string) || (act.mapUrl as string) || "";
+      const googleMapsUrl = (act.googleMapsUrl as string) || "";
       const actDesc = (act.description as string) || "";
       const notes = (act.notes as string) || "";
       const actImagePath = (act.imagePath as string) || null;
@@ -330,19 +262,14 @@ export function mapApiItineraryDetail(
 
       return {
         id: actId,
-        time: startTime,
         startTime,
         title: actTitle,
-        type: typeLabel as ItineraryActivityType,
-        category: categoryEnum,
         activityCategory: categoryEnum,
-        duration: durationText,
         durationMinutes:
-          durationMinutes !== undefined && !isNaN(Number(durationMinutes))
-            ? Number(durationMinutes)
-            : undefined,
+          durationMinutes !== null && !isNaN(durationMinutes)
+            ? durationMinutes
+            : null,
         location,
-        mapUrl: googleMapsUrl,
         googleMapsUrl,
         description: actDesc,
         notes,
@@ -358,7 +285,6 @@ export function mapApiItineraryDetail(
       subtitle: (day.subtitle as string) || undefined,
       date: (day.date as string) || undefined,
       summary: (day.summary as string) || undefined,
-      description: (day.description as string) || (day.summary as string) || undefined,
       imagePath: dayImagePath,
       coverImage: dayImagePath
         ? getPublicImageUrl(dayImagePath)
@@ -379,8 +305,6 @@ export function mapApiItineraryDetail(
     locationId,
     locationName,
     itineraryName,
-    title,
-    destination,
     duration,
     durationDays,
     durationNights,
@@ -389,7 +313,6 @@ export function mapApiItineraryDetail(
     coverImage,
     suitableFor,
     themes,
-    themeObjects,
     days,
     featuredImages,
     travelTips,

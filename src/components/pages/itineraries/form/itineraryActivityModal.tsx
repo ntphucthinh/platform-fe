@@ -25,8 +25,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
-import type { ItineraryActivityType } from "@/types/pages/itineraries/itinerary";
-import { ITINERARY_ACTIVITY_CATEGORIES } from "@/constants/itinerary";
+import { ITINERARY_ACTIVITY_CATEGORIES, ItineraryActivityCategory } from "@/constants/itinerary";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import type { ActivityModalState } from "@/hooks/itineraries/useItineraryForm";
 import { itineraryActivitySchema } from "@/schemas/itineraries/itinerarySchema";
@@ -63,7 +62,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
     defaultValues: {
       title: activityModal.title,
       time: activityModal.time,
-      type: activityModal.type ?? "",
+      activityCategory: activityModal.activityCategory ?? "",
       duration: activityModal.duration,
       location: activityModal.location,
       mapUrl: activityModal.mapUrl,
@@ -77,7 +76,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
       reset({
         title: activityModal.title,
         time: activityModal.time,
-        type: activityModal.type ?? "",
+        activityCategory: activityModal.activityCategory ?? "",
         duration: activityModal.duration,
         location: activityModal.location,
         mapUrl: activityModal.mapUrl,
@@ -221,7 +220,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
         />
 
         {/* Row 2: Danh mục hoạt động (Category - không được null) */}
-        <FormControl fullWidth required error={Boolean(errors.type)}>
+        <FormControl fullWidth required error={Boolean(errors.activityCategory)}>
           <InputLabel id="activity-category-select-label">
             Danh mục hoạt động
           </InputLabel>
@@ -229,25 +228,25 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
             labelId="activity-category-select-label"
             id="activity-category-select"
             label="Danh mục hoạt động *"
-            value={activityModal.type ?? ""}
+            value={activityModal.activityCategory ?? ""}
             onChange={(e) => {
-              const val = e.target.value as ItineraryActivityType;
+              const val = e.target.value as ItineraryActivityCategory;
               setActivityModal((prev) => ({
                 ...prev,
-                type: val,
+                activityCategory: val,
               }));
-              setValue("type", val);
-              if (errors.type) clearErrors("type");
+              setValue("activityCategory", val);
+              if (errors.activityCategory) clearErrors("activityCategory");
             }}
           >
             {ITINERARY_ACTIVITY_CATEGORIES.map((cat) => (
-              <MenuItem key={cat.value} value={cat.label}>
+              <MenuItem key={cat.value} value={cat.value}>
                 {cat.label}
               </MenuItem>
             ))}
           </Select>
-          {errors.type?.message && (
-            <FormHelperText>{errors.type.message}</FormHelperText>
+          {errors.activityCategory?.message && (
+            <FormHelperText>{errors.activityCategory.message}</FormHelperText>
           )}
         </FormControl>
 

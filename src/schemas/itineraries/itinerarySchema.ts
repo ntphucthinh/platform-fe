@@ -7,6 +7,7 @@ import {
   mixed,
   ValidationError,
 } from "yup";
+import { ITINERARY_ACTIVITY_CATEGORIES } from "@/constants/itinerary";
 import type {
   IItineraryDay,
   IItineraryFormData,
@@ -56,7 +57,13 @@ export const itineraryDaySchema = object().shape({
 export const itineraryActivitySchema = object().shape({
   title: string().trim().required("Vui lòng nhập tên hoạt động"),
   time: string().trim().required("Vui lòng chọn giờ bắt đầu"),
-  type: string().trim().required("Vui lòng chọn danh mục hoạt động"),
+  activityCategory: string()
+    .trim()
+    .required("Vui lòng chọn danh mục hoạt động")
+    .oneOf(
+      ITINERARY_ACTIVITY_CATEGORIES.map((category): string => category.value),
+      "Danh mục hoạt động không hợp lệ",
+    ),
   duration: string().optional(),
   location: string().optional(),
   mapUrl: string()

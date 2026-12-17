@@ -75,11 +75,11 @@ export function useItineraryForm({
   } = useForm<IItineraryFormData>({
     resolver: yupResolver(itinerarySchema),
     defaultValues: {
-      title: initialData?.title || "",
+      title: initialData?.itineraryName || "",
       locationId: initialData?.locationId
         ? Number(initialData.locationId)
         : null,
-      destination: initialData?.destination || "",
+      destination: initialData?.locationName || "",
       durationDays: initialDaysCount,
       durationNights: initialNightsCount,
       suitableFor: initialData?.suitableFor || DEFAULT_ITINERARY_SUITABLE_FOR,
@@ -89,7 +89,7 @@ export function useItineraryForm({
       coverImagePath: initialData?.coverImagePath ?? null,
       themes:
         initialData?.themes && initialData.themes.length > 0
-          ? initialData.themes
+          ? initialData.themes.map((theme) => theme.name)
           : [],
       travelTipsText:
         initialData?.travelTips?.join("\n") ||
@@ -332,7 +332,7 @@ export function useItineraryForm({
     if (
       !activityModal.title.trim() ||
       !activityModal.time.trim() ||
-      !activityModal.type
+      !activityModal.activityCategory
     ) {
       return;
     }
@@ -353,7 +353,7 @@ export function useItineraryForm({
         } else {
           currentActivities.push(newActivity);
         }
-        currentActivities.sort((a, b) => a.time.localeCompare(b.time));
+        currentActivities.sort((a, b) => a.startTime.localeCompare(b.startTime));
         return { ...d, activities: currentActivities };
       }),
     );
@@ -387,14 +387,13 @@ export function useItineraryForm({
         values.themes || [],
         themeData,
         travelThemesSelections,
-        initialData?.themeObjects,
+        initialData?.themes,
       );
 
       const payload = buildItinerarySubmitInput(
         values,
         selectedLocation,
         resolvedThemeIds,
-        initialData?.featuredImages,
       );
 
       await onSubmit(payload);

@@ -95,7 +95,7 @@ export const ItineraryDetailPage: React.FC = () => {
   }
 
   const handleExportClick = async () => {
-    const result = await exportItinerary(itinerary.id, itinerary.title);
+    const result = await exportItinerary(itinerary.id, itinerary.itineraryName);
     if (result.success) {
       showSuccess("Xuất lịch trình thành công");
     } else {
@@ -116,7 +116,7 @@ export const ItineraryDetailPage: React.FC = () => {
         pb: 6,
       }}
     >
-      <HeaderTitle>{`Lịch trình: ${itinerary.title}`}</HeaderTitle>
+      <HeaderTitle>{`Lịch trình: ${itinerary.itineraryName}`}</HeaderTitle>
 
       {/* Admin Preview Toolbar */}
       <Box
@@ -170,7 +170,7 @@ export const ItineraryDetailPage: React.FC = () => {
                   letterSpacing: "-0.01em",
                 }}
               >
-                {itinerary.title}
+                {itinerary.itineraryName}
               </Typography>
             </Box>
 

@@ -18,6 +18,23 @@ export const ITINERARY_ACTIVITY_CATEGORIES = [
   { value: ItineraryActivityCategory.Other, label: "Khác" },
 ];
 
+export function getItineraryActivityCategory(
+  value?: string | null,
+): ItineraryActivityCategory | undefined {
+  const normalized = value?.trim().toLowerCase();
+  return ITINERARY_ACTIVITY_CATEGORIES.find(
+    (category) =>
+      category.value === normalized || category.label.toLowerCase() === normalized,
+  )?.value;
+}
+
+export function getItineraryActivityLabel(value?: string | null): string | undefined {
+  const categoryValue = getItineraryActivityCategory(value);
+  return ITINERARY_ACTIVITY_CATEGORIES.find(
+    (category) => category.value === categoryValue,
+  )?.label;
+}
+
 export const ITINERARY_CATEGORY_COLORS: Record<
   ItineraryActivityCategory,
   { bg: string; text: string; border: string }

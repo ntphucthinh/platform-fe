@@ -13,6 +13,7 @@ import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import { getItineraryActivityLabel } from "@/constants/itinerary";
 import type { IItineraryActivity } from "@/types/pages/itineraries/itinerary";
 import {
   getActivityCategoryStyle,
@@ -110,7 +111,7 @@ export const ItineraryDayActivitiesList: React.FC<
           ) : (
             activities.map((act, actIndex) => {
               const catStyle = getActivityCategoryStyle(
-                act.category || act.type,
+                act.activityCategory,
               );
               return (
                 <Box
@@ -150,12 +151,12 @@ export const ItineraryDayActivitiesList: React.FC<
                         }}
                       >
                         <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} />
-                        {act.time}
+                        {act.startTime}
                       </Typography>
 
-                      {act.type && (
+                      {act.activityCategory && (
                         <Chip
-                          label={act.type}
+                          label={getItineraryActivityLabel(act.activityCategory)}
                           size="small"
                           sx={{
                             height: 20,
@@ -183,7 +184,7 @@ export const ItineraryDayActivitiesList: React.FC<
                       {act.title}
                     </Typography>
 
-                    {(act.location || act.duration) && (
+                    {(act.location || act.durationMinutes) && (
                       <Box
                         sx={{
                           display: "flex",
@@ -195,37 +196,37 @@ export const ItineraryDayActivitiesList: React.FC<
                       >
                         {act.location && (
                           <Typography
-                            {...(act.mapUrl
+                            {...(act.googleMapsUrl
                               ? {
                                   component: "a",
-                                  href: act.mapUrl,
+                                  href: act.googleMapsUrl,
                                   target: "_blank",
                                   rel: "noopener noreferrer",
                                 }
                               : {})}
                             variant="caption"
                             sx={{
-                              color: act.mapUrl
+                              color: act.googleMapsUrl
                                 ? "primary.main"
                                 : "text.secondary",
                               display: "inline-flex",
                               alignItems: "center",
                               gap: 0.25,
-                              textDecoration: act.mapUrl ? "underline" : "none",
+                              textDecoration: act.googleMapsUrl ? "underline" : "none",
                             }}
                           >
                             <PlaceOutlinedIcon sx={{ fontSize: 13 }} />
                             {act.location}
                           </Typography>
                         )}
-                        {act.duration && (
+                        {act.durationMinutes && (
                           <Typography
                             variant="caption"
                             sx={{ color: "text.secondary" }}
                           >
                             •{" "}
-                            {formatMinutesToDuration(act.duration) ||
-                              act.duration}
+                            {formatMinutesToDuration(act.durationMinutes) ||
+                              act.durationMinutes}
                           </Typography>
                         )}
                       </Box>
@@ -336,7 +337,7 @@ export const ItineraryDayActivitiesList: React.FC<
           </Box>
         ) : (
           activities.map((act, actIndex) => {
-            const catStyle = getActivityCategoryStyle(act.category || act.type);
+            const catStyle = getActivityCategoryStyle(act.activityCategory);
             return (
               <Box
                 key={act.id}
@@ -375,7 +376,7 @@ export const ItineraryDayActivitiesList: React.FC<
                     }}
                   >
                     <AccessTimeOutlinedIcon sx={{ fontSize: 16 }} />
-                    {act.time}
+                    {act.startTime}
                   </Box>
 
                   <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -398,9 +399,9 @@ export const ItineraryDayActivitiesList: React.FC<
                       >
                         {act.title}
                       </Typography>
-                      {act.type && (
+                      {act.activityCategory && (
                         <Chip
-                          label={act.type}
+                          label={getItineraryActivityLabel(act.activityCategory)}
                           size="small"
                           sx={{
                             height: 22,
@@ -425,24 +426,24 @@ export const ItineraryDayActivitiesList: React.FC<
                     >
                       {act.location && (
                         <Typography
-                          {...(act.mapUrl
+                          {...(act.googleMapsUrl
                             ? {
                                 component: "a",
-                                href: act.mapUrl,
+                                href: act.googleMapsUrl,
                                 target: "_blank",
                                 rel: "noopener noreferrer",
                               }
                             : {})}
                           variant="caption"
                           sx={{
-                            color: act.mapUrl
+                            color: act.googleMapsUrl
                               ? "primary.main"
                               : "text.secondary",
                             display: "flex",
                             alignItems: "center",
                             gap: 0.25,
-                            textDecoration: act.mapUrl ? "underline" : "none",
-                            "&:hover": act.mapUrl
+                            textDecoration: act.googleMapsUrl ? "underline" : "none",
+                            "&:hover": act.googleMapsUrl
                               ? { color: "primary.dark" }
                               : {},
                           }}
@@ -451,14 +452,14 @@ export const ItineraryDayActivitiesList: React.FC<
                           {act.location}
                         </Typography>
                       )}
-                      {act.duration && (
+                      {act.durationMinutes && (
                         <Typography
                           variant="caption"
                           sx={{ color: "text.secondary" }}
                         >
                           •{" "}
-                          {formatMinutesToDuration(act.duration) ||
-                            act.duration}
+                          {formatMinutesToDuration(act.durationMinutes) ||
+                            act.durationMinutes}
                         </Typography>
                       )}
                     </Box>

@@ -12,7 +12,7 @@ interface ItineraryTimelineProps {
 export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => {
   // Ensure activities are sorted chronologically by time with safe fallbacks
   const sortedActivities = [...(day.activities || [])].sort((a, b) =>
-    (a.time || '').localeCompare(b.time || ''),
+    (a.startTime || '').localeCompare(b.startTime || ''),
   )
 
   const hasCoverImage = !isDefaultNoImage(day.coverImage)

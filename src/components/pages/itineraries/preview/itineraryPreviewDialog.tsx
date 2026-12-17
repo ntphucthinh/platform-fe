@@ -67,7 +67,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
 
   const handleExportClick = async () => {
     if (!canExport) return;
-    const result = await exportItinerary(itinerary.id, itinerary.title);
+    const result = await exportItinerary(itinerary.id, itinerary.itineraryName);
     if (result.success) {
       showSuccess("Xuất lịch trình thành công");
     } else {
@@ -122,7 +122,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
               variant="h6"
               sx={{ fontWeight: 700, color: "text.primary" }}
             >
-              Xem trước: {itinerary.title || "Lịch trình chưa đặt tên"}
+              Xem trước: {itinerary.itineraryName || "Lịch trình chưa đặt tên"}
             </Typography>
             <Chip
               label="Bản xem trước thời gian thực"

@@ -98,7 +98,7 @@ export const LocationPanelItineraries: React.FC<
             <CardMedia
               component="img"
               image={resolveSrc(it.coverImage)}
-              alt={it.title}
+              alt={it.itineraryName}
               onError={() => markFailed(it.coverImage)}
               sx={{
                 width: 90,
@@ -132,7 +132,7 @@ export const LocationPanelItineraries: React.FC<
                     mb: 0.5,
                   }}
                 >
-                  {it.title}
+                  {it.itineraryName}
                 </Typography>
 
                 <Box
@@ -167,8 +167,8 @@ export const LocationPanelItineraries: React.FC<
                 >
                   {it.themes.slice(0, 2).map((t, idx) => (
                     <Chip
-                      key={idx}
-                      label={t}
+                      key={t.id || idx}
+                      label={t.name}
                       size="small"
                       sx={(theme) => ({
                         height: 20,

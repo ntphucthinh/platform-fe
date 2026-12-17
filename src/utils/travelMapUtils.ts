@@ -105,7 +105,7 @@ export function mapApiLocationToItem(raw: ILocation): ILocationWithDetails {
   // Map itineraries list
   const itineraries: ITravelItinerary[] = Array.isArray(raw.itineraries)
     ? raw.itineraries.map((it) => {
-        const title = it.title || it.itineraryName || "";
+        const itineraryName = it.itineraryName || "";
         const rawCover = it.coverImage || it.coverImagePath || "";
         const coverImage = rawCover ? getPublicImageUrl(rawCover) : "";
         const duration =
@@ -118,8 +118,7 @@ export function mapApiLocationToItem(raw: ILocation): ILocationWithDetails {
           id: it.id,
           locationId: it.locationId ?? raw.id,
           locationName: it.locationName ?? locName,
-          title,
-          destination: it.destination || locName,
+          itineraryName,
           duration,
           durationDays: it.durationDays,
           durationNights: it.durationNights,

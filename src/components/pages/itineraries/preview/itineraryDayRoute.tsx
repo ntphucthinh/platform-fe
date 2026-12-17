@@ -21,7 +21,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
 
   // Sắp xếp các hoạt động theo mốc thời gian
   const sortedActivities = [...activities].sort((a, b) =>
-    (a.time || '').localeCompare(b.time || '')
+    (a.startTime || '').localeCompare(b.startTime || '')
   )
 
   // Lọc các trạm có thông tin địa điểm hoặc link để tạo URL Google Maps
@@ -46,7 +46,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
     }`
   } else if (stopsWithLocation.length === 1) {
     googleMapsRouteUrl =
-      stopsWithLocation[0].mapUrl ||
+      stopsWithLocation[0].googleMapsUrl ||
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
         stopsWithLocation[0].location.trim()
       )}`

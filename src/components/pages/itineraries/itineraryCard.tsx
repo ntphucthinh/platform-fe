@@ -66,7 +66,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
           loading="lazy"
           decoding="async"
           image={resolveSrc(item.coverImage)}
-          alt={item.title}
+          alt={item.itineraryName}
           onError={() => markFailed(item.coverImage)}
           sx={{
             position: "absolute",
@@ -175,7 +175,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
           }}
           onClick={() => onView(item)}
         >
-          {item.title}
+          {item.itineraryName}
         </Typography>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.6, minWidth: 0 }}>
@@ -196,7 +196,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
             }}
             noWrap
           >
-            {item.destination}
+            {item.locationName}
           </Typography>
         </Box>
 
@@ -287,7 +287,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
                 size="small"
                 disabled={isExporting}
                 onClick={() => onExport(item)}
-                aria-label={`Xuất lịch trình ${item.title}`}
+                aria-label={`Xuất lịch trình ${item.itineraryName}`}
                 sx={(theme) => ({
                   flex: { xs: 1, sm: "none" },
                   minWidth: { xs: 0, sm: 34 },
@@ -317,7 +317,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
               variant="outlined"
               size="small"
               onClick={() => onEdit(item)}
-              aria-label={`Chỉnh sửa ${item.title}`}
+              aria-label={`Chỉnh sửa ${item.itineraryName}`}
               sx={{
                 flex: { xs: 1, sm: "none" },
                 minWidth: { xs: 0, sm: 34 },
@@ -349,7 +349,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({
               color="error"
               size="small"
               onClick={() => onDelete(item)}
-              aria-label={`Xóa ${item.title}`}
+              aria-label={`Xóa ${item.itineraryName}`}
               sx={(theme) => ({
                 flex: { xs: 1, sm: "none" },
                 minWidth: { xs: 0, sm: 34 },
