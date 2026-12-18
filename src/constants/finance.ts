@@ -45,7 +45,7 @@ export const TRANSACTION_CATEGORY_OPTIONS = [
     value: TransactionCategory.Utilities,
     label: "Hóa đơn & Tiện ích",
     type: TransactionType.Expense,
-    color: "#7C3AED",
+    color: "#C84BE0",
   },
   {
     value: TransactionCategory.Healthcare,
@@ -57,7 +57,7 @@ export const TRANSACTION_CATEGORY_OPTIONS = [
     value: TransactionCategory.Entertainment,
     label: "Du lịch & Giải trí",
     type: TransactionType.Expense,
-    color: "#4F46E5",
+    color: "#5B8DEF",
   },
   {
     value: TransactionCategory.Transport,
