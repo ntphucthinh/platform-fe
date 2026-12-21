@@ -5,6 +5,7 @@ import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { RichTextEditor } from "@/components/common/richTextEditor";
 import type {
   IItineraryDay,
   ItineraryDayEditableField,
@@ -176,26 +177,11 @@ export const ItineraryMobileDayMetaCard: React.FC<
               }}
             />
 
-            <TextField
+            <RichTextEditor
               label="Lưu ý trong ngày"
-              placeholder="Mỗi lưu ý một dòng..."
-              value={
-                day.dayTipsText !== undefined
-                  ? day.dayTipsText
-                  : (day.dayTips || []).join("\n")
-              }
-              onChange={(e) =>
-                onUpdateDayField(dayIndex, "dayTipsText", e.target.value)
-              }
-              multiline
-              rows={2}
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  bgcolor: "background.paper",
-                },
-              }}
+              value={day.dayTipsText ?? day.dayTips ?? ""}
+              characterLimit={500}
+              onChange={(value) => onUpdateDayField(dayIndex, "dayTipsText", value)}
             />
 
             <Box

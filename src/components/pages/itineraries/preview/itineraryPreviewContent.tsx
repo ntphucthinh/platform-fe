@@ -96,7 +96,7 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
         ref={tabsRef}
         sx={{
           position: "sticky",
-          top: isDialog ? 57 : { xs: 50, sm: 56 },
+          top: isDialog ? { xs: 104, lg: 72 } : { xs: 50, sm: 56 },
           zIndex: isDialog ? 15 : (theme) => theme.zIndex.appBar - 1,
           bgcolor: "surface.subtle",
           mx: isDialog
@@ -177,7 +177,7 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
           {activeTab === "overview" ? (
             <>
               <ItineraryImageGallery images={itinerary.featuredImages || []} />
-              <ItineraryTravelTips tips={itinerary.travelTips || []} />
+              <ItineraryTravelTips tips={itinerary.travelTips || ""} />
             </>
           ) : activeDay ? (
             <ItineraryDayRoute day={activeDay} />

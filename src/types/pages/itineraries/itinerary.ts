@@ -1,4 +1,3 @@
-import type { ItineraryActivityCategory } from "@/constants/itinerary";
 
 export type ItineraryDayEditableField =
   | "title"
@@ -15,16 +14,14 @@ export interface IItineraryTheme {
 export interface IItineraryActivity {
   id: number;
   startTime: string;
+  sortOrder: number;
   title: string;
-  activityCategory?: ItineraryActivityCategory | null;
-  durationMinutes?: number | null;
   location: string;
   googleMapsUrl?: string | null;
   description: string;
   image: string;
   imagePath?: string | null;
   imageFile?: File | null;
-  notes?: string;
 }
 
 export interface IItineraryDay {
@@ -39,7 +36,7 @@ export interface IItineraryDay {
   imageFile?: File | null;
   coverImage?: string;
   activities: IItineraryActivity[];
-  dayTips?: string[];
+  dayTips?: string;
   dayTipsText?: string;
 }
 
@@ -52,11 +49,11 @@ export interface IItineraryGalleryImage {
 }
 
 export interface IItineraryListItem {
+  duration?: string;
   id: number;
   locationId?: number | null;
   locationName?: string | null;
   itineraryName: string;
-  duration: string;
   durationDays?: number;
   durationNights?: number;
   activityCount: number;
@@ -67,11 +64,11 @@ export interface IItineraryListItem {
 }
 
 export interface ITravelItinerary {
+  duration?: string;
   id: number;
   locationId?: number | null;
   locationName?: string | null;
   itineraryName: string;
-  duration: string;
   durationDays?: number;
   durationNights?: number;
   description: string;
@@ -81,7 +78,7 @@ export interface ITravelItinerary {
   themes: IItineraryTheme[];
   days: IItineraryDay[];
   featuredImages: IItineraryGalleryImage[];
-  travelTips: string[];
+  travelTips: string;
   activityCount?: number;
   createdAt?: string;
   updatedAt?: string;
@@ -96,7 +93,7 @@ export interface ICreateItineraryInput {
   suitableFor?: string;
   themeIds?: number[];
   days: IItineraryDay[];
-  travelTips?: string[];
+  travelTips?: string;
 }
 
 export interface IItineraryFormData {
@@ -121,12 +118,9 @@ export interface ActivityModalState {
   activityIndex: number | null;
   time: string;
   title: string;
-  activityCategory: ItineraryActivityCategory | null;
-  duration: string;
   location: string;
   mapUrl: string;
   description: string;
-  notes: string;
   image: string;
   imageFile?: File | null;
   imagePath?: string | null;
@@ -139,13 +133,11 @@ export interface ActivityModalState {
 export interface IItineraryMutationActivityPayload {
   id?: number | null;
   startTime: string;
+  sortOrder: number;
   title: string;
-  activityCategory?: ItineraryActivityCategory | null;
-  durationMinutes?: number | null;
   location?: string | null;
   googleMapsUrl?: string | null;
   description?: string | null;
-  notes?: string | null;
   imagePath?: string | null;
 }
 
@@ -156,7 +148,7 @@ export interface IItineraryMutationDayPayload {
   subtitle?: string | null;
   summary?: string | null;
   imagePath?: string | null;
-  dayTips?: string[];
+  dayTips?: string;
   activities?: IItineraryMutationActivityPayload[];
 }
 
@@ -166,7 +158,7 @@ export interface IItineraryMutationPayload {
   suitableFor?: string | null;
   description?: string | null;
   coverImagePath?: string | null;
-  travelTips?: string[];
+  travelTips?: string;
   themeIds?: number[];
   days?: IItineraryMutationDayPayload[];
 }

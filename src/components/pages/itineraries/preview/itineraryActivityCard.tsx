@@ -2,14 +2,11 @@ import React from 'react'
 import { Box, Typography, Tooltip } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
-import { getItineraryActivityLabel } from '@/constants/itinerary'
 import type { IItineraryActivity } from '@/types/pages/itineraries/itinerary'
-import {
-  getActivityCategoryStyle,
-  formatMinutesToDuration,
-} from '@/utils/itineraryUtils'
 import { useThemeImageFallback } from '@/hooks/common/useDefaultNoImage'
+import { RichTextEditor } from '@/components/common/richTextEditor'
 
 interface ItineraryActivityCardProps {
   activity: IItineraryActivity
@@ -20,7 +17,6 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
   activity,
 }) => {
   const { resolveSrc, markFailed, isFallback } = useThemeImageFallback()
-  const colors = getActivityCategoryStyle(activity.activityCategory)
 
   return (
     <Box
@@ -68,7 +64,8 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
           <Box
             sx={{
               display: 'flex',
-              alignItems: 'center',
+              alignItems: { xs: 'stretch', sm: 'center' },
+              flexDirection: { xs: 'column', sm: 'row' },
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: 1,
@@ -85,45 +82,12 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                   color: 'text.primary',
                 }}
               >
-                {activity.startTime}
+                {activity.startTime || "Chưa có giờ"}
               </Typography>
-
-              {activity.durationMinutes && (
-                <Typography
-                  sx={{
-                    color: 'text.secondary',
-                    fontSize: '0.8125rem',
-                    fontWeight: 500,
-                  }}
-                >
-                  ({formatMinutesToDuration(activity.durationMinutes) || activity.durationMinutes})
-                </Typography>
-              )}
-
-              {activity.activityCategory && (
-                <Box
-                  component="span"
-                  sx={{
-                    px: 1,
-                    py: 0.25,
-                    borderRadius: '6px',
-                    fontSize: '0.8125rem',
-                    fontWeight: 700,
-                    bgcolor: colors.bg,
-                    color: colors.text,
-                    border: `1px solid ${colors.border}`,
-                    lineHeight: 1.3,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {getItineraryActivityLabel(activity.activityCategory)}
-                </Box>
-              )}
             </Box>
 
             {/* Right: Location */}
-            {activity.location &&
+            {(activity.location || activity.googleMapsUrl) &&
               (activity.googleMapsUrl ? (
                 <Tooltip
                   title="Mở địa điểm trên Google Maps (tab mới)"
@@ -179,7 +143,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {activity.location}
+                      {activity.location || 'Mở Google Maps'}
                     </Typography>
                     <LaunchOutlinedIcon
                       sx={{
@@ -220,22 +184,22 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
               ))}
           </Box>
 
-          {/* Main Body: Image on the Left (vertically centered with content), Title + Notes on the Right */}
+          {/* Main Body: Image on the Left (vertically centered with content), Title + Description on the Right */}
           <Box
             sx={{
               display: 'flex',
-              alignItems: 'center',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'stretch', sm: 'center' },
               gap: { xs: 1.5, sm: 2 },
               mt: 1,
             }}
           >
             {/* Image container on the left: Synchronized 4:3 landscape ratio matching Tab Tổng quan */}
-            {activity.image && (
+            {activity.image && !isFallback(activity.image) && (
               <Box
                 sx={{
-                  width: { xs: 100, sm: 140 },
-                  height: { xs: 75, sm: 105 },
-                  aspectRatio: '4 / 3',
+                  width: { xs: '100%', sm: 140 },
+                  height: { xs: 160, sm: 105 },
                   borderRadius: '10px',
                   overflow: 'hidden',
                   border: 1,
@@ -267,7 +231,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
               </Box>
             )}
 
-            {/* Content: Title, Description, Notes (to the right of image, or full width if no image) */}
+            {/* Content: Title and Description (to the right of image, or full width if no image) */}
             <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
               {/* Activity Title */}
               <Typography
@@ -279,8 +243,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                   fontSize: { xs: '0.92rem', sm: '0.98rem' },
                   lineHeight: 1.4,
                   mb:
-                    activity.notes ||
-                    (activity.description && activity.description !== activity.title)
+                    activity.description
                       ? 0.75
                       : 0,
                 }}
@@ -288,23 +251,8 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                 {activity.title}
               </Typography>
 
-              {/* Optional Activity Description (if distinct from title) */}
-              {activity.description && activity.description !== activity.title && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary',
-                    fontSize: '0.84rem',
-                    lineHeight: 1.5,
-                    mb: activity.notes ? 1 : 0,
-                  }}
-                >
-                  {activity.description}
-                </Typography>
-              )}
-
               {/* Suggestion Callout Box */}
-              {activity.notes && (
+              {activity.description && (
                 <Box
                   sx={{
                     bgcolor: 'surface.subtle',
@@ -322,21 +270,14 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                     component="span"
                     sx={{ fontSize: '0.9rem', lineHeight: 1.2, flexShrink: 0 }}
                   >
-                    💡
+                    <InfoOutlinedIcon fontSize="small" />
                   </Typography>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: 'text.primary',
-                      fontSize: '0.82rem',
-                      lineHeight: 1.5,
-                    }}
-                  >
+                  <Box sx={{ minWidth: 0, flex: 1, fontSize: '0.82rem', lineHeight: 1.5 }}>
                     <Box component="strong" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                      Gợi ý:
-                    </Box>{' '}
-                    {activity.notes}
-                  </Typography>
+                      Mô tả / Chi tiết:
+                    </Box>
+                    <RichTextEditor value={activity.description} readOnly />
+                  </Box>
                 </Box>
               )}
             </Box>

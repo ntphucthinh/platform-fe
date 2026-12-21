@@ -10,14 +10,8 @@ import {
   Typography,
   IconButton,
   TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  FormHelperText,
   Box,
   Button,
-  InputAdornment,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
@@ -25,10 +19,10 @@ import CloseIcon from "@mui/icons-material/Close";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
-import { ITINERARY_ACTIVITY_CATEGORIES, ItineraryActivityCategory } from "@/constants/itinerary";
 import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import type { ActivityModalState } from "@/hooks/itineraries/useItineraryForm";
 import { itineraryActivitySchema } from "@/schemas/itineraries/itinerarySchema";
+import { RichTextEditor } from "@/components/common/richTextEditor";
 
 type IActivityFormValues = InferType<typeof itineraryActivitySchema>;
 
@@ -62,8 +56,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
     defaultValues: {
       title: activityModal.title,
       time: activityModal.time,
-      activityCategory: activityModal.activityCategory ?? "",
-      duration: activityModal.duration,
+
       location: activityModal.location,
       mapUrl: activityModal.mapUrl,
       description: activityModal.description,
@@ -76,8 +69,7 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
       reset({
         title: activityModal.title,
         time: activityModal.time,
-        activityCategory: activityModal.activityCategory ?? "",
-        duration: activityModal.duration,
+
         location: activityModal.location,
         mapUrl: activityModal.mapUrl,
         description: activityModal.description,
@@ -219,42 +211,10 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
           helperText={errors.title?.message}
         />
 
-        {/* Row 2: Danh mục hoạt động (Category - không được null) */}
-        <FormControl fullWidth required error={Boolean(errors.activityCategory)}>
-          <InputLabel id="activity-category-select-label">
-            Danh mục hoạt động
-          </InputLabel>
-          <Select
-            labelId="activity-category-select-label"
-            id="activity-category-select"
-            label="Danh mục hoạt động *"
-            value={activityModal.activityCategory ?? ""}
-            onChange={(e) => {
-              const val = e.target.value as ItineraryActivityCategory;
-              setActivityModal((prev) => ({
-                ...prev,
-                activityCategory: val,
-              }));
-              setValue("activityCategory", val);
-              if (errors.activityCategory) clearErrors("activityCategory");
-            }}
-          >
-            {ITINERARY_ACTIVITY_CATEGORIES.map((cat) => (
-              <MenuItem key={cat.value} value={cat.value}>
-                {cat.label}
-              </MenuItem>
-            ))}
-          </Select>
-          {errors.activityCategory?.message && (
-            <FormHelperText>{errors.activityCategory.message}</FormHelperText>
-          )}
-        </FormControl>
-
-        {/* Row 3: Giờ bắt đầu & Thời lượng dự kiến */}
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "1fr 1fr",
+            gridTemplateColumns: "1fr",
             gap: { xs: 1.5, sm: 2 },
           }}
         >
@@ -264,8 +224,8 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
             format="HH:mm"
             value={
               activityModal.time &&
-              dayjs(activityModal.time, "HH:mm").isValid()
-                ? dayjs(activityModal.time, "HH:mm")
+              dayjs(`2000-01-01T${activityModal.time}`).isValid()
+                ? dayjs(`2000-01-01T${activityModal.time}`)
                 : null
             }
             onChange={(newValue) => {
@@ -285,7 +245,6 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
                 actions: ["clear", "accept"],
               },
               textField: {
-                required: true,
                 fullWidth: true,
                 error: Boolean(errors.time),
                 helperText: errors.time?.message,
@@ -293,30 +252,6 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
             }}
           />
 
-          <TextField
-            label="Thời lượng dự kiến (phút)"
-            placeholder="Ví dụ: 60, 70"
-            value={activityModal.duration}
-            onChange={(e) => {
-              const numericOnly = e.target.value.replace(/\D/g, "");
-              setActivityModal((prev) => ({
-                ...prev,
-                duration: numericOnly,
-              }));
-            }}
-            slotProps={{
-              htmlInput: {
-                inputMode: "numeric",
-                pattern: "[0-9]*",
-              },
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">phút</InputAdornment>
-                ),
-              },
-            }}
-            fullWidth
-          />
         </Box>
 
         {/* Row 3: Địa điểm cụ thể */}
@@ -353,41 +288,13 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
         />
 
         {/* Description */}
-        <TextField
-          label="Mô tả chi tiết"
-          placeholder="Nội dung trải nghiệm hoặc hoạt động nổi bật..."
+        <RichTextEditor
+          label="Mô tả / Chi tiết"
           value={activityModal.description}
-          onChange={(e) =>
-            setActivityModal((prev) => ({
-              ...prev,
-              description: e.target.value,
-            }))
-          }
-          multiline
-          rows={3}
-          fullWidth
-          sx={{
-            "& textarea": {
-              resize: "vertical",
-            },
-          }}
-        />
-
-        {/* Notes */}
-        <TextField
-          label="Ghi chú / Mẹo nhỏ"
-          placeholder="Ví dụ: Nên mang theo mũ nón, đến sớm để chụp ảnh đẹp..."
-          value={activityModal.notes}
-          onChange={(e) =>
-            setActivityModal((prev) => ({ ...prev, notes: e.target.value }))
-          }
-          multiline
-          rows={3}
-          fullWidth
-          sx={{
-            "& textarea": {
-              resize: "vertical",
-            },
+          characterLimit={500}
+          onChange={(value) => {
+            setActivityModal((prev) => ({ ...prev, description: value }));
+            setValue("description", value, { shouldDirty: true, shouldValidate: true });
           }}
         />
 

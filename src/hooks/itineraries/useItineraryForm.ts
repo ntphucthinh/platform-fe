@@ -17,7 +17,7 @@ import type {
   ICreateItineraryInput,
   IItineraryFormData,
 } from "@/types/pages/itineraries/itinerary";
-import { itinerarySchema } from "@/schemas/itineraries/itinerarySchema";
+import { itinerarySchema, itineraryTipsSchema } from "@/schemas/itineraries/itinerarySchema";
 import { isDefaultNoImage } from "@/constants/homestay";
 import type { ITravelLocationSelectionItem } from "@/hooks/selections/useTravelLocationSelection";
 import type { ITravelThemeSelectionItem } from "@/hooks/selections/useTravelThemeSelection";
@@ -92,7 +92,7 @@ export function useItineraryForm({
           ? initialData.themes.map((theme) => theme.name)
           : [],
       travelTipsText:
-        initialData?.travelTips?.join("\n") ||
+        initialData?.travelTips ??
         DEFAULT_ITINERARY_TRAVEL_TIPS_TEXT,
       days: buildInitialItineraryDays(initialData),
     },
@@ -297,10 +297,7 @@ export function useItineraryForm({
           return {
             ...d,
             dayTipsText: val,
-            dayTips: val
-              .split("\n")
-              .map((t) => t.trim())
-              .filter(Boolean),
+            dayTips: val,
           };
         }
         if (field === "coverImage") {
@@ -329,11 +326,7 @@ export function useItineraryForm({
   };
 
   const handleSaveActivity = () => {
-    if (
-      !activityModal.title.trim() ||
-      !activityModal.time.trim() ||
-      !activityModal.activityCategory
-    ) {
+    if (!activityModal.title.trim()) {
       return;
     }
 
@@ -353,8 +346,15 @@ export function useItineraryForm({
         } else {
           currentActivities.push(newActivity);
         }
-        currentActivities.sort((a, b) => a.startTime.localeCompare(b.startTime));
-        return { ...d, activities: currentActivities };
+        currentActivities.sort((a, b) => {
+          if (!a.startTime) return b.startTime ? 1 : 0;
+          if (!b.startTime) return -1;
+          return a.startTime.localeCompare(b.startTime);
+        });
+        return {
+          ...d,
+          activities: currentActivities.map((act, sortOrder) => ({ ...act, sortOrder })),
+        };
       }),
     );
 
@@ -367,7 +367,8 @@ export function useItineraryForm({
         dIdx === dayIndex
           ? {
               ...d,
-              activities: d.activities.filter((_, aIdx) => aIdx !== actIndex),
+              activities: d.activities.filter((_, aIdx) => aIdx !== actIndex)
+                .map((act, sortOrder) => ({ ...act, sortOrder })),
             }
           : d,
       ),
@@ -400,7 +401,9 @@ export function useItineraryForm({
     },
     (formErrors) => {
       const currentDays = getValues("days") ?? [];
-      const emptyTitleDayIndex = currentDays.findIndex((d) => !d.title.trim());
+      const emptyTitleDayIndex = currentDays.findIndex((d) =>
+        !d.title.trim() || !itineraryTipsSchema.isValidSync(d.dayTipsText ?? d.dayTips ?? ""),
+      );
       if (emptyTitleDayIndex !== -1 && !formErrors.title) {
         setActiveDayIndex(emptyTitleDayIndex);
         return;

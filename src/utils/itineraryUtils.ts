@@ -1,66 +1,10 @@
 import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
 import { getPublicImageUrl } from "@/utils/homestayUtils";
-import {
-  ItineraryActivityCategory,
-  ITINERARY_CATEGORY_COLORS,
-  getItineraryActivityCategory,
-} from "@/constants/itinerary";
 import type {
   IItineraryListItem,
   ITravelItinerary,
 } from "@/types/pages/itineraries/itinerary";
 
-/**
- * Lấy style màu sắc (bg, text, border) cho loại hoạt động lịch trình.
- */
-export function getActivityCategoryStyle(category: ItineraryActivityCategory | null | undefined): {
-  bg: string;
-  text: string;
-  border: string;
-} {
-  return ITINERARY_CATEGORY_COLORS[category ?? ItineraryActivityCategory.Other];
-}
-
-/**
- * Chuyển đổi số phút sang chuỗi thời lượng hiển thị tiếng Việt (FE tính toán).
- * Ví dụ:
- * - 60  -> "1 giờ"
- * - 70  -> "1 giờ 10 phút"
- * - 90  -> "1 giờ 30 phút"
- * - 120 -> "2 giờ"
- * - 45  -> "45 phút"
- */
-export function formatMinutesToDuration(
-  minutesInput: number | string | undefined,
-): string {
-  if (
-    minutesInput === undefined ||
-    minutesInput === null ||
-    minutesInput === ""
-  ) {
-    return "";
-  }
-  const str = String(minutesInput).trim();
-  // Nếu là chuỗi số (chỉ gồm các chữ số)
-  if (/^\d+$/.test(str)) {
-    const totalMinutes = parseInt(str, 10);
-    if (isNaN(totalMinutes) || totalMinutes <= 0) return "";
-
-    const hours = Math.floor(totalMinutes / 60);
-    const remainingMinutes = totalMinutes % 60;
-
-    if (hours === 0) {
-      return `${remainingMinutes} phút`;
-    }
-    if (remainingMinutes === 0) {
-      return `${hours} giờ`;
-    }
-    return `${hours} giờ ${remainingMinutes} phút`;
-  }
-
-  // Nếu là chuỗi đã có định dạng tiếng Việt thì giữ nguyên
-  return str;
-}
 
 /**
  * Trích xuất / parse số phút từ chuỗi thời lượng hoặc số (phục vụ đổ lại vào input dạng số).
@@ -196,9 +140,7 @@ export function mapApiItineraryDetail(
     ? getPublicImageUrl(coverImagePath)
     : ((raw.coverImage as string) || DEFAULT_NO_IMAGE);
 
-  const travelTips = Array.isArray(raw.travelTips)
-    ? (raw.travelTips as string[])
-    : [];
+  const travelTips = typeof raw.travelTips === "string" ? raw.travelTips : "";
 
   const rawThemes = Array.isArray(raw.themes) ? raw.themes : [];
   const themes = rawThemes
@@ -231,9 +173,7 @@ export function mapApiItineraryDetail(
     const dayId =
       day.id !== undefined && day.id !== null ? Number(day.id) : dayNum;
     const dayImagePath = (day.imagePath as string) || null;
-    const dayTips = Array.isArray(day.dayTips)
-      ? (day.dayTips as string[])
-      : [];
+    const dayTips = typeof day.dayTips === "string" ? day.dayTips : "";
 
     const rawActivities = Array.isArray(day.activities) ? day.activities : [];
     const activities = rawActivities.map((a: unknown, actIdx: number) => {
@@ -243,18 +183,9 @@ export function mapApiItineraryDetail(
       const startTime = (act.startTime as string) || "";
       const actTitle = (act.title as string) || "";
 
-      const categoryEnum =
-        getItineraryActivityCategory(act.activityCategory as string | undefined) ?? null;
-
-      const durationMinutes =
-        act.durationMinutes !== undefined && act.durationMinutes !== null
-          ? Number(act.durationMinutes)
-          : null;
-
       const location = (act.location as string) || "";
       const googleMapsUrl = (act.googleMapsUrl as string) || "";
       const actDesc = (act.description as string) || "";
-      const notes = (act.notes as string) || "";
       const actImagePath = (act.imagePath as string) || null;
       const actImage = actImagePath
         ? getPublicImageUrl(actImagePath)
@@ -263,16 +194,11 @@ export function mapApiItineraryDetail(
       return {
         id: actId,
         startTime,
+        sortOrder: Number(act.sortOrder ?? actIdx),
         title: actTitle,
-        activityCategory: categoryEnum,
-        durationMinutes:
-          durationMinutes !== null && !isNaN(durationMinutes)
-            ? durationMinutes
-            : null,
         location,
         googleMapsUrl,
         description: actDesc,
-        notes,
         imagePath: actImagePath,
         image: actImage,
       };
@@ -290,8 +216,8 @@ export function mapApiItineraryDetail(
         ? getPublicImageUrl(dayImagePath)
         : ((day.coverImage as string) || ""),
       dayTips,
-      dayTipsText: dayTips.join("\n"),
-      activities,
+      dayTipsText: dayTips,
+      activities: activities.sort((a, b) => a.sortOrder - b.sortOrder),
     };
   });
 

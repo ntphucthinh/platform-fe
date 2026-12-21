@@ -14,6 +14,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import { RichTextEditor } from "@/components/common/richTextEditor";
 import type {
   UseFormRegister,
   UseFormSetValue,
@@ -269,20 +270,7 @@ export const ItineraryGeneralInfo: React.FC<ItineraryGeneralInfoProps> = ({
   );
 
   const renderTravelTipsField = () => (
-    <TextField
-      label="Lưu ý / Mẹo du lịch (Mỗi dòng một lưu ý)"
-      value={travelTipsText}
-      onChange={(e) => setTravelTipsText(e.target.value)}
-      multiline
-      rows={3}
-      fullWidth
-      helperText="Nhập các mẹo thời tiết, chuẩn bị trang phục, vé vào cổng..."
-      sx={{
-        "& textarea": {
-          resize: "vertical",
-        },
-      }}
-    />
+    <RichTextEditor label="Lưu ý / Mẹo du lịch" value={travelTipsText} onChange={setTravelTipsText} characterLimit={500} />
   );
 
   return (

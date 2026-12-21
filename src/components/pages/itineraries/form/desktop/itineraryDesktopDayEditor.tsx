@@ -14,6 +14,7 @@ import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import { RichTextEditor } from "@/components/common/richTextEditor";
 import type {
   IItineraryDay,
   IItineraryActivity,
@@ -207,31 +208,16 @@ export const ItineraryDesktopDayEditor: React.FC<
           }}
         />
 
-        <TextField
-          label="Lưu ý trong ngày"
-          placeholder="Nhập các lưu ý đặc thù riêng cho ngày này (mỗi lưu ý một dòng)..."
-          value={
-            currentActiveDay.dayTipsText !== undefined
-              ? currentActiveDay.dayTipsText
-              : (currentActiveDay.dayTips || []).join("\n")
-          }
-          onChange={(e) =>
-            handleUpdateDayField(
-              safeActiveDayIndex,
-              "dayTipsText",
-              e.target.value,
-            )
-          }
-          multiline
-          rows={3}
-          size="small"
-          fullWidth
-          helperText="Mỗi dòng là một lưu ý riêng cho ngày này (hiển thị ở thẻ Lưu ý trong ngày khi xem trước)"
-          sx={{
-            mb: 3,
-            "& textarea": { resize: "vertical" },
-          }}
-        />
+        <Box sx={{ mb: 3 }}>
+          <RichTextEditor
+            label="Lưu ý trong ngày"
+            value={currentActiveDay.dayTipsText ?? currentActiveDay.dayTips ?? ""}
+            characterLimit={500}
+            onChange={(value) =>
+              handleUpdateDayField(safeActiveDayIndex, "dayTipsText", value)
+            }
+          />
+        </Box>
 
         {/* Day Cover Image */}
         <Box sx={{ mb: 3 }}>

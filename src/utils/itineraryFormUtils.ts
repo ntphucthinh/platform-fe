@@ -1,5 +1,4 @@
 import { isDefaultNoImage } from "@/constants/homestay";
-import { getItineraryActivityCategory } from "@/constants/itinerary";
 import type { ITravelLocationSelectionItem } from "@/hooks/selections/useTravelLocationSelection";
 import type { ITravelThemeSelectionItem } from "@/hooks/selections/useTravelThemeSelection";
 import type {
@@ -29,14 +28,11 @@ export function createEmptyActivityModalState(
     open,
     dayIndex,
     activityIndex: null,
-    time: "08:00",
+    time: "",
     title: "",
-    activityCategory: null,
-    duration: "60",
     location: "",
     mapUrl: "",
     description: "",
-    notes: "",
     image: "",
     imageFile: null,
     imagePath: null,
@@ -49,7 +45,7 @@ export function buildInitialItineraryDays(
   if (initialData?.days && initialData.days.length > 0) {
     return initialData.days.map((day) => ({
       ...day,
-      dayTipsText: day.dayTipsText ?? (day.dayTips || []).join("\n"),
+      dayTipsText: day.dayTipsText ?? day.dayTips ?? "",
     }));
   }
 
@@ -65,7 +61,7 @@ export function buildInitialItineraryDays(
       imagePath: null,
       imageFile: null,
       activities: [],
-      dayTips: [],
+      dayTips: "",
       dayTipsText: "",
     },
   ];
@@ -83,7 +79,7 @@ export function createNewItineraryDay(nextDayNum: number): IItineraryDay {
     imagePath: null,
     imageFile: null,
     activities: [],
-    dayTips: [],
+    dayTips: "",
     dayTipsText: "",
   };
 }
@@ -228,21 +224,17 @@ export function buildActivityModalFromExisting(
   actIndex: number,
   act: IItineraryActivity,
 ): ActivityModalState {
-  const category = getItineraryActivityCategory(act.activityCategory);
   const hasValidActImage = !isDefaultNoImage(act.image);
 
   return {
     open: true,
     dayIndex,
     activityIndex: actIndex,
-    time: act.startTime || "08:00",
+    time: act.startTime || "",
     title: act.title || "",
-    activityCategory: category ?? null,
-    duration: String(act.durationMinutes ?? 60),
     location: act.location || "",
     mapUrl: act.googleMapsUrl || "",
     description: act.description || "",
-    notes: act.notes || "",
     image: hasValidActImage ? act.image : "",
     imageFile: act.imageFile ?? null,
     imagePath: act.imagePath ?? null,
@@ -253,7 +245,6 @@ export function buildSavedActivityFromModal(
   modal: ActivityModalState,
   existingId?: number,
 ): IItineraryActivity {
-  const numMinutes = parseInt(modal.duration, 10);
 
   const hasActImage = !isDefaultNoImage(modal.image);
   const trimmedTime = modal.time.trim();
@@ -262,14 +253,11 @@ export function buildSavedActivityFromModal(
   return {
     id: existingId || Date.now(),
     startTime: trimmedTime,
+    sortOrder: 0,
     title: modal.title.trim(),
-    activityCategory: modal.activityCategory,
-    durationMinutes:
-      !isNaN(numMinutes) && numMinutes > 0 ? numMinutes : null,
     location: modal.location.trim(),
     googleMapsUrl: trimmedMapUrl,
     description: modal.description.trim(),
-    notes: modal.notes.trim(),
     image: hasActImage ? modal.image : "",
     imageFile: hasActImage ? (modal.imageFile ?? null) : null,
     imagePath: hasActImage ? (modal.imagePath ?? null) : null,
@@ -286,10 +274,6 @@ export function buildItinerarySubmitInput(
     values.locationId ??
     (selectedLocation ? Number(selectedLocation.value) : null);
 
-  const tips = (values.travelTipsText || "")
-    .split("\n")
-    .map((t) => t.trim())
-    .filter(Boolean);
 
   const hasValidCoverImage = !isDefaultNoImage(values.coverImage);
 
@@ -306,7 +290,7 @@ export function buildItinerarySubmitInput(
     suitableFor: values.suitableFor,
     themeIds: resolvedThemeIds,
     days: formDays,
-    travelTips: tips,
+    travelTips: values.travelTipsText || "",
   };
 }
 
@@ -356,10 +340,7 @@ export function buildLivePreviewItinerary(params: {
         caption: params.destination,
       },
     ],
-    travelTips: params.travelTipsText
-      .split("\n")
-      .map((t) => t.trim())
-      .filter(Boolean),
+    travelTips: params.travelTipsText,
   };
 }
 
@@ -394,9 +375,7 @@ export function buildItineraryMutationPayload(
       ? (uploadedDayImages.get(dIdx) ?? null)
       : (day.imagePath || null);
 
-    const rawDayTips =
-      day.dayTips ?? (day.dayTipsText ? day.dayTipsText.split("\n") : []);
-    const dayTips = rawDayTips.map((t) => t.trim()).filter(Boolean);
+    const dayTips = day.dayTipsText ?? day.dayTips ?? "";
 
     const activitiesPayload = (day.activities || []).map((act, aIdx) => {
       const actKey = `${dIdx}_${aIdx}`;
@@ -411,28 +390,17 @@ export function buildItineraryMutationPayload(
         ? (uploadedActImages.get(actKey) ?? null)
         : (act.imagePath || null);
 
-      const activityCategory = getItineraryActivityCategory(act.activityCategory) ?? null;
-
-      const rawMinutes =
-        act.durationMinutes !== undefined && act.durationMinutes !== null
-          ? Number(act.durationMinutes)
-          : NaN;
-      const durationMinutes =
-        !isNaN(rawMinutes) && rawMinutes >= 1 ? Math.round(rawMinutes) : null;
-
-      const rawTime = (act.startTime || "08:00").trim();
+      const rawTime = (act.startTime || "").trim();
       const startTime = rawTime.length >= 5 ? rawTime.slice(0, 5) : rawTime;
 
       return {
         ...(preserveIds ? { id: actId } : {}),
         startTime,
+        sortOrder: aIdx,
         title: act.title.trim(),
-        activityCategory,
-        durationMinutes,
         location: act.location?.trim() || null,
         googleMapsUrl: act.googleMapsUrl?.trim() || null,
         description: act.description?.trim() || null,
-        notes: act.notes?.trim() || null,
         imagePath: actImagePath,
       };
     });
@@ -458,9 +426,7 @@ export function buildItineraryMutationPayload(
     suitableFor: formData.suitableFor?.trim() || null,
     description: formData.description?.trim() || null,
     coverImagePath: coverImagePath || null,
-    travelTips: (formData.travelTips || [])
-      .map((t) => t.trim())
-      .filter(Boolean),
+    travelTips: formData.travelTips || "",
     themeIds: formData.themeIds || [],
     days: daysPayload,
   };

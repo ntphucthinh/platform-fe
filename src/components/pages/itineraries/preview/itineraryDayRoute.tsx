@@ -7,9 +7,9 @@ import {
 } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
+import { RichTextEditor } from "@/components/common/richTextEditor";
 import type { IItineraryDay } from '@/types/pages/itineraries/itinerary'
 
 interface ItineraryDayRouteProps {
@@ -20,9 +20,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
   const activities = day.activities || []
 
   // Sắp xếp các hoạt động theo mốc thời gian
-  const sortedActivities = [...activities].sort((a, b) =>
-    (a.startTime || '').localeCompare(b.startTime || '')
-  )
+  const sortedActivities = [...activities].sort((a, b) => a.sortOrder - b.sortOrder)
 
   // Lọc các trạm có thông tin địa điểm hoặc link để tạo URL Google Maps
   const stopsWithLocation = sortedActivities.filter(
@@ -53,7 +51,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
   }
 
   // Danh sách lưu ý của ngày (nếu rỗng hoặc không có -> hiển thị Empty State)
-  const dayTips = day.dayTips || []
+  const dayTips = day.dayTips || ""
   const hasTips = dayTips.length > 0
 
   return (
@@ -105,55 +103,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
 
       {/* Body: Danh sách lưu ý HOẶC Empty State (Chưa có lưu ý trong ngày) */}
       {hasTips ? (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {(() => {
-            const seenCounts = new Map<string, number>()
-            const tipItems = dayTips.map((tip) => {
-              const count = (seenCounts.get(tip) ?? 0) + 1
-              seenCounts.set(tip, count)
-              return { key: `${tip}-${count}`, text: tip }
-            })
-            return tipItems.map((item) => (
-              <Box
-                key={item.key}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 1.5,
-                }}
-              >
-                <Box
-                  sx={(theme) => ({
-                    width: 28,
-                    height: 28,
-                    borderRadius: '50%',
-                    bgcolor: alpha(theme.palette.primary.main, 0.12),
-                    color: 'primary.main',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    mt: 0.1,
-                  })}
-                >
-                  <InfoOutlinedIcon sx={{ fontSize: 18 }} />
-                </Box>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.primary',
-                    fontSize: '0.88rem',
-                    lineHeight: 1.55,
-                    fontWeight: 500,
-                    pt: 0.25,
-                  }}
-                >
-                  {item.text}
-                </Typography>
-              </Box>
-            ))
-          })()}
-        </Box>
+        <RichTextEditor value={dayTips} readOnly />
       ) : (
         /* Empty State: Minh họa Clipboard checklist + Tiêu đề & Mô tả */
         <Box

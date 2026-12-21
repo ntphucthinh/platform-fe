@@ -7,11 +7,16 @@ import {
   mixed,
   ValidationError,
 } from "yup";
-import { ITINERARY_ACTIVITY_CATEGORIES } from "@/constants/itinerary";
 import type {
   IItineraryDay,
   IItineraryFormData,
 } from "@/types/pages/itineraries/itinerary";
+
+export const itineraryTipsSchema = string().test(
+  "tips-length",
+  "Lưu ý tối đa 500 ký tự, bao gồm định dạng",
+  (value) => Array.from(value ?? "").length <= 500,
+);
 
 export const itinerarySchema: ObjectSchema<IItineraryFormData> = object().shape(
   {
@@ -32,7 +37,7 @@ export const itinerarySchema: ObjectSchema<IItineraryFormData> = object().shape(
     coverImageFile: mixed<File>().nullable().optional(),
     coverImagePath: string().nullable().optional(),
     themes: array().of(string().defined()).default([]),
-    travelTipsText: string().default(""),
+    travelTipsText: itineraryTipsSchema.default(""),
     days: array()
       .of(
         mixed<IItineraryDay>()
@@ -41,6 +46,11 @@ export const itinerarySchema: ObjectSchema<IItineraryFormData> = object().shape(
             "day-title-required",
             "Vui lòng nhập tiêu đề ngày",
             (day) => Boolean(day?.title?.trim()),
+          )
+          .test(
+            "day-tips-length",
+            "Lưu ý trong ngày tối đa 500 ký tự, bao gồm định dạng",
+            (day) => itineraryTipsSchema.isValidSync(day.dayTipsText ?? day.dayTips ?? ""),
           ),
       )
       .min(1, "Lịch trình phải có ít nhất 1 ngày")
@@ -56,15 +66,10 @@ export const itineraryDaySchema = object().shape({
 
 export const itineraryActivitySchema = object().shape({
   title: string().trim().required("Vui lòng nhập tên hoạt động"),
-  time: string().trim().required("Vui lòng chọn giờ bắt đầu"),
-  activityCategory: string()
-    .trim()
-    .required("Vui lòng chọn danh mục hoạt động")
-    .oneOf(
-      ITINERARY_ACTIVITY_CATEGORIES.map((category): string => category.value),
-      "Danh mục hoạt động không hợp lệ",
-    ),
-  duration: string().optional(),
+  time: string().trim().matches(/^([01]\d|2[0-3]):[0-5]\d$/, {
+    message: "Giờ bắt đầu không hợp lệ",
+    excludeEmptyString: true,
+  }).optional(),
   location: string().optional(),
   mapUrl: string()
     .trim()
@@ -83,7 +88,11 @@ export const itineraryActivitySchema = object().shape({
         }
       },
     ),
-  description: string().optional(),
+  description: string().optional().test(
+    "activity-description-length",
+    "Mô tả hoạt động tối đa 500 ký tự, bao gồm định dạng",
+    (value) => Array.from(value ?? "").length <= 500,
+  ),
   image: string().optional(),
 });
 

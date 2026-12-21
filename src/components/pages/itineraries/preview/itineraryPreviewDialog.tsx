@@ -31,6 +31,8 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
   const { exportItinerary, isLoading: isExporting } = useExportItinerary();
   const { showSuccess, handleShowError } = useCustomOpenNotification();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const prevTabRef = useRef<ItineraryTabKey>(activeTab);
   const isFirstRender = useRef(true);
@@ -55,7 +57,8 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
     const containerRect = scrollContainerRef.current.getBoundingClientRect();
     const currentScrollTop = scrollContainerRef.current.scrollTop;
     const offset = contentRect.top - containerRect.top;
-    const targetScroll = currentScrollTop + offset - 115;
+    const stickyHeight = (headerRef.current?.offsetHeight ?? 0) + (tabsRef.current?.offsetHeight ?? 0);
+    const targetScroll = currentScrollTop + offset - stickyHeight - 8;
 
     scrollContainerRef.current.scrollTo({
       top: Math.max(0, targetScroll),
@@ -103,24 +106,29 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
       >
         {/* Top Preview Bar */}
         <Box
+          ref={headerRef}
           sx={{
             bgcolor: "background.paper",
             borderBottom: 1,
             borderColor: "divider",
             px: { xs: 2, sm: 4 },
-            py: 1.5,
+            py: { xs: 1, lg: 1.5 },
             display: "flex",
-            alignItems: "center",
+            flexDirection: { xs: "column", lg: "row" },
+            alignItems: { xs: "stretch", lg: "center" },
             justifyContent: "space-between",
+            gap: { xs: 1, lg: 2 },
+            height: { xs: 104, lg: 72 },
+            boxSizing: "border-box",
             position: "sticky",
             top: 0,
             zIndex: 20,
           }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, flex: 1 }}>
             <Typography
               variant="h6"
-              sx={{ fontWeight: 700, color: "text.primary" }}
+              sx={{ fontWeight: 700, color: "text.primary", fontSize: { xs: "1rem", lg: "1.25rem" }, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
             >
               Xem trước: {itinerary.itineraryName || "Lịch trình chưa đặt tên"}
             </Typography>
@@ -128,6 +136,8 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
               label="Bản xem trước thời gian thực"
               size="small"
               sx={(theme) => ({
+                display: { xs: "none", lg: "inline-flex" },
+                flexShrink: 0,
                 bgcolor: alpha(theme.palette.warning.main, 0.14),
                 color:
                   theme.palette.mode === "dark"
@@ -140,7 +150,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
             />
           </Box>
 
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
             {canExport && (
               <Button
                 variant="outlined"
@@ -158,6 +168,8 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
                   borderRadius: "8px",
                   textTransform: "none",
                   fontWeight: 600,
+                  flex: { xs: 1, lg: "none" },
+                  whiteSpace: "nowrap",
                 }}
               >
                 {isExporting ? "Đang xuất..." : "Xuất lịch trình"}
@@ -173,9 +185,12 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
                 fontWeight: 600,
                 borderColor: "divider",
                 color: "text.primary",
+                flex: { xs: 1, lg: "none" },
+                whiteSpace: "nowrap",
               }}
             >
-              Đóng xem trước
+              <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>Đóng xem trước</Box>
+              <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>Đóng</Box>
             </Button>
           </Box>
         </Box>
@@ -195,6 +210,7 @@ export const ItineraryPreviewDialog: React.FC<ItineraryPreviewDialogProps> = ({
             activeTab={activeTab}
             onSelectTab={setActiveTab}
             variant="dialog"
+            tabsRef={tabsRef}
             contentRef={contentRef}
           />
         </Box>

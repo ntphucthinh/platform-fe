@@ -2,7 +2,6 @@ import React from "react";
 import {
   Box,
   Button,
-  Chip,
   IconButton,
   Tooltip,
   Typography,
@@ -13,12 +12,7 @@ import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import { getItineraryActivityLabel } from "@/constants/itinerary";
 import type { IItineraryActivity } from "@/types/pages/itineraries/itinerary";
-import {
-  getActivityCategoryStyle,
-  formatMinutesToDuration,
-} from "@/utils/itineraryUtils";
 
 export interface ItineraryDayActivitiesListProps {
   dayNumber: number;
@@ -110,9 +104,6 @@ export const ItineraryDayActivitiesList: React.FC<
             </Box>
           ) : (
             activities.map((act, actIndex) => {
-              const catStyle = getActivityCategoryStyle(
-                act.activityCategory,
-              );
               return (
                 <Box
                   key={act.id}
@@ -151,24 +142,8 @@ export const ItineraryDayActivitiesList: React.FC<
                         }}
                       >
                         <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} />
-                        {act.startTime}
+                        {act.startTime || "Chưa có giờ"}
                       </Typography>
-
-                      {act.activityCategory && (
-                        <Chip
-                          label={getItineraryActivityLabel(act.activityCategory)}
-                          size="small"
-                          sx={{
-                            height: 20,
-                            fontSize: "0.75rem",
-                            fontWeight: 700,
-                            borderRadius: "4px",
-                            bgcolor: catStyle.bg,
-                            color: catStyle.text,
-                            border: `1px solid ${catStyle.border}`,
-                          }}
-                        />
-                      )}
                     </Box>
 
                     <Typography
@@ -184,7 +159,7 @@ export const ItineraryDayActivitiesList: React.FC<
                       {act.title}
                     </Typography>
 
-                    {(act.location || act.durationMinutes) && (
+                    {(act.location || act.googleMapsUrl) && (
                       <Box
                         sx={{
                           display: "flex",
@@ -194,41 +169,29 @@ export const ItineraryDayActivitiesList: React.FC<
                           flexWrap: "wrap",
                         }}
                       >
-                        {act.location && (
-                          <Typography
-                            {...(act.googleMapsUrl
-                              ? {
-                                  component: "a",
-                                  href: act.googleMapsUrl,
-                                  target: "_blank",
-                                  rel: "noopener noreferrer",
-                                }
-                              : {})}
-                            variant="caption"
-                            sx={{
-                              color: act.googleMapsUrl
-                                ? "primary.main"
-                                : "text.secondary",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 0.25,
-                              textDecoration: act.googleMapsUrl ? "underline" : "none",
-                            }}
-                          >
-                            <PlaceOutlinedIcon sx={{ fontSize: 13 }} />
-                            {act.location}
-                          </Typography>
-                        )}
-                        {act.durationMinutes && (
-                          <Typography
-                            variant="caption"
-                            sx={{ color: "text.secondary" }}
-                          >
-                            •{" "}
-                            {formatMinutesToDuration(act.durationMinutes) ||
-                              act.durationMinutes}
-                          </Typography>
-                        )}
+                        <Typography
+                          {...(act.googleMapsUrl
+                            ? {
+                                component: "a",
+                                href: act.googleMapsUrl,
+                                target: "_blank",
+                                rel: "noopener noreferrer",
+                              }
+                            : {})}
+                          variant="caption"
+                          sx={{
+                            color: act.googleMapsUrl
+                              ? "primary.main"
+                              : "text.secondary",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 0.25,
+                            textDecoration: act.googleMapsUrl ? "underline" : "none",
+                          }}
+                        >
+                          <PlaceOutlinedIcon sx={{ fontSize: 13 }} />
+                          {act.location || "Mở Google Maps"}
+                        </Typography>
                       </Box>
                     )}
                   </Box>
@@ -337,7 +300,6 @@ export const ItineraryDayActivitiesList: React.FC<
           </Box>
         ) : (
           activities.map((act, actIndex) => {
-            const catStyle = getActivityCategoryStyle(act.activityCategory);
             return (
               <Box
                 key={act.id}
@@ -376,7 +338,7 @@ export const ItineraryDayActivitiesList: React.FC<
                     }}
                   >
                     <AccessTimeOutlinedIcon sx={{ fontSize: 16 }} />
-                    {act.startTime}
+                    {act.startTime || "Chưa có giờ"}
                   </Box>
 
                   <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -399,20 +361,6 @@ export const ItineraryDayActivitiesList: React.FC<
                       >
                         {act.title}
                       </Typography>
-                      {act.activityCategory && (
-                        <Chip
-                          label={getItineraryActivityLabel(act.activityCategory)}
-                          size="small"
-                          sx={{
-                            height: 22,
-                            fontSize: "0.75rem",
-                            fontWeight: 600,
-                            bgcolor: catStyle.bg,
-                            color: catStyle.text,
-                            border: `1px solid ${catStyle.border}`,
-                          }}
-                        />
-                      )}
                     </Box>
 
                     <Box
@@ -424,7 +372,7 @@ export const ItineraryDayActivitiesList: React.FC<
                         flexWrap: "wrap",
                       }}
                     >
-                      {act.location && (
+                      {(act.location || act.googleMapsUrl) && (
                         <Typography
                           {...(act.googleMapsUrl
                             ? {
@@ -449,17 +397,7 @@ export const ItineraryDayActivitiesList: React.FC<
                           }}
                         >
                           <PlaceOutlinedIcon sx={{ fontSize: 14 }} />
-                          {act.location}
-                        </Typography>
-                      )}
-                      {act.durationMinutes && (
-                        <Typography
-                          variant="caption"
-                          sx={{ color: "text.secondary" }}
-                        >
-                          •{" "}
-                          {formatMinutesToDuration(act.durationMinutes) ||
-                            act.durationMinutes}
+                          {act.location || "Mở Google Maps"}
                         </Typography>
                       )}
                     </Box>

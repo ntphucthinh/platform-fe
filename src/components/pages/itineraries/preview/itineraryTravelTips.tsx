@@ -2,8 +2,9 @@ import React from 'react'
 import { Card, Box, Typography } from '@mui/material'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 
+import { RichTextEditor } from "@/components/common/richTextEditor";
 interface ItineraryTravelTipsProps {
-  tips: string[]
+  tips: string
 }
 
 export const ItineraryTravelTips: React.FC<ItineraryTravelTipsProps> = ({ tips }) => {
@@ -42,42 +43,7 @@ export const ItineraryTravelTips: React.FC<ItineraryTravelTipsProps> = ({ tips }
           Chưa có lưu ý đặc biệt nào cho chuyến đi này.
         </Typography>
       ) : (
-        <Box
-          component="ul"
-          sx={{
-            m: 0,
-            pl: 2.5,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1.25,
-          }}
-        >
-          {(() => {
-            const seenCounts = new Map<string, number>()
-            const tipItems = tips.map((tip) => {
-              const count = (seenCounts.get(tip) ?? 0) + 1
-              seenCounts.set(tip, count)
-              return { key: `${tip}-${count}`, text: tip }
-            })
-            return tipItems.map((item) => (
-              <Box
-                component="li"
-                key={item.key}
-                sx={{
-                  color: 'text.primary',
-                  fontSize: '0.86rem',
-                  lineHeight: 1.55,
-                  wordBreak: 'break-word',
-                  '&::marker': {
-                    color: 'primary.main',
-                  },
-                }}
-              >
-                {item.text}
-              </Box>
-            ))
-          })()}
-        </Box>
+        <RichTextEditor value={tips} readOnly />
       )}
     </Card>
   )
