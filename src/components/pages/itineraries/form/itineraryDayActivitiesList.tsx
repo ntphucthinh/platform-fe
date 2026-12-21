@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import {
   Box,
   Button,
@@ -13,8 +13,13 @@ import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import type { IItineraryActivity } from "@/types/pages/itineraries/itinerary";
+import { isDefaultNoImage } from "@/constants/homestay";
+import { useThemeImageFallback } from "@/hooks/common/useDefaultNoImage";
 import { useActivityDragSort } from "@/hooks/itineraries/useActivityDragSort";
+import { ItineraryActivityDetailPreview } from "./itineraryActivityDetailPreview";
 
 export interface ItineraryDayActivitiesListProps {
   dayNumber: number;
@@ -48,7 +53,13 @@ export const ItineraryDayActivitiesList: React.FC<
     onDeleteActivity,
     onReorderActivity,
   }) => {
+    const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
+    const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
     const canReorder = activities.length > 1;
+
+    const toggleExpand = useCallback((activityId: number) => {
+      setExpandedIds((prev) => ({ ...prev, [activityId]: !prev[activityId] }));
+    }, []);
 
     const handleReorder = useCallback(
       (fromIndex: number, toIndex: number) => {
@@ -81,6 +92,84 @@ export const ItineraryDayActivitiesList: React.FC<
       }
       startDrag(e, actIndex);
     };
+
+    const renderActionButtons = (
+      act: IItineraryActivity,
+      actIndex: number,
+      hasDetails: boolean,
+      isExpanded: boolean,
+    ) => (
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 0.75,
+          flexShrink: 0,
+        }}
+      >
+        <Tooltip title="Chỉnh sửa hoạt động">
+          <IconButton
+            size="small"
+            aria-label="Chỉnh sửa hoạt động"
+            onClick={() => onEditActivity(dayIndex, actIndex, act)}
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: "8px",
+              border: "1px solid",
+              borderColor: "divider",
+              color: "text.secondary",
+            }}
+          >
+            <EditOutlinedIcon sx={{ fontSize: 17 }} />
+          </IconButton>
+        </Tooltip>
+
+        <Tooltip title="Xóa hoạt động">
+          <IconButton
+            size="small"
+            color="error"
+            aria-label="Xóa hoạt động"
+            onClick={() => onDeleteActivity(dayIndex, actIndex)}
+            sx={(theme) => ({
+              width: 34,
+              height: 34,
+              borderRadius: "8px",
+              border: `1px solid ${alpha(theme.palette.error.main, 0.35)}`,
+            })}
+          >
+            <DeleteOutlinedIcon sx={{ fontSize: 17 }} />
+          </IconButton>
+        </Tooltip>
+
+        {hasDetails && (
+          <Tooltip title={isExpanded ? "Thu gọn chi tiết" : "Xem chi tiết"}>
+            <IconButton
+              size="small"
+              aria-label={
+                isExpanded ? "Thu gọn chi tiết" : "Xem chi tiết hoạt động"
+              }
+              aria-expanded={isExpanded}
+              onClick={() => toggleExpand(act.id)}
+              sx={{
+                width: 34,
+                height: 34,
+                borderRadius: "8px",
+                border: "1px solid",
+                borderColor: isExpanded ? "primary.main" : "divider",
+                color: isExpanded ? "primary.main" : "text.secondary",
+              }}
+            >
+              {isExpanded ? (
+                <KeyboardArrowUpIcon sx={{ fontSize: 18 }} />
+              ) : (
+                <KeyboardArrowDownIcon sx={{ fontSize: 18 }} />
+              )}
+            </IconButton>
+          </Tooltip>
+        )}
+      </Box>
+    );
 
     if (isMobile) {
       return (
@@ -155,6 +244,14 @@ export const ItineraryDayActivitiesList: React.FC<
             activities.map((act, actIndex) => {
               const isDragging = draggingIndex === actIndex;
               const transform = getItemTransform(actIndex);
+              const hasDescription = Boolean(act.description?.trim());
+              const hasImage = Boolean(
+                act.image &&
+                  !isDefaultNoImage(act.image) &&
+                  !isFallback(act.image),
+              );
+              const hasDetails = hasDescription || hasImage;
+              const isExpanded = Boolean(expandedIds[act.id]);
 
               return (
                 <Box
@@ -178,155 +275,132 @@ export const ItineraryDayActivitiesList: React.FC<
                       ? `0 12px 28px ${alpha(theme.palette.common.black, 0.16)}`
                       : "none",
                     willChange: isDraggingAny ? "transform" : "auto",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 1,
                   })}
                 >
-                  {canReorder && (
-                    <Box
-                      aria-label="Kéo để sắp xếp lại hoạt động"
-                      onPointerDown={(e) => startDrag(e, actIndex)}
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        alignSelf: "center",
-                        color: isDragging ? "primary.main" : "text.disabled",
-                        minWidth: 28,
-                        minHeight: 36,
-                        ml: -0.5,
-                        touchAction: "none",
-                        cursor: isDragging ? "grabbing" : "grab",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <DragIndicatorIcon sx={{ fontSize: 20 }} />
-                    </Box>
-                  )}
-
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1,
-                        flexWrap: "wrap",
-                        mb: 0.5,
-                      }}
-                    >
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontWeight: 700,
-                          color: "text.primary",
-                          fontSize: "0.8125rem",
-                          fontVariantNumeric: "tabular-nums",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 0.4,
-                        }}
-                      >
-                        <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} />
-                        {act.startTime || "Chưa có giờ"}
-                      </Typography>
-                    </Box>
-
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: 700,
-                        color: "text.primary",
-                        fontSize: "0.875rem",
-                        lineHeight: 1.35,
-                        wordBreak: "break-word",
-                      }}
-                    >
-                      {act.title}
-                    </Typography>
-
-                    {(act.location || act.googleMapsUrl) && (
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 0.75,
-                          mt: 0.5,
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <Typography
-                          {...(act.googleMapsUrl
-                            ? {
-                                component: "a",
-                                href: act.googleMapsUrl,
-                                target: "_blank",
-                                rel: "noopener noreferrer",
-                              }
-                            : {})}
-                          variant="caption"
-                          sx={{
-                            color: act.googleMapsUrl
-                              ? "primary.main"
-                              : "text.secondary",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 0.25,
-                            textDecoration: act.googleMapsUrl
-                              ? "underline"
-                              : "none",
-                          }}
-                        >
-                          <PlaceOutlinedIcon sx={{ fontSize: 13 }} />
-                          {act.location || "Mở Google Maps"}
-                        </Typography>
-                      </Box>
-                    )}
-                  </Box>
-
                   <Box
                     sx={{
                       display: "flex",
                       alignItems: "center",
-                      gap: 0.75,
-                      flexShrink: 0,
+                      justifyContent: "space-between",
+                      gap: 1,
                     }}
                   >
-                    <IconButton
-                      size="small"
-                      aria-label="Chỉnh sửa hoạt động"
-                      onClick={() => onEditActivity(dayIndex, actIndex, act)}
-                      sx={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: "8px",
-                        border: "1px solid",
-                        borderColor: "divider",
-                        color: "text.secondary",
-                      }}
-                    >
-                      <EditOutlinedIcon sx={{ fontSize: 17 }} />
-                    </IconButton>
+                    {canReorder && (
+                      <Box
+                        aria-label="Kéo để sắp xếp lại hoạt động"
+                        onPointerDown={(e) => startDrag(e, actIndex)}
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          alignSelf: "center",
+                          color: isDragging ? "primary.main" : "text.disabled",
+                          minWidth: 28,
+                          minHeight: 36,
+                          ml: -0.5,
+                          touchAction: "none",
+                          cursor: isDragging ? "grabbing" : "grab",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <DragIndicatorIcon sx={{ fontSize: 20 }} />
+                      </Box>
+                    )}
 
-                    <IconButton
-                      size="small"
-                      color="error"
-                      aria-label="Xóa hoạt động"
-                      onClick={() => onDeleteActivity(dayIndex, actIndex)}
-                      sx={(theme) => ({
-                        width: 36,
-                        height: 36,
-                        borderRadius: "8px",
-                        border: `1px solid ${alpha(
-                          theme.palette.error.main,
-                          0.35,
-                        )}`,
-                      })}
-                    >
-                      <DeleteOutlinedIcon sx={{ fontSize: 17 }} />
-                    </IconButton>
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 1,
+                          mb: 0.75,
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontWeight: 700,
+                            color: "text.primary",
+                            fontSize: "0.8125rem",
+                            fontVariantNumeric: "tabular-nums",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 0.4,
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} />
+                          {act.startTime || "Chưa có giờ"}
+                        </Typography>
+
+                        {renderActionButtons(act, actIndex, hasDetails, isExpanded)}
+                      </Box>
+
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontWeight: 700,
+                          color: "text.primary",
+                          fontSize: "0.875rem",
+                          lineHeight: 1.35,
+                          wordBreak: "break-word",
+                          width: "100%",
+                        }}
+                      >
+                        {act.title}
+                      </Typography>
+
+                      {(act.location || act.googleMapsUrl) && (
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.75,
+                            mt: 0.5,
+                            flexWrap: "wrap",
+                            width: "100%",
+                          }}
+                        >
+                          <Typography
+                            {...(act.googleMapsUrl
+                              ? {
+                                  component: "a",
+                                  href: act.googleMapsUrl,
+                                  target: "_blank",
+                                  rel: "noopener noreferrer",
+                                }
+                              : {})}
+                            variant="caption"
+                            sx={{
+                              color: act.googleMapsUrl
+                                ? "primary.main"
+                                : "text.secondary",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 0.25,
+                              wordBreak: "break-word",
+                              textDecoration: act.googleMapsUrl
+                                ? "underline"
+                                : "none",
+                            }}
+                          >
+                            <PlaceOutlinedIcon sx={{ fontSize: 13, flexShrink: 0 }} />
+                            {act.location || "Mở Google Maps"}
+                          </Typography>
+                        </Box>
+                      )}
+                    </Box>
                   </Box>
+
+                  <ItineraryActivityDetailPreview
+                    activity={act}
+                    expanded={isExpanded}
+                    hasImage={hasImage}
+                    hasDescription={hasDescription}
+                    imageSrc={resolveSrc(act.image)}
+                    onImageError={() => markFailed(act.image)}
+                  />
                 </Box>
               );
             })
@@ -398,6 +472,14 @@ export const ItineraryDayActivitiesList: React.FC<
           activities.map((act, actIndex) => {
             const isDragging = draggingIndex === actIndex;
             const transform = getItemTransform(actIndex);
+            const hasDescription = Boolean(act.description?.trim());
+            const hasImage = Boolean(
+              act.image &&
+                !isDefaultNoImage(act.image) &&
+                !isFallback(act.image),
+            );
+            const hasDetails = hasDescription || hasImage;
+            const isExpanded = Boolean(expandedIds[act.id]);
 
             return (
               <Box
@@ -422,11 +504,6 @@ export const ItineraryDayActivitiesList: React.FC<
                     ? `0 14px 32px ${alpha(theme.palette.common.black, 0.14)}`
                     : "none",
                   willChange: isDraggingAny ? "transform" : "auto",
-                  display: "flex",
-                  flexDirection: { xs: "column", sm: "row" },
-                  alignItems: { xs: "flex-start", sm: "center" },
-                  justifyContent: "space-between",
-                  gap: 2,
                   cursor: canReorder
                     ? isDragging
                       ? "grabbing"
@@ -443,141 +520,138 @@ export const ItineraryDayActivitiesList: React.FC<
                 <Box
                   sx={{
                     display: "flex",
-                    alignItems: "center",
-                    gap: 1.5,
-                    minWidth: 0,
+                    flexDirection: { xs: "column", sm: "row" },
+                    alignItems: { xs: "flex-start", sm: "center" },
+                    justifyContent: "space-between",
+                    gap: 2,
                   }}
                 >
-                  {canReorder && (
-                    <Tooltip title="Kéo để thay đổi vị trí">
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      minWidth: 0,
+                    }}
+                  >
+                    {canReorder && (
+                      <Tooltip title="Kéo để thay đổi vị trí">
+                        <Box
+                          onPointerDown={(e) => {
+                            e.stopPropagation();
+                            startDrag(e, actIndex);
+                          }}
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            alignSelf: "center",
+                            color: isDragging ? "primary.main" : "text.disabled",
+                            flexShrink: 0,
+                            touchAction: "none",
+                            "&:hover": { color: "text.secondary" },
+                          }}
+                        >
+                          <DragIndicatorIcon fontSize="small" />
+                        </Box>
+                      </Tooltip>
+                    )}
+
+                    <Box
+                      sx={{
+                        px: 1.25,
+                        py: 0.6,
+                        borderRadius: "8px",
+                        bgcolor: "action.hover",
+                        color: "text.primary",
+                        fontWeight: 700,
+                        fontSize: "0.85rem",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        flexShrink: 0,
+                      }}
+                    >
+                      <AccessTimeOutlinedIcon sx={{ fontSize: 16 }} />
+                      {act.startTime || "Chưa có giờ"}
+                    </Box>
+
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Box
-                        onPointerDown={(e) => {
-                          e.stopPropagation();
-                          startDrag(e, actIndex);
-                        }}
                         sx={{
                           display: "flex",
                           alignItems: "center",
-                          justifyContent: "center",
-                          alignSelf: "center",
-                          color: isDragging ? "primary.main" : "text.disabled",
-                          flexShrink: 0,
-                          touchAction: "none",
-                          "&:hover": { color: "text.secondary" },
+                          gap: 1,
+                          flexWrap: "wrap",
+                          minWidth: 0,
                         }}
                       >
-                        <DragIndicatorIcon fontSize="small" />
-                      </Box>
-                    </Tooltip>
-                  )}
-
-                  <Box
-                    sx={{
-                      px: 1.25,
-                      py: 0.6,
-                      borderRadius: "8px",
-                      bgcolor: "action.hover",
-                      color: "text.primary",
-                      fontWeight: 700,
-                      fontSize: "0.85rem",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.5,
-                      flexShrink: 0,
-                    }}
-                  >
-                    <AccessTimeOutlinedIcon sx={{ fontSize: 16 }} />
-                    {act.startTime || "Chưa có giờ"}
-                  </Box>
-
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1,
-                        flexWrap: "wrap",
-                        minWidth: 0,
-                      }}
-                    >
-                      <Typography
-                        variant="subtitle2"
-                        sx={{
-                          fontWeight: 700,
-                          color: "text.primary",
-                          wordBreak: "break-word",
-                        }}
-                      >
-                        {act.title}
-                      </Typography>
-                    </Box>
-
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1.5,
-                        mt: 0.5,
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      {(act.location || act.googleMapsUrl) && (
                         <Typography
-                          {...(act.googleMapsUrl
-                            ? {
-                                component: "a",
-                                href: act.googleMapsUrl,
-                                target: "_blank",
-                                rel: "noopener noreferrer",
-                              }
-                            : {})}
-                          variant="caption"
+                          variant="subtitle2"
                           sx={{
-                            color: act.googleMapsUrl
-                              ? "primary.main"
-                              : "text.secondary",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 0.25,
-                            textDecoration: act.googleMapsUrl
-                              ? "underline"
-                              : "none",
-                            "&:hover": act.googleMapsUrl
-                              ? { color: "primary.dark" }
-                              : {},
+                            fontWeight: 700,
+                            color: "text.primary",
+                            wordBreak: "break-word",
                           }}
                         >
-                          <PlaceOutlinedIcon sx={{ fontSize: 14 }} />
-                          {act.location || "Mở Google Maps"}
+                          {act.title}
                         </Typography>
-                      )}
+                      </Box>
+
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1.5,
+                          mt: 0.5,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        {(act.location || act.googleMapsUrl) && (
+                          <Typography
+                            {...(act.googleMapsUrl
+                              ? {
+                                  component: "a",
+                                  href: act.googleMapsUrl,
+                                  target: "_blank",
+                                  rel: "noopener noreferrer",
+                                }
+                              : {})}
+                            variant="caption"
+                            sx={{
+                              color: act.googleMapsUrl
+                                ? "primary.main"
+                                : "text.secondary",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 0.25,
+                              textDecoration: act.googleMapsUrl
+                                ? "underline"
+                                : "none",
+                              "&:hover": act.googleMapsUrl
+                                ? { color: "primary.dark" }
+                                : {},
+                            }}
+                          >
+                            <PlaceOutlinedIcon sx={{ fontSize: 14 }} />
+                            {act.location || "Mở Google Maps"}
+                          </Typography>
+                        )}
+                      </Box>
                     </Box>
                   </Box>
+
+                  {renderActionButtons(act, actIndex, hasDetails, isExpanded)}
                 </Box>
 
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Tooltip title="Chỉnh sửa hoạt động">
-                    <IconButton
-                      size="small"
-                      aria-label="Chỉnh sửa hoạt động"
-                      onClick={() => onEditActivity(dayIndex, actIndex, act)}
-                      sx={{ color: "text.secondary" }}
-                    >
-                      <EditOutlinedIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-
-                  <Tooltip title="Xóa hoạt động">
-                    <IconButton
-                      size="small"
-                      color="error"
-                      aria-label="Xóa hoạt động"
-                      onClick={() => onDeleteActivity(dayIndex, actIndex)}
-                    >
-                      <DeleteOutlinedIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                </Box>
+                <ItineraryActivityDetailPreview
+                  activity={act}
+                  expanded={isExpanded}
+                  hasImage={hasImage}
+                  hasDescription={hasDescription}
+                  imageSrc={resolveSrc(act.image)}
+                  onImageError={() => markFailed(act.image)}
+                />
               </Box>
             );
           })
