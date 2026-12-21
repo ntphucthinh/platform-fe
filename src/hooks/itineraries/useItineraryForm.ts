@@ -375,6 +375,40 @@ export function useItineraryForm({
     );
   };
 
+  const handleReorderActivity = useCallback(
+    (dayIndex: number, fromIndex: number, toIndex: number) => {
+      if (fromIndex === toIndex) return;
+      setDays((prev) =>
+        prev.map((d, dIdx) => {
+          if (dIdx !== dayIndex) return d;
+          const list = [...d.activities];
+          if (
+            fromIndex < 0 ||
+            fromIndex >= list.length ||
+            toIndex < 0 ||
+            toIndex >= list.length
+          ) {
+            return d;
+          }
+          const [moved] = list.splice(fromIndex, 1);
+          const hasTime = Boolean(moved.startTime && moved.startTime.trim());
+          const updatedMoved: IItineraryActivity = hasTime
+            ? { ...moved, startTime: null }
+            : moved;
+          list.splice(toIndex, 0, updatedMoved);
+          return {
+            ...d,
+            activities: list.map((act, sortOrder) => ({
+              ...act,
+              sortOrder,
+            })),
+          };
+        }),
+      );
+    },
+    [setDays],
+  );
+
   const handleSave = handleFormSubmit(
     async (values) => {
       const formDays = values.days || [];
@@ -491,6 +525,7 @@ export function useItineraryForm({
     handleOpenEditActivity,
     handleSaveActivity,
     handleDeleteActivity,
+    handleReorderActivity,
     handleSave,
     previewOpen,
     setPreviewOpen,

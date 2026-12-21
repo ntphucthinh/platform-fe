@@ -252,7 +252,7 @@ export function buildSavedActivityFromModal(
 
   return {
     id: existingId || Date.now(),
-    startTime: trimmedTime,
+    startTime: trimmedTime || null,
     sortOrder: 0,
     title: modal.title.trim(),
     location: modal.location.trim(),
@@ -391,7 +391,8 @@ export function buildItineraryMutationPayload(
         : (act.imagePath || null);
 
       const rawTime = (act.startTime || "").trim();
-      const startTime = rawTime.length >= 5 ? rawTime.slice(0, 5) : rawTime;
+      const normalizedTime = rawTime.length >= 5 ? rawTime.slice(0, 5) : rawTime;
+      const startTime = normalizedTime || null;
 
       return {
         ...(preserveIds ? { id: actId } : {}),

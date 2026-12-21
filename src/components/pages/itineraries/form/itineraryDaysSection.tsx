@@ -46,6 +46,11 @@ export interface ItineraryDaysSectionProps {
     act: IItineraryActivity,
   ) => void;
   handleDeleteActivity: (dayIndex: number, actIndex: number) => void;
+  handleReorderActivity: (
+    dayIndex: number,
+    fromIndex: number,
+    toIndex: number,
+  ) => void;
   isMobile?: boolean;
   isExpanded?: boolean;
   onToggleExpand?: () => void;
@@ -66,6 +71,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
   handleOpenAddActivity,
   handleOpenEditActivity,
   handleDeleteActivity,
+  handleReorderActivity,
   isMobile = false,
   isExpanded = true,
   onToggleExpand,
@@ -93,6 +99,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
         handleOpenAddActivity={handleOpenAddActivity}
         handleOpenEditActivity={handleOpenEditActivity}
         handleDeleteActivity={handleDeleteActivity}
+        handleReorderActivity={handleReorderActivity}
       />
     );
   }
@@ -401,6 +408,7 @@ export const ItineraryDaysSection: React.FC<ItineraryDaysSectionProps> = ({
               handleOpenAddActivity={handleOpenAddActivity}
               handleOpenEditActivity={handleOpenEditActivity}
               handleDeleteActivity={handleDeleteActivity}
+              handleReorderActivity={handleReorderActivity}
             />
           ) : (
             <Box

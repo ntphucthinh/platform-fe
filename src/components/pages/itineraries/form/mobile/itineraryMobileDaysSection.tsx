@@ -37,6 +37,11 @@ export interface ItineraryMobileDaysSectionProps {
     act: IItineraryActivity,
   ) => void;
   handleDeleteActivity: (dayIndex: number, actIndex: number) => void;
+  handleReorderActivity: (
+    dayIndex: number,
+    fromIndex: number,
+    toIndex: number,
+  ) => void;
 }
 
 export const ItineraryMobileDaysSection: React.FC<
@@ -58,6 +63,7 @@ export const ItineraryMobileDaysSection: React.FC<
   handleOpenAddActivity,
   handleOpenEditActivity,
   handleDeleteActivity,
+  handleReorderActivity,
 }) => {
   const [isMobileDayMetaOpen, setIsMobileDayMetaOpen] = useState(false);
   const mobileDayStripRef = useRef<HTMLDivElement | null>(null);
@@ -378,6 +384,7 @@ export const ItineraryMobileDaysSection: React.FC<
                 onAddActivity={handleOpenAddActivity}
                 onEditActivity={handleOpenEditActivity}
                 onDeleteActivity={handleDeleteActivity}
+                onReorderActivity={handleReorderActivity}
               />
             </>
           ) : (

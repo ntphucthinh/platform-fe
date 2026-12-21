@@ -47,6 +47,11 @@ export interface ItineraryDesktopDayEditorProps {
     act: IItineraryActivity,
   ) => void;
   handleDeleteActivity: (dayIndex: number, actIndex: number) => void;
+  handleReorderActivity: (
+    dayIndex: number,
+    fromIndex: number,
+    toIndex: number,
+  ) => void;
 }
 
 export const ItineraryDesktopDayEditor: React.FC<
@@ -66,6 +71,7 @@ export const ItineraryDesktopDayEditor: React.FC<
   handleOpenAddActivity,
   handleOpenEditActivity,
   handleDeleteActivity,
+  handleReorderActivity,
 }) => {
   const { resolveSrc, markFailed, isFallback } = useThemeImageFallback();
 
@@ -324,6 +330,7 @@ export const ItineraryDesktopDayEditor: React.FC<
           onAddActivity={handleOpenAddActivity}
           onEditActivity={handleOpenEditActivity}
           onDeleteActivity={handleDeleteActivity}
+          onReorderActivity={handleReorderActivity}
         />
 
         {/* Day Wizard Stepper Navigation Footer */}

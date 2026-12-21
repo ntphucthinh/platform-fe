@@ -13,7 +13,7 @@ export interface IItineraryTheme {
 
 export interface IItineraryActivity {
   id: number;
-  startTime: string;
+  startTime: string | null;
   sortOrder: number;
   title: string;
   location: string;
@@ -132,7 +132,7 @@ export interface ActivityModalState {
 
 export interface IItineraryMutationActivityPayload {
   id?: number | null;
-  startTime: string;
+  startTime: string | null;
   sortOrder: number;
   title: string;
   location?: string | null;

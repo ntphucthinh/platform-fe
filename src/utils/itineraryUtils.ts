@@ -180,7 +180,10 @@ export function mapApiItineraryDetail(
       const act = (a && typeof a === "object" ? a : {}) as Record<string, unknown>;
       const actId =
         act.id !== undefined && act.id !== null ? Number(act.id) : actIdx + 1;
-      const startTime = (act.startTime as string) || "";
+      const startTime =
+        typeof act.startTime === "string" && act.startTime.trim()
+          ? act.startTime
+          : null;
       const actTitle = (act.title as string) || "";
 
       const location = (act.location as string) || "";

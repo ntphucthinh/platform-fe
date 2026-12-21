@@ -7,9 +7,11 @@ import { isDefaultNoImage } from '@/constants/homestay'
 
 interface ItineraryTimelineProps {
   day: IItineraryDay
+  selectedActivityIds: number[]
+  onToggleRouteActivity: (activityId: number) => void
 }
 
-export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => {
+export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day, selectedActivityIds, onToggleRouteActivity }) => {
   // Keep the persisted activity order in the preview.
   const sortedActivities = [...(day.activities || [])].sort((a, b) =>
     a.sortOrder - b.sortOrder,
@@ -160,6 +162,8 @@ export const ItineraryTimeline: React.FC<ItineraryTimelineProps> = ({ day }) => 
                 <ItineraryActivityCard
                   key={activity.id}
                   activity={activity}
+                  routeSelected={selectedActivityIds.includes(activity.id)}
+                  onToggleRoute={() => onToggleRouteActivity(activity.id)}
                   isLast={index === sortedActivities.length - 1}
                 />
               ))}

@@ -14,9 +14,10 @@ import type { IItineraryDay } from '@/types/pages/itineraries/itinerary'
 
 interface ItineraryDayRouteProps {
   day: IItineraryDay
+  selectedActivityIds: number[]
 }
 
-export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => {
+export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day, selectedActivityIds }) => {
   const activities = day.activities || []
 
   // Sắp xếp các hoạt động theo mốc thời gian
@@ -24,7 +25,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
 
   // Lọc các trạm có thông tin địa điểm hoặc link để tạo URL Google Maps
   const stopsWithLocation = sortedActivities.filter(
-    (act) => Boolean(act.location && act.location.trim())
+    (act) => selectedActivityIds.includes(act.id) && Boolean(act.location.trim())
   )
 
   // Tạo URL Google Maps Directions nối liên hoàn các điểm
@@ -42,12 +43,6 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
     googleMapsRouteUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${
       waypoints ? `&waypoints=${waypoints}` : ''
     }`
-  } else if (stopsWithLocation.length === 1) {
-    googleMapsRouteUrl =
-      stopsWithLocation[0].googleMapsUrl ||
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        stopsWithLocation[0].location.trim()
-      )}`
   }
 
   // Danh sách lưu ý của ngày (nếu rỗng hoặc không có -> hiển thị Empty State)
@@ -271,7 +266,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
         </Box>
       )}
 
-      {/* Nút "Mở toàn bộ cung đường trên Google Maps" nằm ngay phía dưới phần lưu ý */}
+      {/* Nút "Mở cung đường trên Google Maps" nằm ngay phía dưới phần lưu ý */}
       <Box sx={{ pt: 1, borderTop: 1, borderColor: 'divider', mt: 0.5 }}>
         <Button
           component="a"
@@ -300,10 +295,9 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
             },
           }}
         >
-          Mở toàn bộ cung đường trên Google Maps
+          Mở cung đường trên Google Maps ({stopsWithLocation.length})
         </Button>
 
-        {stopsWithLocation.length > 0 && (
           <Typography
             variant="caption"
             sx={{
@@ -315,9 +309,8 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day }) => 
               fontWeight: 500,
             }}
           >
-            ✓ Tự động kết nối {stopsWithLocation.length} trạm dừng vào Google Maps Directions
+            Đã chọn {stopsWithLocation.length} địa điểm. {stopsWithLocation.length < 2 ? 'Chọn ít nhất 2 địa điểm để mở cung đường.' : 'Cung đường theo thứ tự hoạt động.'}
           </Typography>
-        )}
       </Box>
     </Card>
   )

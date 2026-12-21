@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, Typography, Tooltip } from '@mui/material'
+import { Box, Checkbox, FormControlLabel, Typography, Tooltip } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
@@ -11,10 +11,14 @@ import { RichTextEditor } from '@/components/common/richTextEditor'
 interface ItineraryActivityCardProps {
   activity: IItineraryActivity
   isLast?: boolean
+  routeSelected: boolean
+  onToggleRoute: () => void
 }
 
 export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
   activity,
+  routeSelected,
+  onToggleRoute,
 }) => {
   const { resolveSrc, markFailed, isFallback } = useThemeImageFallback()
 
@@ -60,77 +64,165 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
           },
         }}
       >
-          {/* Header Row: Time + Duration + Badge (Left), Location (Right) */}
+          {/* Header Block: Row 1 (Time Left + Route Checkbox Top-Right), Row 2 (Location Below) */}
           <Box
             sx={{
               display: 'flex',
-              alignItems: { xs: 'stretch', sm: 'center' },
-              flexDirection: { xs: 'column', sm: 'row' },
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 1,
-              mb: 1,
+              flexDirection: 'column',
+              gap: 0.75,
+              mb: 1.25,
             }}
           >
-            {/* Left: Time, Duration, Category Badge */}
-            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+            {/* Row 1: Time (Left) & Route Checkbox (Top-Right) */}
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 1,
+                minWidth: 0,
+              }}
+            >
               <Typography
                 sx={{
                   fontFamily: 'monospace, inherit',
                   fontWeight: 700,
                   fontSize: { xs: '0.85rem', sm: '0.9rem' },
                   color: 'text.primary',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
               >
                 {activity.startTime || "Chưa có giờ"}
               </Typography>
+
+              <FormControlLabel
+                sx={{
+                  m: 0,
+                  ml: 'auto',
+                  flexShrink: 0,
+                  maxWidth: '100%',
+                  gap: 0.25,
+                  '& .MuiFormControlLabel-label': {
+                    fontSize: { xs: '0.78rem', sm: '0.8125rem' },
+                    lineHeight: 1.2,
+                    whiteSpace: 'nowrap',
+                  },
+                }}
+                control={
+                  <Checkbox
+                    size="small"
+                    checked={routeSelected && Boolean(activity.location.trim())}
+                    disabled={!activity.location.trim()}
+                    onChange={onToggleRoute}
+                    sx={{ p: 0.5 }}
+                    slotProps={{
+                      input: {
+                        'aria-label': `Chọn ${activity.title} vào cung đường`,
+                      },
+                    }}
+                  />
+                }
+                label="Thêm vào cung đường"
+              />
             </Box>
 
-            {/* Right: Location */}
-            {(activity.location || activity.googleMapsUrl) &&
-              (activity.googleMapsUrl ? (
-                <Tooltip
-                  title="Mở địa điểm trên Google Maps (tab mới)"
-                  arrow
-                  placement="top"
-                >
+            {/* Row 2: Location */}
+            {(activity.location || activity.googleMapsUrl) && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  minWidth: 0,
+                  maxWidth: '100%',
+                }}
+              >
+                {activity.googleMapsUrl ? (
+                  <Tooltip
+                    title="Mở địa điểm trên Google Maps (tab mới)"
+                    arrow
+                    placement="top"
+                  >
+                    <Box
+                      component="a"
+                      href={activity.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={(theme) => ({
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        px: { xs: 1, sm: 1.25 },
+                        py: 0.35,
+                        borderRadius: '6px',
+                        bgcolor: 'surface.subtle',
+                        border: 1,
+                        borderColor: 'divider',
+                        color: 'primary.main',
+                        textDecoration: 'none',
+                        fontSize: { xs: '0.8125rem', sm: '0.8125rem' },
+                        fontWeight: 600,
+                        minHeight: 28,
+                        minWidth: 0,
+                        transition: 'all 0.15s ease-in-out',
+                        cursor: 'pointer',
+                        maxWidth: '100%',
+                        '&:hover': {
+                          bgcolor: alpha(theme.palette.primary.main, 0.08),
+                          borderColor: alpha(theme.palette.primary.main, 0.4),
+                          color: 'primary.dark',
+                          boxShadow: `0 1px 3px ${alpha(theme.palette.primary.main, 0.12)}`,
+                        },
+                        '&:active': {
+                          bgcolor: alpha(theme.palette.primary.main, 0.16),
+                          transform: 'scale(0.98)',
+                        },
+                      })}
+                    >
+                      <PlaceOutlinedIcon
+                        sx={{ fontSize: 14, color: 'primary.main', flexShrink: 0 }}
+                      />
+                      <Typography
+                        component="span"
+                        sx={{
+                          fontSize: 'inherit',
+                          fontWeight: 'inherit',
+                          color: 'inherit',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {activity.location || 'Mở Google Maps'}
+                      </Typography>
+                      <LaunchOutlinedIcon
+                        sx={{
+                          fontSize: 12,
+                          color: 'primary.main',
+                          flexShrink: 0,
+                          ml: 0.25,
+                        }}
+                      />
+                    </Box>
+                  </Tooltip>
+                ) : (
                   <Box
-                    component="a"
-                    href={activity.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    sx={(theme) => ({
+                    sx={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 0.5,
-                      px: { xs: 1, sm: 1.25 },
-                      py: 0.35,
-                      borderRadius: '6px',
-                      bgcolor: 'surface.subtle',
-                      border: 1,
-                      borderColor: 'divider',
-                      color: 'primary.main',
-                      textDecoration: 'none',
+                      color: 'text.secondary',
                       fontSize: { xs: '0.8125rem', sm: '0.8125rem' },
-                      fontWeight: 600,
-                      minHeight: 28,
-                      transition: 'all 0.15s ease-in-out',
-                      cursor: 'pointer',
+                      fontWeight: 500,
+                      py: 0.35,
+                      minWidth: 0,
                       maxWidth: '100%',
-                      '&:hover': {
-                        bgcolor: alpha(theme.palette.primary.main, 0.08),
-                        borderColor: alpha(theme.palette.primary.main, 0.4),
-                        color: 'primary.dark',
-                        boxShadow: `0 1px 3px ${alpha(theme.palette.primary.main, 0.12)}`,
-                      },
-                      '&:active': {
-                        bgcolor: alpha(theme.palette.primary.main, 0.16),
-                        transform: 'scale(0.98)',
-                      },
-                    })}
+                    }}
                   >
                     <PlaceOutlinedIcon
-                      sx={{ fontSize: 14, color: 'primary.main', flexShrink: 0 }}
+                      sx={{ fontSize: 14, color: 'text.disabled', flexShrink: 0 }}
                     />
                     <Typography
                       component="span"
@@ -138,50 +230,15 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                         fontSize: 'inherit',
                         fontWeight: 'inherit',
                         color: 'inherit',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
+                        wordBreak: 'break-word',
                       }}
                     >
-                      {activity.location || 'Mở Google Maps'}
+                      {activity.location}
                     </Typography>
-                    <LaunchOutlinedIcon
-                      sx={{
-                        fontSize: 12,
-                        color: 'primary.main',
-                        flexShrink: 0,
-                        ml: 0.25,
-                      }}
-                    />
                   </Box>
-                </Tooltip>
-              ) : (
-                <Box
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 0.5,
-                    color: 'text.secondary',
-                    fontSize: { xs: '0.8125rem', sm: '0.8125rem' },
-                    fontWeight: 500,
-                    py: 0.35,
-                  }}
-                >
-                  <PlaceOutlinedIcon
-                    sx={{ fontSize: 14, color: 'text.disabled', flexShrink: 0 }}
-                  />
-                  <Typography
-                    component="span"
-                    sx={{
-                      fontSize: 'inherit',
-                      fontWeight: 'inherit',
-                      color: 'inherit',
-                    }}
-                  >
-                    {activity.location}
-                  </Typography>
-                </Box>
-              ))}
+                )}
+              </Box>
+            )}
           </Box>
 
           {/* Main Body: Image on the Left (vertically centered with content), Title + Description on the Right */}
@@ -191,7 +248,6 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
               flexDirection: { xs: 'column', sm: 'row' },
               alignItems: { xs: 'stretch', sm: 'center' },
               gap: { xs: 1.5, sm: 2 },
-              mt: 1,
             }}
           >
             {/* Image container on the left: Synchronized 4:3 landscape ratio matching Tab Tổng quan */}

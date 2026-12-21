@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import {
   Box,
   Button,
@@ -9,10 +9,12 @@ import {
 import { alpha } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import type { IItineraryActivity } from "@/types/pages/itineraries/itinerary";
+import { useActivityDragSort } from "@/hooks/itineraries/useActivityDragSort";
 
 export interface ItineraryDayActivitiesListProps {
   dayNumber: number;
@@ -26,6 +28,11 @@ export interface ItineraryDayActivitiesListProps {
     act: IItineraryActivity,
   ) => void;
   onDeleteActivity: (dayIndex: number, actIndex: number) => void;
+  onReorderActivity: (
+    dayIndex: number,
+    fromIndex: number,
+    toIndex: number,
+  ) => void;
 }
 
 export const ItineraryDayActivitiesList: React.FC<
@@ -39,10 +46,52 @@ export const ItineraryDayActivitiesList: React.FC<
     onAddActivity,
     onEditActivity,
     onDeleteActivity,
+    onReorderActivity,
   }) => {
+    const canReorder = activities.length > 1;
+
+    const handleReorder = useCallback(
+      (fromIndex: number, toIndex: number) => {
+        onReorderActivity(dayIndex, fromIndex, toIndex);
+      },
+      [dayIndex, onReorderActivity],
+    );
+
+    const {
+      draggingIndex,
+      isDraggingAny,
+      setItemRef,
+      startDrag,
+      getItemTransform,
+    } = useActivityDragSort({
+      itemCount: activities.length,
+      enabled: canReorder,
+      onReorder: handleReorder,
+    });
+
+    const handleCardPointerDown = (
+      e: React.PointerEvent<HTMLDivElement>,
+      actIndex: number,
+    ) => {
+      if (!canReorder) return;
+      if (e.pointerType === "touch") return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("button, a, input, textarea, [role='button']")) {
+        return;
+      }
+      startDrag(e, actIndex);
+    };
+
     if (isMobile) {
       return (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 1.25,
+            userSelect: isDraggingAny ? "none" : "auto",
+          }}
+        >
           <Box
             sx={{
               display: "flex",
@@ -104,21 +153,59 @@ export const ItineraryDayActivitiesList: React.FC<
             </Box>
           ) : (
             activities.map((act, actIndex) => {
+              const isDragging = draggingIndex === actIndex;
+              const transform = getItemTransform(actIndex);
+
               return (
                 <Box
                   key={act.id}
-                  sx={{
+                  ref={(el: HTMLDivElement | null) => setItemRef(actIndex, el)}
+                  sx={(theme) => ({
                     p: 1.5,
                     borderRadius: "12px",
                     border: "1px solid",
-                    borderColor: "divider",
+                    borderColor: isDragging ? "primary.main" : "divider",
                     bgcolor: "background.paper",
+                    position: "relative",
+                    zIndex: isDragging ? 30 : 1,
+                    transform: transform ?? "none",
+                    transition: isDragging
+                      ? "box-shadow 0.15s ease, border-color 0.15s ease"
+                      : isDraggingAny
+                        ? "transform 200ms cubic-bezier(0.2, 0, 0, 1)"
+                        : "none",
+                    boxShadow: isDragging
+                      ? `0 12px 28px ${alpha(theme.palette.common.black, 0.16)}`
+                      : "none",
+                    willChange: isDraggingAny ? "transform" : "auto",
                     display: "flex",
-                    alignItems: "flex-start",
+                    alignItems: "center",
                     justifyContent: "space-between",
-                    gap: 1.25,
-                  }}
+                    gap: 1,
+                  })}
                 >
+                  {canReorder && (
+                    <Box
+                      aria-label="Kéo để sắp xếp lại hoạt động"
+                      onPointerDown={(e) => startDrag(e, actIndex)}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        alignSelf: "center",
+                        color: isDragging ? "primary.main" : "text.disabled",
+                        minWidth: 28,
+                        minHeight: 36,
+                        ml: -0.5,
+                        touchAction: "none",
+                        cursor: isDragging ? "grabbing" : "grab",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <DragIndicatorIcon sx={{ fontSize: 20 }} />
+                    </Box>
+                  )}
+
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Box
                       sx={{
@@ -186,7 +273,9 @@ export const ItineraryDayActivitiesList: React.FC<
                             display: "inline-flex",
                             alignItems: "center",
                             gap: 0.25,
-                            textDecoration: act.googleMapsUrl ? "underline" : "none",
+                            textDecoration: act.googleMapsUrl
+                              ? "underline"
+                              : "none",
                           }}
                         >
                           <PlaceOutlinedIcon sx={{ fontSize: 13 }} />
@@ -266,7 +355,14 @@ export const ItineraryDayActivitiesList: React.FC<
     }
 
     return (
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.75 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.75,
+          userSelect: isDraggingAny ? "none" : "auto",
+        }}
+      >
         <Typography
           variant="subtitle2"
           sx={{ fontWeight: 700, color: "text.primary" }}
@@ -300,28 +396,81 @@ export const ItineraryDayActivitiesList: React.FC<
           </Box>
         ) : (
           activities.map((act, actIndex) => {
+            const isDragging = draggingIndex === actIndex;
+            const transform = getItemTransform(actIndex);
+
             return (
               <Box
                 key={act.id}
-                sx={{
+                ref={(el: HTMLDivElement | null) => setItemRef(actIndex, el)}
+                onPointerDown={(e) => handleCardPointerDown(e, actIndex)}
+                sx={(theme) => ({
                   p: 2,
                   borderRadius: "12px",
                   border: 1,
-                  borderColor: "divider",
+                  borderColor: isDragging ? "primary.main" : "divider",
                   bgcolor: "background.paper",
+                  position: "relative",
+                  zIndex: isDragging ? 30 : 1,
+                  transform: transform ?? "none",
+                  transition: isDragging
+                    ? "box-shadow 0.15s ease, border-color 0.15s ease"
+                    : isDraggingAny
+                      ? "transform 200ms cubic-bezier(0.2, 0, 0, 1)"
+                      : "border-color 0.15s ease, box-shadow 0.15s ease",
+                  boxShadow: isDragging
+                    ? `0 14px 32px ${alpha(theme.palette.common.black, 0.14)}`
+                    : "none",
+                  willChange: isDraggingAny ? "transform" : "auto",
                   display: "flex",
                   flexDirection: { xs: "column", sm: "row" },
                   alignItems: { xs: "flex-start", sm: "center" },
                   justifyContent: "space-between",
                   gap: 2,
-                  transition: "all 0.15s ease",
+                  cursor: canReorder
+                    ? isDragging
+                      ? "grabbing"
+                      : "grab"
+                    : "default",
                   "&:hover": {
-                    borderColor: "text.secondary",
-                    boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+                    borderColor: isDragging ? "primary.main" : "text.secondary",
+                    boxShadow: isDragging
+                      ? `0 14px 32px ${alpha(theme.palette.common.black, 0.14)}`
+                      : "0 2px 8px rgba(15, 23, 42, 0.04)",
                   },
-                }}
+                })}
               >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                    minWidth: 0,
+                  }}
+                >
+                  {canReorder && (
+                    <Tooltip title="Kéo để thay đổi vị trí">
+                      <Box
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          startDrag(e, actIndex);
+                        }}
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          alignSelf: "center",
+                          color: isDragging ? "primary.main" : "text.disabled",
+                          flexShrink: 0,
+                          touchAction: "none",
+                          "&:hover": { color: "text.secondary" },
+                        }}
+                      >
+                        <DragIndicatorIcon fontSize="small" />
+                      </Box>
+                    </Tooltip>
+                  )}
+
                   <Box
                     sx={{
                       px: 1.25,
@@ -390,7 +539,9 @@ export const ItineraryDayActivitiesList: React.FC<
                             display: "flex",
                             alignItems: "center",
                             gap: 0.25,
-                            textDecoration: act.googleMapsUrl ? "underline" : "none",
+                            textDecoration: act.googleMapsUrl
+                              ? "underline"
+                              : "none",
                             "&:hover": act.googleMapsUrl
                               ? { color: "primary.dark" }
                               : {},

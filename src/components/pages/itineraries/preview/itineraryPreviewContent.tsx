@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import type {
   IItineraryDay,
@@ -32,6 +32,7 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
   contentRef,
 }) => {
   const isDialog = variant === "dialog";
+  const [selectedActivityIdsByDay, setSelectedActivityIdsByDay] = useState<Record<number, number[]>>({});
   const days = useMemo(() => itinerary.days ?? [], [itinerary.days]);
 
   const totalActivities = useMemo(
@@ -51,6 +52,20 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
     const dayNumber = parseInt(match[1], 10);
     return days.find((d) => d.dayNumber === dayNumber) || null;
   }, [activeTab, days]);
+
+  const selectedActivityIds = activeDay ? selectedActivityIdsByDay[activeDay.dayNumber] ?? [] : [];
+  const toggleRouteActivity = (activityId: number) => {
+    if (!activeDay) return;
+    setSelectedActivityIdsByDay((previous) => {
+      const selected = previous[activeDay.dayNumber] ?? [];
+      return {
+        ...previous,
+        [activeDay.dayNumber]: selected.includes(activityId)
+          ? selected.filter((id) => id !== activityId)
+          : [...selected, activityId],
+      };
+    });
+  };
 
   const fallbackDaysCount = itinerary.durationDays || (days.length || 1);
   const durationLabel =
@@ -141,7 +156,7 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
               onSelectDay={onSelectTab}
             />
           ) : activeDay ? (
-            <ItineraryTimeline day={activeDay} />
+            <ItineraryTimeline day={activeDay} selectedActivityIds={selectedActivityIds} onToggleRouteActivity={toggleRouteActivity} />
           ) : (
             <Typography sx={{ color: "text.secondary", py: 4 }}>
               Không tìm thấy thông tin cho ngày đã chọn.
@@ -180,7 +195,7 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
               <ItineraryTravelTips tips={itinerary.travelTips || ""} />
             </>
           ) : activeDay ? (
-            <ItineraryDayRoute day={activeDay} />
+            <ItineraryDayRoute day={activeDay} selectedActivityIds={selectedActivityIds} />
           ) : null}
         </Box>
       </Box>

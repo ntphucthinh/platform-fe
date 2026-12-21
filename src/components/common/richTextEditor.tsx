@@ -1,11 +1,17 @@
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Box, FormHelperText, IconButton, Typography } from "@mui/material";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useForm } from "react-hook-form";
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormHelperText, IconButton, TextField, Typography } from "@mui/material";
 import FormatBoldIcon from "@mui/icons-material/FormatBold";
 import FormatItalicIcon from "@mui/icons-material/FormatItalic";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
+import LinkIcon from "@mui/icons-material/Link";
+import LinkOffIcon from "@mui/icons-material/LinkOff";
+import { richTextLinkSchema } from "@/schemas/common/richTextLinkSchema";
+import type { IRichTextLinkFormData } from "@/types/ui/richTextEditor";
 
 interface IRichTextEditorProps {
   value: string;
@@ -17,7 +23,8 @@ interface IRichTextEditorProps {
 
 const extensions = [StarterKit.configure({
   heading: false, blockquote: false, codeBlock: false, code: false,
-  horizontalRule: false, strike: false, underline: false, link: false,
+  horizontalRule: false, strike: false, underline: false,
+  link: { HTMLAttributes: { target: "_blank", rel: "noopener noreferrer" } },
 })];
 
 function editorContent(value: string) {
@@ -34,6 +41,11 @@ function editorContent(value: string) {
 export function RichTextEditor({ value, onChange, label, readOnly = false, characterLimit }: IRichTextEditorProps) {
   const labelId = useId();
   const helperId = useId();
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<IRichTextLinkFormData>({
+    resolver: yupResolver(richTextLinkSchema),
+    defaultValues: { url: "" },
+  });
   const characterCount = Array.from(value).length;
   const error = !readOnly && characterLimit !== undefined && characterCount > characterLimit;
   const editor = useEditor({
@@ -58,8 +70,35 @@ export function RichTextEditor({ value, onChange, label, readOnly = false, chara
       italic: current?.isActive("italic") ?? false,
       bulletList: current?.isActive("bulletList") ?? false,
       orderedList: current?.isActive("orderedList") ?? false,
+      link: current?.isActive("link") ?? false,
     }),
   });
+
+  const openLinkDialog = () => {
+    if (!editor) return;
+    if (editor.isActive("link")) editor.commands.extendMarkRange("link");
+    reset({ url: String(editor.getAttributes("link").href ?? "") });
+    setLinkDialogOpen(true);
+  };
+
+  const saveLink = handleSubmit(({ url }) => {
+    if (!editor) return;
+    if (editor.state.selection.empty) {
+      editor.chain().focus().insertContent({
+        type: "text",
+        text: url,
+        marks: [{ type: "link", attrs: { href: url } }],
+      }).run();
+    } else {
+      editor.chain().focus().setLink({ href: url }).run();
+    }
+    setLinkDialogOpen(false);
+  });
+
+  const removeLink = () => {
+    editor?.chain().focus().unsetLink().run();
+    setLinkDialogOpen(false);
+  };
 
   useEffect(() => {
     if (editor && value !== editor.getHTML() && !(editor.isEmpty && !value)) {
@@ -80,6 +119,7 @@ export function RichTextEditor({ value, onChange, label, readOnly = false, chara
           fontSize: "0.875rem", color: "text.primary", overflowWrap: "anywhere",
           "& p": { my: 0.5, whiteSpace: "pre-wrap" },
           "& ul, & ol": { pl: 3, my: 0.5 },
+          "& a": { color: "primary.main", textDecoration: "underline", textUnderlineOffset: "2px", cursor: "pointer" },
         },
       }}>
         {!readOnly && <Box role="toolbar" aria-label="Định dạng văn bản" sx={{ display: "flex", flexWrap: "wrap", borderBottom: 1, borderColor: "divider", p: 0.5 }}>
@@ -87,12 +127,35 @@ export function RichTextEditor({ value, onChange, label, readOnly = false, chara
           <IconButton type="button" aria-label="In nghiêng" aria-pressed={active?.italic} color={active?.italic ? "primary" : "default"} onClick={() => editor?.chain().focus().toggleItalic().run()}><FormatItalicIcon /></IconButton>
           <IconButton type="button" aria-label="Danh sách dấu đầu dòng" aria-pressed={active?.bulletList} color={active?.bulletList ? "primary" : "default"} onClick={() => editor?.chain().focus().toggleBulletList().run()}><FormatListBulletedIcon /></IconButton>
           <IconButton type="button" aria-label="Danh sách đánh số" aria-pressed={active?.orderedList} color={active?.orderedList ? "primary" : "default"} onClick={() => editor?.chain().focus().toggleOrderedList().run()}><FormatListNumberedIcon /></IconButton>
+          <IconButton type="button" aria-label={active?.link ? "Sửa liên kết" : "Thêm liên kết"} aria-pressed={active?.link} color={active?.link ? "primary" : "default"} onMouseDown={(event) => event.preventDefault()} onClick={openLinkDialog}><LinkIcon /></IconButton>
         </Box>}
         <EditorContent editor={editor} />
       </Box>
       {!readOnly && characterLimit !== undefined && <FormHelperText id={helperId} error={error}>
         {characterCount}/{characterLimit} ký tự (bao gồm định dạng).{error ? " Vui lòng rút gọn nội dung." : ""}
       </FormHelperText>}
+      {!readOnly && <Dialog open={linkDialogOpen} onClose={() => setLinkDialogOpen(false)} fullWidth maxWidth="xs">
+        <Box component="form" noValidate onSubmit={saveLink}>
+          <DialogTitle>{active?.link ? "Sửa liên kết" : "Thêm liên kết"}</DialogTitle>
+          <DialogContent>
+            <TextField
+              {...register("url")}
+              autoFocus
+              fullWidth
+              label="Đường dẫn URL"
+              placeholder="https://example.com"
+              error={Boolean(errors.url)}
+              helperText={errors.url?.message}
+              sx={{ mt: 2 }}
+            />
+          </DialogContent>
+          <DialogActions>
+            {active?.link && <Button type="button" color="error" startIcon={<LinkOffIcon />} onClick={removeLink}>Gỡ liên kết</Button>}
+            <Button type="button" onClick={() => setLinkDialogOpen(false)}>Hủy</Button>
+            <Button type="submit" variant="contained">Lưu liên kết</Button>
+          </DialogActions>
+        </Box>
+      </Dialog>}
     </Box>
   );
 }

@@ -95,6 +95,7 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
     handleOpenEditActivity,
     handleSaveActivity,
     handleDeleteActivity,
+    handleReorderActivity,
     handleSave,
     previewOpen,
     setPreviewOpen,
@@ -209,6 +210,7 @@ export const ItineraryForm: React.FC<ItineraryFormProps> = ({
           handleOpenAddActivity={handleOpenAddActivity}
           handleOpenEditActivity={handleOpenEditActivity}
           handleDeleteActivity={handleDeleteActivity}
+          handleReorderActivity={handleReorderActivity}
           isMobile={isMobile}
           isExpanded={isDaysOpen}
           onToggleExpand={() => setIsDaysOpen((prev) => !prev)}
