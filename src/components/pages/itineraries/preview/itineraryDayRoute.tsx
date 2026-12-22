@@ -4,6 +4,7 @@ import {
   Box,
   Typography,
   Button,
+  Alert,
 } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
@@ -11,39 +12,26 @@ import MapOutlinedIcon from '@mui/icons-material/MapOutlined'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
 import { RichTextEditor } from "@/components/common/richTextEditor";
 import type { IItineraryDay } from '@/types/pages/itineraries/itinerary'
+import { useItineraryRoute } from '@/hooks/itineraries/useItineraryRoute'
 
 interface ItineraryDayRouteProps {
   day: IItineraryDay
   selectedActivityIds: number[]
+  itineraryLocationName?: string | null
 }
 
-export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day, selectedActivityIds }) => {
+export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({
+  day,
+  selectedActivityIds,
+  itineraryLocationName,
+}) => {
   const activities = day.activities || []
 
-  // Sắp xếp các hoạt động theo mốc thời gian
-  const sortedActivities = [...activities].sort((a, b) => a.sortOrder - b.sortOrder)
-
-  // Lọc các trạm có thông tin địa điểm hoặc link để tạo URL Google Maps
-  const stopsWithLocation = sortedActivities.filter(
-    (act) => selectedActivityIds.includes(act.id) && Boolean(act.location.trim())
+  const { url: googleMapsRouteUrl, validStopsCount, isLoading, error, refetch } = useItineraryRoute(
+    activities,
+    selectedActivityIds,
+    itineraryLocationName,
   )
-
-  // Tạo URL Google Maps Directions nối liên hoàn các điểm
-  let googleMapsRouteUrl: string | null = null
-  if (stopsWithLocation.length >= 2) {
-    const origin = encodeURIComponent(stopsWithLocation[0].location.trim())
-    const destination = encodeURIComponent(
-      stopsWithLocation[stopsWithLocation.length - 1].location.trim()
-    )
-    const waypoints = stopsWithLocation
-      .slice(1, -1)
-      .map((s) => encodeURIComponent(s.location.trim()))
-      .join('|')
-
-    googleMapsRouteUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${
-      waypoints ? `&waypoints=${waypoints}` : ''
-    }`
-  }
 
   // Danh sách lưu ý của ngày (nếu rỗng hoặc không có -> hiển thị Empty State)
   const dayTips = day.dayTips || ""
@@ -268,13 +256,15 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day, selec
 
       {/* Nút "Mở cung đường trên Google Maps" nằm ngay phía dưới phần lưu ý */}
       <Box sx={{ pt: 1, borderTop: 1, borderColor: 'divider', mt: 0.5 }}>
+        {error && <Alert severity="error" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={() => { void refetch() }}>Thử lại</Button>}>{error}</Alert>}
         <Button
           component="a"
-          href={googleMapsRouteUrl || '#'}
+          href={googleMapsRouteUrl || undefined}
           target="_blank"
           rel="noopener noreferrer"
           variant="contained"
           disabled={!googleMapsRouteUrl}
+          loading={isLoading}
           startIcon={<MapOutlinedIcon sx={{ fontSize: 20 }} />}
           endIcon={<LaunchOutlinedIcon sx={{ fontSize: 16 }} />}
           sx={{
@@ -295,7 +285,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day, selec
             },
           }}
         >
-          Mở cung đường trên Google Maps ({stopsWithLocation.length})
+          Mở cung đường trên Google Maps ({validStopsCount})
         </Button>
 
           <Typography
@@ -309,7 +299,7 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({ day, selec
               fontWeight: 500,
             }}
           >
-            Đã chọn {stopsWithLocation.length} địa điểm. {stopsWithLocation.length < 2 ? 'Chọn ít nhất 2 địa điểm để mở cung đường.' : 'Cung đường theo thứ tự hoạt động.'}
+            Đã chọn {validStopsCount} địa điểm. {validStopsCount < 2 ? 'Chọn ít nhất 2 địa điểm để mở cung đường.' : 'Cung đường theo thứ tự hoạt động.'}
           </Typography>
       </Box>
     </Card>

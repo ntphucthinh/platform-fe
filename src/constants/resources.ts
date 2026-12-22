@@ -22,6 +22,9 @@ export enum AppResource {
   ItineraryID = "itineraries/:id",
   ItineraryExport = "itineraries/:id/export",
 
+  // Google Maps
+  GoogleMapsResolve = "google-maps/resolve",
+
   // Finance
   FinanceOverview = "finance/overview",
   FinanceTransactions = "finance/transactions",

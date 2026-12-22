@@ -1,6 +1,8 @@
+import { isGoogleMapsShortUrl } from "@/utils/googleMapsUtils";
 import { DEFAULT_NO_IMAGE } from "@/constants/homestay";
 import { getPublicImageUrl } from "@/utils/homestayUtils";
 import type {
+  IItineraryActivity,
   IItineraryListItem,
   ITravelItinerary,
 } from "@/types/pages/itineraries/itinerary";
@@ -249,4 +251,120 @@ export function mapApiItineraryDetail(
     createdAt: (raw.createdAt as string) || undefined,
     updatedAt: (raw.updatedAt as string) || undefined,
   };
+}
+
+/**
+ * Trích xuất tọa độ (lat, lng) từ URL đầy đủ của Google Maps.
+ * Ưu tiên tọa độ pin chính xác (!3d...!4d...), sau đó đến query param query/q.
+ */
+export function extractCoordinatesFromGoogleMapsUrl(
+  url?: string | null,
+): { lat: number; lng: number } | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+
+  const pinMatches = [...trimmed.matchAll(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/g)];
+  if (pinMatches.length > 0) {
+    const lastMatch = pinMatches[pinMatches.length - 1];
+    const lat = Number(lastMatch[1]);
+    const lng = Number(lastMatch[2]);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+      return { lat, lng };
+    }
+  }
+
+  try {
+    const parsedUrl = new URL(trimmed);
+    for (const key of ["query", "q"]) {
+      const parts = parsedUrl.searchParams.get(key)?.split(",");
+      if (parts?.length === 2 && parts.every((part) => part.trim())) {
+        const [lat, lng] = parts.map(Number);
+        if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+          return { lat, lng };
+        }
+      }
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+function normalizeForMatch(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .trim();
+}
+
+/**
+ * Xác định điểm dừng Google Maps Directions theo thứ tự ưu tiên:
+ * 1. Tọa độ trích xuất trực tiếp từ googleMapsUrl dạng link dài
+ * 2. Địa chỉ text kèm ngữ cảnh điểm đến của lịch trình (tránh lạc sang tỉnh khác)
+ */
+export function resolveActivityRoutePoint(
+  activity: IItineraryActivity,
+  itineraryLocationName?: string | null,
+): string | null {
+  const parsedCoords = extractCoordinatesFromGoogleMapsUrl(
+    activity.googleMapsUrl,
+  );
+  if (parsedCoords) {
+    return `${parsedCoords.lat},${parsedCoords.lng}`;
+  }
+
+  const trimmedLocation = activity.location?.trim();
+  if (!trimmedLocation) return null;
+
+  const trimmedArea = itineraryLocationName?.trim();
+  if (
+    trimmedArea &&
+    !normalizeForMatch(trimmedLocation).includes(normalizeForMatch(trimmedArea))
+  ) {
+    return `${trimmedLocation}, ${trimmedArea}`;
+  }
+
+  return trimmedLocation;
+}
+
+export function canSelectActivityForRoute(
+  activity: IItineraryActivity,
+): boolean {
+  return isGoogleMapsShortUrl(activity.googleMapsUrl) || Boolean(resolveActivityRoutePoint(activity));
+}
+
+export function buildGoogleMapsRouteUrl(
+  activities: readonly IItineraryActivity[],
+  selectedActivityIds: readonly number[],
+  itineraryLocationName?: string | null,
+): { url: string | null; validStopsCount: number } {
+  const sortedActivities = [...activities].sort(
+    (a, b) => a.sortOrder - b.sortOrder,
+  );
+
+  const routePoints = sortedActivities
+    .filter((act) => selectedActivityIds.includes(act.id))
+    .map((act) => resolveActivityRoutePoint(act, itineraryLocationName))
+    .filter((point): point is string => Boolean(point));
+
+  if (routePoints.length < 2) {
+    return { url: null, validStopsCount: routePoints.length };
+  }
+
+  const origin = encodeURIComponent(routePoints[0]);
+  const destination = encodeURIComponent(routePoints[routePoints.length - 1]);
+  const waypoints = routePoints
+    .slice(1, -1)
+    .map((point) => encodeURIComponent(point))
+    .join("|");
+
+  const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${
+    waypoints ? `&waypoints=${waypoints}` : ""
+  }`;
+
+  return { url, validStopsCount: routePoints.length };
 }

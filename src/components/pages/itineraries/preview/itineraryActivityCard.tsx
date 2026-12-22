@@ -5,6 +5,7 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
 import type { IItineraryActivity } from '@/types/pages/itineraries/itinerary'
+import { canSelectActivityForRoute } from '@/utils/itineraryUtils'
 import { useThemeImageFallback } from '@/hooks/common/useDefaultNoImage'
 import { RichTextEditor } from '@/components/common/richTextEditor'
 
@@ -21,6 +22,7 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
   onToggleRoute,
 }) => {
   const { resolveSrc, markFailed, isFallback } = useThemeImageFallback()
+  const isRouteSelectable = canSelectActivityForRoute(activity)
 
   return (
     <Box
@@ -114,8 +116,8 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                 control={
                   <Checkbox
                     size="small"
-                    checked={routeSelected && Boolean(activity.location.trim())}
-                    disabled={!activity.location.trim()}
+                    checked={routeSelected && isRouteSelectable}
+                    disabled={!isRouteSelectable}
                     onChange={onToggleRoute}
                     sx={{ p: 0.5 }}
                     slotProps={{

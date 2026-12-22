@@ -195,7 +195,11 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
               <ItineraryTravelTips tips={itinerary.travelTips || ""} />
             </>
           ) : activeDay ? (
-            <ItineraryDayRoute day={activeDay} selectedActivityIds={selectedActivityIds} />
+            <ItineraryDayRoute
+              day={activeDay}
+              selectedActivityIds={selectedActivityIds}
+              itineraryLocationName={itinerary.locationName}
+            />
           ) : null}
         </Box>
       </Box>
