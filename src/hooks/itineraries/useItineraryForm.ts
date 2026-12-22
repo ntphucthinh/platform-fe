@@ -346,14 +346,18 @@ export function useItineraryForm({
         } else {
           currentActivities.push(newActivity);
         }
-        currentActivities.sort((a, b) => {
-          if (!a.startTime) return b.startTime ? 1 : 0;
-          if (!b.startTime) return -1;
-          return a.startTime.localeCompare(b.startTime);
-        });
+        const timedActivities = currentActivities
+          .filter((act) => act.startTime)
+          .sort((a, b) =>
+            (a.startTime ?? "").localeCompare(b.startTime ?? ""),
+          );
+        let timedIndex = 0;
+        const sortedActivities = currentActivities.map((act) =>
+          act.startTime ? timedActivities[timedIndex++] : act,
+        );
         return {
           ...d,
-          activities: currentActivities.map((act, sortOrder) => ({ ...act, sortOrder })),
+          activities: sortedActivities.map((act, sortOrder) => ({ ...act, sortOrder })),
         };
       }),
     );
