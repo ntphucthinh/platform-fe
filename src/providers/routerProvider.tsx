@@ -37,8 +37,9 @@ import { authProvider } from "@/providers/authProvider";
 import {
   ErrorComponent,
   RefineSnackbarProvider,
-  useNotificationProvider,
 } from "@refinedev/mui";
+import { useAppNotificationProvider } from "@/providers/notificationProvider";
+import { TOAST_AUTO_HIDE_DURATION_MS } from "@/components/ui/toast/swipeableToast";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { viVN } from "@mui/x-date-pickers/locales";
@@ -67,7 +68,11 @@ function LoginRedirect() {
 export function AppProvider() {
   return (
     <CustomThemeProvider>
-      <RefineSnackbarProvider>
+      <RefineSnackbarProvider
+        autoHideDuration={TOAST_AUTO_HIDE_DURATION_MS}
+        maxSnack={3}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+      >
         <LocalizationProvider
           dateAdapter={AdapterDayjs}
           adapterLocale="vi"
@@ -81,7 +86,7 @@ export function AppProvider() {
                 routerProvider={routerProvider}
                 dataProvider={dataProvider}
                 authProvider={authProvider}
-                notificationProvider={useNotificationProvider}
+                notificationProvider={useAppNotificationProvider}
                 options={{
                   syncWithLocation: true,
                   warnWhenUnsavedChanges: false,
