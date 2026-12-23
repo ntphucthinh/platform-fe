@@ -241,7 +241,20 @@ export const ItineraryDayActivitiesList: React.FC<
               </Typography>
             </Box>
           ) : (
-            activities.map((act, actIndex) => {
+            <Box
+              role={activities.length > 6 ? "region" : undefined}
+              aria-label={activities.length > 6 ? `Hoạt động ngày ${dayNumber}` : undefined}
+              tabIndex={activities.length > 6 ? 0 : undefined}
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 1.25,
+                maxHeight: activities.length > 6 ? 720 : undefined,
+                overflowY: activities.length > 6 ? "auto" : "visible",
+                pr: activities.length > 6 ? 0.5 : 0,
+              }}
+            >
+              {activities.map((act, actIndex) => {
               const isDragging = draggingIndex === actIndex;
               const transform = getItemTransform(actIndex);
               const hasDescription = Boolean(act.description?.trim());
@@ -403,7 +416,8 @@ export const ItineraryDayActivitiesList: React.FC<
                   />
                 </Box>
               );
-            })
+              })}
+            </Box>
           )}
 
           <Button
@@ -437,12 +451,31 @@ export const ItineraryDayActivitiesList: React.FC<
           userSelect: isDraggingAny ? "none" : "auto",
         }}
       >
-        <Typography
-          variant="subtitle2"
-          sx={{ fontWeight: 700, color: "text.primary" }}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1,
+          }}
         >
-          Danh sách hoạt động trong ngày:
-        </Typography>
+          <Typography
+            variant="subtitle2"
+            sx={{ fontWeight: 700, color: "text.primary" }}
+          >
+            Danh sách hoạt động trong ngày:
+          </Typography>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<AddIcon />}
+            onClick={() => onAddActivity(dayIndex)}
+            sx={{ borderRadius: "8px", textTransform: "none", fontWeight: 600 }}
+          >
+            Thêm hoạt động
+          </Button>
+        </Box>
 
         {activities.length === 0 ? (
           <Box
@@ -455,21 +488,25 @@ export const ItineraryDayActivitiesList: React.FC<
               bgcolor: "surface.subtle",
             }}
           >
-            <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
               Chưa có hoạt động nào cho ngày {dayNumber}.
             </Typography>
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<AddIcon />}
-              onClick={() => onAddActivity(dayIndex)}
-              sx={{ borderRadius: "6px", textTransform: "none" }}
-            >
-              Thêm hoạt động đầu tiên
-            </Button>
           </Box>
         ) : (
-          activities.map((act, actIndex) => {
+          <Box
+            role={activities.length > 6 ? "region" : undefined}
+            aria-label={activities.length > 6 ? `Hoạt động ngày ${dayNumber}` : undefined}
+            tabIndex={activities.length > 6 ? 0 : undefined}
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 1.75,
+              maxHeight: activities.length > 6 ? 600 : undefined,
+              overflowY: activities.length > 6 ? "auto" : "visible",
+              pr: activities.length > 6 ? 1 : 0,
+            }}
+          >
+            {activities.map((act, actIndex) => {
             const isDragging = draggingIndex === actIndex;
             const transform = getItemTransform(actIndex);
             const hasDescription = Boolean(act.description?.trim());
@@ -654,7 +691,8 @@ export const ItineraryDayActivitiesList: React.FC<
                 />
               </Box>
             );
-          })
+            })}
+          </Box>
         )}
       </Box>
     );

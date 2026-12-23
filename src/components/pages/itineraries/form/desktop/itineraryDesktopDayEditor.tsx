@@ -145,21 +145,6 @@ export const ItineraryDesktopDayEditor: React.FC<
         </Box>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Button
-            size="small"
-            variant="outlined"
-            color="primary"
-            startIcon={<AddIcon />}
-            onClick={() => handleOpenAddActivity(safeActiveDayIndex)}
-            sx={{
-              borderRadius: "6px",
-              textTransform: "none",
-              fontWeight: 600,
-            }}
-          >
-            Thêm hoạt động
-          </Button>
-
           {totalDays > 1 && (
             <Tooltip title="Xóa ngày này">
               <IconButton

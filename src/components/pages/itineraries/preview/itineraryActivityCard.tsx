@@ -1,9 +1,11 @@
-import React from 'react'
-import { Box, Checkbox, FormControlLabel, Typography, Tooltip } from '@mui/material'
+import React, { useId, useState } from 'react'
+import { Box, Button, Checkbox, FormControlLabel, Typography, Tooltip } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import type { IItineraryActivity } from '@/types/pages/itineraries/itinerary'
 import { canSelectActivityForRoute } from '@/utils/itineraryUtils'
 import { useThemeImageFallback } from '@/hooks/common/useDefaultNoImage'
@@ -23,6 +25,8 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
 }) => {
   const { resolveSrc, markFailed, isFallback } = useThemeImageFallback()
   const isRouteSelectable = canSelectActivityForRoute(activity)
+  const [isDescriptionOpen, setDescriptionOpen] = useState(false)
+  const descriptionId = useId()
 
   return (
     <Box
@@ -89,10 +93,16 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
             >
               <Typography
                 sx={{
-                  fontFamily: 'monospace, inherit',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  px: 1,
+                  py: 0.5,
+                  borderRadius: '6px',
+                  bgcolor: activity.startTime ? 'action.selected' : 'surface.subtle',
                   fontWeight: 700,
-                  fontSize: { xs: '0.85rem', sm: '0.9rem' },
-                  color: 'text.primary',
+                  fontSize: { xs: '0.8125rem', sm: '0.875rem' },
+                  color: activity.startTime ? 'text.primary' : 'text.secondary',
+                  fontVariantNumeric: 'tabular-nums',
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                 }}
@@ -309,16 +319,43 @@ export const ItineraryActivityCard: React.FC<ItineraryActivityCardProps> = ({
                 {activity.title}
               </Typography>
 
+              {activity.description && (
+                <Button
+                  size="small"
+                  variant="text"
+                  onClick={() => setDescriptionOpen((open) => !open)}
+                  endIcon={isDescriptionOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+                  aria-expanded={isDescriptionOpen}
+                  aria-controls={descriptionId}
+                  sx={{
+                    display: { xs: 'inline-flex', sm: 'none' },
+                    alignSelf: 'flex-start',
+                    px: 0,
+                    minHeight: 40,
+                    color: 'text.secondary',
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    '&:hover': {
+                      color: 'text.primary',
+                      bgcolor: 'action.hover',
+                    },
+                  }}
+                >
+                  {isDescriptionOpen ? 'Thu gọn mô tả' : 'Xem mô tả'}
+                </Button>
+              )}
+
               {/* Suggestion Callout Box */}
               {activity.description && (
                 <Box
+                  id={descriptionId}
                   sx={{
                     bgcolor: 'surface.subtle',
                     border: 1,
                     borderColor: 'divider',
                     borderRadius: '8px',
                     p: { xs: 1.25, sm: 1.5 },
-                    display: 'flex',
+                    display: { xs: isDescriptionOpen ? 'flex' : 'none', sm: 'flex' },
                     alignItems: 'flex-start',
                     gap: 1,
                     mt: 1,
