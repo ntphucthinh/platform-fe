@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormHelperText, IconButton, TextField, Typography } from "@mui/material";
 import FormatBoldIcon from "@mui/icons-material/FormatBold";
 import FormatItalicIcon from "@mui/icons-material/FormatItalic";
+import FormatUnderlinedIcon from "@mui/icons-material/FormatUnderlined";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import LinkIcon from "@mui/icons-material/Link";
@@ -23,7 +24,7 @@ interface IRichTextEditorProps {
 
 const extensions = [StarterKit.configure({
   heading: false, blockquote: false, codeBlock: false, code: false,
-  horizontalRule: false, strike: false, underline: false,
+  horizontalRule: false, strike: false,
   link: { HTMLAttributes: { target: "_blank", rel: "noopener noreferrer" } },
 })];
 
@@ -68,6 +69,7 @@ export function RichTextEditor({ value, onChange, label, readOnly = false, chara
     selector: ({ editor: current }) => ({
       bold: current?.isActive("bold") ?? false,
       italic: current?.isActive("italic") ?? false,
+      underline: current?.isActive("underline") ?? false,
       bulletList: current?.isActive("bulletList") ?? false,
       orderedList: current?.isActive("orderedList") ?? false,
       link: current?.isActive("link") ?? false,
@@ -125,6 +127,7 @@ export function RichTextEditor({ value, onChange, label, readOnly = false, chara
         {!readOnly && <Box role="toolbar" aria-label="Định dạng văn bản" sx={{ display: "flex", flexWrap: "wrap", borderBottom: 1, borderColor: "divider", p: 0.5 }}>
           <IconButton type="button" aria-label="In đậm" aria-pressed={active?.bold} color={active?.bold ? "primary" : "default"} onClick={() => editor?.chain().focus().toggleBold().run()}><FormatBoldIcon /></IconButton>
           <IconButton type="button" aria-label="In nghiêng" aria-pressed={active?.italic} color={active?.italic ? "primary" : "default"} onClick={() => editor?.chain().focus().toggleItalic().run()}><FormatItalicIcon /></IconButton>
+          <IconButton type="button" aria-label="Gạch chân" aria-pressed={active?.underline} color={active?.underline ? "primary" : "default"} onClick={() => editor?.chain().focus().toggleUnderline().run()}><FormatUnderlinedIcon /></IconButton>
           <IconButton type="button" aria-label="Danh sách dấu đầu dòng" aria-pressed={active?.bulletList} color={active?.bulletList ? "primary" : "default"} onClick={() => editor?.chain().focus().toggleBulletList().run()}><FormatListBulletedIcon /></IconButton>
           <IconButton type="button" aria-label="Danh sách đánh số" aria-pressed={active?.orderedList} color={active?.orderedList ? "primary" : "default"} onClick={() => editor?.chain().focus().toggleOrderedList().run()}><FormatListNumberedIcon /></IconButton>
           <IconButton type="button" aria-label={active?.link ? "Sửa liên kết" : "Thêm liên kết"} aria-pressed={active?.link} color={active?.link ? "primary" : "default"} onMouseDown={(event) => event.preventDefault()} onClick={openLinkDialog}><LinkIcon /></IconButton>
