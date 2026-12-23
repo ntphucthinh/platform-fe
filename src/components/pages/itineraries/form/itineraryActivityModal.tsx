@@ -283,7 +283,10 @@ export const ItineraryActivityModal: React.FC<ItineraryActivityModalProps> = ({
             if (errors.mapUrl) clearErrors("mapUrl");
           }}
           error={Boolean(errors.mapUrl)}
-          helperText={errors.mapUrl?.message}
+          helperText={
+            errors.mapUrl?.message ||
+            "Dán link chia sẻ đúng địa điểm từ Google Maps để xác định vị trí và tạo cung đường chính xác hơn."
+          }
           fullWidth
         />
 

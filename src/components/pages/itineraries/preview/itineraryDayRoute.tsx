@@ -12,26 +12,24 @@ import MapOutlinedIcon from '@mui/icons-material/MapOutlined'
 import LaunchOutlinedIcon from '@mui/icons-material/LaunchOutlined'
 import { RichTextEditor } from "@/components/common/richTextEditor";
 import type { IItineraryDay } from '@/types/pages/itineraries/itinerary'
-import { useItineraryRoute } from '@/hooks/itineraries/useItineraryRoute'
 
 interface ItineraryDayRouteProps {
   day: IItineraryDay
-  selectedActivityIds: number[]
-  itineraryLocationName?: string | null
+  googleMapsRouteUrl: string | null
+  validStopsCount: number
+  isLoading: boolean
+  error: string | null
+  onRefetch: () => Promise<unknown> | void
 }
 
 export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({
   day,
-  selectedActivityIds,
-  itineraryLocationName,
+  googleMapsRouteUrl,
+  validStopsCount,
+  isLoading,
+  error,
+  onRefetch,
 }) => {
-  const activities = day.activities || []
-
-  const { url: googleMapsRouteUrl, validStopsCount, isLoading, error, refetch } = useItineraryRoute(
-    activities,
-    selectedActivityIds,
-    itineraryLocationName,
-  )
 
   // Danh sách lưu ý của ngày (nếu rỗng hoặc không có -> hiển thị Empty State)
   const dayTips = day.dayTips || ""
@@ -254,9 +252,17 @@ export const ItineraryDayRoute: React.FC<ItineraryDayRouteProps> = ({
         </Box>
       )}
 
-      {/* Nút "Mở cung đường trên Google Maps" nằm ngay phía dưới phần lưu ý */}
-      <Box sx={{ pt: 1, borderTop: 1, borderColor: 'divider', mt: 0.5 }}>
-        {error && <Alert severity="error" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={() => { void refetch() }}>Thử lại</Button>}>{error}</Alert>}
+      {/* Nút "Mở cung đường trên Google Maps" (chỉ hiển thị trên desktop lg+; mobile dùng Sticky Bottom Bar) */}
+      <Box
+        sx={{
+          display: { xs: 'none', lg: 'block' },
+          pt: 1,
+          borderTop: 1,
+          borderColor: 'divider',
+          mt: 0.5,
+        }}
+      >
+        {error && <Alert severity="error" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={() => { void onRefetch() }}>Thử lại</Button>}>{error}</Alert>}
         <Button
           component="a"
           href={googleMapsRouteUrl || undefined}

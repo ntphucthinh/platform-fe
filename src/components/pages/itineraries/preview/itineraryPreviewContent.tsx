@@ -5,6 +5,8 @@ import type {
   ITravelItinerary,
 } from "@/types/pages/itineraries/itinerary";
 import { DEFAULT_ITINERARY_SUITABLE_FOR } from "@/utils/itineraryFormUtils";
+import { canSelectActivityForRoute } from "@/utils/itineraryUtils";
+import { useItineraryRoute } from "@/hooks/itineraries/useItineraryRoute";
 import { ItineraryHero } from "./itineraryHero";
 import { ItineraryInfoPanel } from "./itineraryInfoPanel";
 import { ItineraryDayTabs, type ItineraryTabKey } from "./itineraryDayTabs";
@@ -13,6 +15,7 @@ import { ItineraryTimeline } from "./itineraryTimeline";
 import { ItineraryImageGallery } from "./itineraryImageGallery";
 import { ItineraryTravelTips } from "./itineraryTravelTips";
 import { ItineraryDayRoute } from "./itineraryDayRoute";
+import { ItineraryMobileRouteBar } from "./itineraryMobileRouteBar";
 
 export interface ItineraryPreviewContentProps {
   itinerary: ITravelItinerary;
@@ -54,6 +57,18 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
   }, [activeTab, days]);
 
   const selectedActivityIds = activeDay ? selectedActivityIdsByDay[activeDay.dayNumber] ?? [] : [];
+  const {
+    url: googleMapsRouteUrl,
+    validStopsCount,
+    isLoading: isRouteLoading,
+    error: routeError,
+    refetch: refetchRoute,
+  } = useItineraryRoute(
+    activeDay?.activities ?? [],
+    selectedActivityIds,
+    itinerary.locationName,
+  );
+
   const toggleRouteActivity = (activityId: number) => {
     if (!activeDay) return;
     setSelectedActivityIdsByDay((previous) => {
@@ -66,6 +81,27 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
       };
     });
   };
+
+  const selectAllRouteActivities = () => {
+    if (!activeDay) return;
+    const selectableIds = (activeDay.activities ?? [])
+      .filter((activity) => canSelectActivityForRoute(activity))
+      .map((activity) => activity.id);
+    setSelectedActivityIdsByDay((previous) => ({
+      ...previous,
+      [activeDay.dayNumber]: selectableIds,
+    }));
+  };
+
+  const clearRouteActivities = () => {
+    if (!activeDay) return;
+    setSelectedActivityIdsByDay((previous) => ({
+      ...previous,
+      [activeDay.dayNumber]: [],
+    }));
+  };
+
+  const hasMobileRouteBar = Boolean(activeDay && validStopsCount > 0);
 
   const fallbackDaysCount = itinerary.durationDays || (days.length || 1);
   const durationLabel =
@@ -147,6 +183,7 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
           gap: 3,
           alignItems: "start",
           mt: { xs: 0.5, sm: 0 },
+          pb: { xs: hasMobileRouteBar ? 11 : 0, lg: 0 },
         }}
       >
         <Box sx={{ minWidth: 0, width: "100%" }}>
@@ -197,12 +234,31 @@ export const ItineraryPreviewContent: React.FC<ItineraryPreviewContentProps> = (
           ) : activeDay ? (
             <ItineraryDayRoute
               day={activeDay}
-              selectedActivityIds={selectedActivityIds}
-              itineraryLocationName={itinerary.locationName}
+              googleMapsRouteUrl={googleMapsRouteUrl}
+              validStopsCount={validStopsCount}
+              isLoading={isRouteLoading}
+              error={routeError}
+              onRefetch={refetchRoute}
             />
           ) : null}
         </Box>
       </Box>
+
+      {activeDay && (
+        <ItineraryMobileRouteBar
+          day={activeDay}
+          selectedActivityIds={selectedActivityIds}
+          googleMapsRouteUrl={googleMapsRouteUrl}
+          validStopsCount={validStopsCount}
+          isLoading={isRouteLoading}
+          error={routeError}
+          onRefetch={refetchRoute}
+          onToggleRouteActivity={toggleRouteActivity}
+          onSelectAllActivities={selectAllRouteActivities}
+          onClearActivities={clearRouteActivities}
+          variant={variant}
+        />
+      )}
     </>
   );
 };
