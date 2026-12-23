@@ -292,6 +292,17 @@ export function extractCoordinatesFromGoogleMapsUrl(
   return null;
 }
 
+export function extractGoogleMapsSearchQuery(url?: string | null): string | null {
+  if (!url) return null;
+  try {
+    const parsedUrl = new URL(url);
+    const query = parsedUrl.searchParams.get("q") || parsedUrl.searchParams.get("query");
+    return query?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 function normalizeForMatch(value: string): string {
   return value
     .normalize("NFD")
@@ -316,6 +327,9 @@ export function resolveActivityRoutePoint(
   if (parsedCoords) {
     return `${parsedCoords.lat},${parsedCoords.lng}`;
   }
+
+  const mapQuery = extractGoogleMapsSearchQuery(activity.googleMapsUrl);
+  if (mapQuery) return mapQuery;
 
   const trimmedLocation = activity.location?.trim();
   if (!trimmedLocation) return null;
