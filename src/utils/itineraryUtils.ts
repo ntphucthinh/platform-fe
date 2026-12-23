@@ -348,6 +348,7 @@ export function resolveActivityRoutePoint(
 export function canSelectActivityForRoute(
   activity: IItineraryActivity,
 ): boolean {
+  if (!activity.googleMapsUrl?.trim()) return false;
   return isGoogleMapsShortUrl(activity.googleMapsUrl) || Boolean(resolveActivityRoutePoint(activity));
 }
 
